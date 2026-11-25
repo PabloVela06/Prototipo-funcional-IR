@@ -1,0 +1,27 @@
+# ADR-004 · Alcance del MVP
+
+- **Estado:** aceptada (2026-11-25)
+
+## Decisión
+**Dentro:**
+- Catálogo: CU-010, CU-015, CU-011 y CU-008, más "Nueva marca".
+- Proveedores: CU-012, más "Editar proveedor".
+- Entradas: CU-001 sin QR.
+- Inventario y ficha: CU-002.
+- Envases: CU-003 y CU-004.
+- Caducidades: REGN-003 y RQF-009.
+- Alertas: CU-005, CU-006 y CU-007, en el panel y por correo.
+- Compra sugerida simplificada (CU-009, CU-014) e historial de pedidos (CU-013).
+- Perfil.
+
+**Fuera, con su justificación:**
+
+| Qué | Por qué |
+|---|---|
+| QR (RQF-002, RINT-002) | REGN-009: "el QR es una vía opcional de registro". El botón aparece deshabilitado. |
+| Consulta web de catálogos (RINT-004) | Contradice REST-003 ("no se garantiza el acceso por API… se introducirán manualmente"). Se aplica REST-003: el precio inicial es el último pagado y se puede editar en la pantalla 06. |
+| Exportación a PDF u hoja de cálculo (RINT-003) | La pantalla 05 se imprime con `@media print`, lo que cubre la inspección (REGN-003). |
+| Editar y eliminar producto (CU-016, CU-017) | La propia documentación marca CU-017 como pendiente. Se deja como ampliación. |
+
+## Algoritmo de compra sugerida
+Ver `docs/arquitectura.md`. Su detalle se acordará en `docs/plans/` antes de implementarlo.

@@ -1,0 +1,19 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # check_feature_list.py compara con el commit anterior
+      - uses: astral-sh/setup-uv@v6
+      - name: Dependencias (modo congelado)
+        run: uv sync --frozen
+      - name: make check
+        run: make check

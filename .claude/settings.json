@@ -1,0 +1,62 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make *)",
+      "Bash(uv run *)",
+      "Bash(uv sync --frozen*)",
+      "Bash(bash scripts/*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "mcp__proteus__get_project_overview",
+      "mcp__proteus__list_documents",
+      "mcp__proteus__get_document",
+      "mcp__proteus__get_object",
+      "mcp__proteus__list_objects",
+      "mcp__proteus__search",
+      "mcp__proteus__list_creatable",
+      "mcp__proteus__get_traces",
+      "mcp__proteus__list_trace_targets",
+      "mcp__proteus__get_backlinks"
+    ],
+    "ask": [
+      "Bash(git commit*)",
+      "Bash(git add*)",
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(uv lock*)",
+      "mcp__proteus__create_artifact",
+      "mcp__proteus__update_artifact",
+      "mcp__proteus__move_artifact",
+      "mcp__proteus__add_trace",
+      "mcp__proteus__remove_trace",
+      "mcp__proteus__focus_object"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf *)",
+      "Read(./.env)",
+      "mcp__proteus__delete_artifact"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/env-context.sh\"" },
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/progress-context.sh\"" }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-guard.sh\"" }
+        ]
+      }
+    ]
+  }
+}

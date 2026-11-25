@@ -1,0 +1,17 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+test-results/
+
+# Configuración y datos locales
+.env
+var/
+*.db
+
+# Estado del harness (por sesión, no se versiona)
+.claude/state/
+.claude/settings.local.json

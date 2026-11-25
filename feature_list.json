@@ -1,0 +1,289 @@
+[
+  {
+    "id": "base-01",
+    "description": "Estructura común de la interfaz: menú lateral, cabecera y formatos (análisis, 'Elementos comunes')",
+    "steps": [
+      "Cualquier pantalla muestra a la izquierda el menú con Inicio, Inventario, Registrar entrada, Caducidades, Compra sugerida, Pedidos, Proveedores, Catálogo y Perfil, y el nombre de la clínica",
+      "La opción de la pantalla actual aparece resaltada; al pulsar otra opción se abre su pantalla",
+      "Al pie del menú se muestran el nombre y el rol del usuario (Podólogo)",
+      "Con fecha del sistema 25/11/2026, la cabecera de Inicio muestra la fecha como 25/11/2026 (formato dd/mm/aaaa)",
+      "Un importe de 12,5 € se muestra como 12,50 €"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cat-01",
+    "description": "Crear grupos funcionales y consultarlos en el Catálogo (CU-015, pasos 1-6)",
+    "steps": [
+      "Crear el grupo 'Antiséptico' → el Catálogo lo muestra con 0 productos, 0 unidades, sin stock mínimo y sin producto preferido",
+      "Crear otro grupo llamado 'Antiséptico' → el sistema informa de que ya existe un grupo con ese nombre y no crea un segundo",
+      "Crear un grupo con el nombre vacío → el sistema marca el campo como incorrecto y no lo crea",
+      "Cancelar el diálogo de nuevo grupo → no se crea nada"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cat-02",
+    "description": "Dar de alta un producto y registrar marcas (CU-010, diálogo 'Nueva marca')",
+    "steps": [
+      "Registrar la marca 'Swann-Morton' desde el Catálogo → aparece en la fila de marcas",
+      "Alta de 'Hoja de bisturí nº 15', marca Swann-Morton, grupo 'Hojas de bisturí nº 15', 100 unidades por envase, sin validez tras apertura ni temperatura → queda registrado en su grupo con 0 existencias y sin ser el preferido",
+      "Alta indicando una marca no registrada → el sistema registra la marca y da de alta el producto",
+      "Alta sin nombre, sin marca, sin grupo o con unidades por envase 0, negativas o no enteras → el sistema indica los campos incorrectos y no registra nada",
+      "Alta con el mismo nombre y marca que un producto existente → el sistema informa de que ya existe y no lo duplica",
+      "Alta de 'Clorhexidina 2%' con validez tras apertura de 6 meses y temperatura máxima 25 °C → ambos datos quedan registrados (RQF-021)",
+      "Cancelar el alta → no se registra nada"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cat-03",
+    "description": "Establecer el stock mínimo de un grupo funcional (CU-011)",
+    "steps": [
+      "Fijar el stock mínimo de 'Antiséptico' en 500 unidades → el Catálogo y la pantalla del grupo muestran 500",
+      "Indicar -1, 2,5 o un texto → el sistema indica que la cantidad no es válida y mantiene el valor anterior",
+      "Indicar 0 → se guarda y ese grupo no generará avisos de stock bajo",
+      "Fijar un mínimo de 500 cuando el grupo tiene 300 unidades → se guarda y se advierte en pantalla de que las existencias están por debajo del mínimo, sin enviar correo en ese momento",
+      "Cancelar → el stock mínimo no cambia"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cat-04",
+    "description": "Establecer el producto preferido de un grupo funcional (CU-008, REGN-006)",
+    "steps": [
+      "En un grupo con dos productos, elegir uno como preferido → se guarda y aparece con la etiqueta 'Preferido' en el Inventario y en el grupo",
+      "Elegir 'sin preferencia' → el grupo queda sin producto preferido",
+      "Solo se pueden elegir como preferidos productos del propio grupo",
+      "Cancelar → la preferencia no cambia"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cat-05",
+    "description": "Gestionar grupos funcionales: renombrar, trasladar productos y eliminar (CU-015, excepciones)",
+    "steps": [
+      "Renombrar un grupo con un nombre libre → se guarda; con el nombre de otro grupo existente → se rechaza",
+      "Añadir al grupo B un producto del grupo A → el producto pasa a B y las existencias de A y B se recalculan",
+      "Trasladar a otro grupo el producto preferido de su grupo → el grupo de origen queda sin producto preferido",
+      "Quitar un producto de un grupo → el sistema pide el grupo de destino; el producto nunca queda sin grupo",
+      "Eliminar un grupo sin productos → se pide confirmación y se elimina",
+      "Eliminar un grupo con productos → el sistema informa de que hay que trasladarlos antes y no lo elimina"
+    ],
+    "passes": false
+  },
+  {
+    "id": "prov-01",
+    "description": "Registrar y editar proveedores (CU-012, diálogo 'Editar proveedor')",
+    "steps": [
+      "Alta de 'Fresco S.L.' con correo, teléfono, URL y pedido mínimo 60,00 € → aparece en la lista de Proveedores con su pedido mínimo",
+      "Alta sin correo, teléfono ni pedido mínimo → se registra con esos datos en blanco y se considera que no tiene pedido mínimo",
+      "Alta sin nombre, o con un correo o una URL sin formato válido → el sistema indica los campos incorrectos y no registra nada",
+      "Alta con el nombre de un proveedor existente → el sistema informa de que ya existe y no lo duplica",
+      "Al seleccionar un proveedor se muestra su ficha: correo, teléfono, URL, pedido mínimo, sus pedidos y el último precio pagado por cada producto",
+      "Editar el pedido mínimo de un proveedor de 60,00 € a 80,00 € → la ficha muestra 80,00 €"
+    ],
+    "passes": false
+  },
+  {
+    "id": "ent-01",
+    "description": "Registrar una entrada sin pedido: lotes y envases (CU-001, excepción 'Sin pedidos pendientes'; REGN-010, REGN-011)",
+    "steps": [
+      "Entrada sin pedido de 'Hoja de bisturí nº 15' (100 uds/envase): lote L123, caducidad 31/12/2027, 3 envases → se registran 1 lote y 3 envases en stock y las existencias pasan de 0 a 300 unidades (3 envases)",
+      "Dos lotes del mismo producto con caducidades distintas → se registran como lotes separados, cada uno con su fecha",
+      "Lote con caducidad anterior a hoy → el sistema avisa de que está caducado y permite corregir la fecha o descartar el lote",
+      "Número de envases 0, negativo o no entero, o falta el número de lote o la caducidad → se indican los campos incorrectos y no se registra nada",
+      "Antes de confirmar se muestra un resumen con el número de lotes y envases que se darán de alta",
+      "El botón 'Escanear QR' aparece deshabilitado (fuera del MVP, REGN-009)"
+    ],
+    "passes": false
+  },
+  {
+    "id": "inv-01",
+    "description": "Consultar el inventario agrupado por grupo funcional (CU-002, pantalla 02)",
+    "steps": [
+      "Sin productos registrados → el sistema informa de que no hay ningún producto",
+      "Con productos → una fila por grupo (existencias frente a su stock mínimo y estado) y, debajo, una fila por producto con marca, existencias en unidades y envases ('300 uds (3 env.)'), próxima fecha límite de uso y estado",
+      "Un producto con temperatura máxima 25 °C muestra la temperatura junto a su nombre; el preferido lleva la etiqueta 'Preferido'",
+      "Las existencias son la suma de los envases en stock × unidades por envase y nunca son negativas (REGN-010)",
+      "Filtrar por nombre, marca o estado → solo se muestran los productos que cumplen el filtro",
+      "Pulsar un producto abre su ficha; pulsar un grupo abre la pantalla del grupo"
+    ],
+    "passes": false
+  },
+  {
+    "id": "inv-02",
+    "description": "Ficha de producto (CU-002 paso 4, pantalla 03)",
+    "steps": [
+      "La ficha muestra marca, grupo, unidades por envase, existencias, validez tras la apertura y temperatura máxima",
+      "Muestra un bloque por lote con su caducidad y, dentro, cada envase con su estado, fecha de apertura, fecha límite de uso y, si se retiró, fecha y motivo de retirada",
+      "Muestra los pedidos en los que ha llegado el producto: pedido, proveedor, cantidad, precio por envase y fecha de entrega",
+      "La miga de pan 'Inventario › grupo' vuelve al inventario"
+    ],
+    "passes": false
+  },
+  {
+    "id": "env-01",
+    "description": "Registrar la apertura de un envase (CU-003, REGN-001, REGN-013)",
+    "steps": [
+      "Producto con 6 meses de validez tras apertura, lote que caduca el 31/12/2027, envase abierto el 01/11/2026 → fecha límite de uso 01/05/2027",
+      "Mismo producto, lote que caduca el 15/02/2027, envase abierto el 01/11/2026 → fecha límite de uso 15/02/2027 (la más próxima)",
+      "Producto sin periodo de validez tras apertura → la fecha límite de uso sigue siendo la caducidad del lote",
+      "La fecha de apertura propuesta por defecto es la de hoy; una fecha posterior a hoy se rechaza y se pide corregirla",
+      "Abrir un envase teniendo otro abierto del mismo producto → el sistema advierte y pide confirmación; si se confirma, se abre",
+      "Un envase ya abierto no ofrece la acción 'Abrir'",
+      "Tras abrirlo, la ficha muestra la nueva fecha límite de uso del envase"
+    ],
+    "passes": false
+  },
+  {
+    "id": "env-02",
+    "description": "Registrar la retirada de un envase (CU-004, REGN-004, REGN-005, REGN-010)",
+    "steps": [
+      "Retirar con motivo 'agotado' un envase de 100 unidades de un producto con 300 → el envase pasa a 'fuera de stock' con fecha y motivo, y las existencias pasan a 200",
+      "Los motivos posibles son exactamente agotado, caducado y deterioro; la fecha de retirada por defecto es hoy",
+      "Retirar con motivo 'deterioro' un envase cuya fecha límite de uso ya pasó → el sistema advierte de que está caducado y propone 'caducado'",
+      "No confirmar la retirada → no se registra nada",
+      "Un envase fuera de stock ya no ofrece 'Retirar' ni cuenta en las existencias",
+      "La retirada puede iniciarse desde la ficha, desde Caducidades y desde una alerta de Inicio"
+    ],
+    "passes": false
+  },
+  {
+    "id": "cad-01",
+    "description": "Registro de control de caducidades para inspección (pantalla 05, REGN-003, RQF-009)",
+    "steps": [
+      "Muestra los envases en stock ordenados de la fecha límite de uso más próxima a la más lejana, con producto, lote, caducidad del lote, fecha de apertura, fecha límite de uso y plazo restante",
+      "Pestañas 'Caducados y próximos', 'Solo caducados' y 'Todos en stock', cada una con su número de envases",
+      "Con hoy 25/11/2026, un envase con fecha límite 20/11/2026 aparece como 'Caducado' (rojo) y uno con 27/11/2026 con etiqueta roja de ≤ 3 días",
+      "Buscar por producto o lote filtra la tabla",
+      "Los envases caducados ofrecen 'Retirar' y el resto 'Ver ficha'",
+      "Al imprimir la pantalla, la tabla sale completa y sin el menú lateral"
+    ],
+    "passes": false
+  },
+  {
+    "id": "perfil-01",
+    "description": "Perfil del usuario y correo de alertas (pantalla 10)",
+    "steps": [
+      "Se muestran y se pueden guardar el nombre, el correo, el teléfono, el código postal y la dirección",
+      "Un correo sin formato válido se rechaza y se marca el campo",
+      "Un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso"
+    ],
+    "passes": false
+  },
+  {
+    "id": "alert-01",
+    "description": "Revisión diaria: avisos escalonados de proximidad de caducidad (CU-005, RQF-012, RQNF-001)",
+    "steps": [
+      "Hoy 25/11/2026, envase con fecha límite 25/12/2026 (30 días) → se genera una alerta del umbral de 30 días con producto, lote, fecha límite y días restantes",
+      "Se repite la revisión el mismo día o al día siguiente → no se genera una alerta nueva del mismo umbral para ese envase ni se envía correo",
+      "El mismo envase con 15 días restantes → alerta del umbral de 15 días; con 3 días → alerta del umbral de 3 días con prioridad alta",
+      "Ningún envase alcanza un umbral nuevo → no se envía ningún correo",
+      "Con alertas nuevas → se envía un único correo al correo del perfil con todas ellas",
+      "Si el correo falla → las alertas siguen en el panel de Inicio y el envío se reintenta en la siguiente revisión",
+      "Los envases fuera de stock no generan alertas"
+    ],
+    "passes": false
+  },
+  {
+    "id": "alert-02",
+    "description": "Revisión diaria: detección de envases caducados (CU-006, RQF-006, REGN-005)",
+    "steps": [
+      "Hoy 25/11/2026, envase en stock con fecha límite 24/11/2026 → se marca como caducado y se incluye en un correo para que se retire",
+      "El envase caducado sigue en stock y en existencias hasta que se registra su retirada",
+      "Sin envases caducados nuevos → no se envía correo",
+      "Si el correo falla → el aviso sigue en el panel y se reintenta en la siguiente revisión"
+    ],
+    "passes": false
+  },
+  {
+    "id": "alert-03",
+    "description": "Revisión diaria: avisos de stock bajo por grupo funcional (CU-007, RQF-013, REGN-014)",
+    "steps": [
+      "Grupo con stock mínimo 500 y existencias de 300 → alerta con el grupo, sus existencias y su mínimo, y correo",
+      "Repetir la revisión sin que el grupo se haya repuesto → no se avisa otra vez",
+      "El grupo se repone por encima del mínimo y vuelve a bajar → se avisa de nuevo",
+      "Un grupo con stock mínimo 0 o sin stock mínimo nunca genera aviso",
+      "Las existencias del grupo son la suma de las de todos sus productos"
+    ],
+    "passes": false
+  },
+  {
+    "id": "alert-04",
+    "description": "La revisión diaria se ejecuta sola (actor Tiempo, RQNF-004, REST-004)",
+    "steps": [
+      "Con la aplicación en marcha, la revisión de alert-01, alert-02 y alert-03 se ejecuta una vez al día a la hora configurada, sin intervención del usuario",
+      "Si el equipo estuvo apagado varios días, la siguiente revisión avisa de los umbrales alcanzados en ese tiempo (no se pierden avisos)",
+      "La revisión de una fecha concreta puede lanzarse a mano para pruebas y demostraciones"
+    ],
+    "passes": false
+  },
+  {
+    "id": "inicio-01",
+    "description": "Panel de Inicio (pantalla 01)",
+    "steps": [
+      "Cuatro indicadores: envases caducados, envases que caducan en 30 días, grupos con stock bajo y pedidos pendientes de recibir, con los valores correctos para los datos de prueba",
+      "Lista de alertas con etiqueta de estado, producto o grupo, lote y fecha límite de uso, o unidades frente al mínimo",
+      "Cada alerta de envase caducado ofrece 'Retirar envase' y cada alerta de caducidad o de stock bajo ofrece 'Sugerir compra'",
+      "Lista de pedidos pendientes con proveedor, fecha de realización, número de líneas e importe; cada uno ofrece 'Registrar entrada'",
+      "Bloque 'Avisos por correo' con la dirección del perfil, los plazos 30, 15 y 3 días y la hora del último envío"
+    ],
+    "passes": false
+  },
+  {
+    "id": "compra-01",
+    "description": "Generar una compra sugerida (CU-009 simplificado: precios del último pedido o introducidos a mano)",
+    "steps": [
+      "Sin grupos con stock bajo ni envases próximos a caducar → el sistema informa de que no hay nada que reponer",
+      "Grupo con stock bajo y producto preferido → la sugerencia incluye ese producto aunque otro del grupo sea más barato (REGN-006)",
+      "Grupo sin preferido → se elige el producto con menor último precio conocido",
+      "La cantidad sugerida es el número de envases necesario para que el grupo supere su stock mínimo",
+      "Un producto sin precio conocido aparece sin proveedor y el sistema pide elegir proveedor e indicar el precio",
+      "Se muestra un bloque por proveedor con sus líneas, importe, gastos de envío e importe total; si no alcanza su pedido mínimo, se indica el importe que falta (REGN-007)",
+      "Iniciada desde una alerta → la sugerencia parte de los productos de esa alerta",
+      "Generar la sugerencia no registra ningún pedido (REGN-008)"
+    ],
+    "passes": false
+  },
+  {
+    "id": "compra-02",
+    "description": "Modificar y aceptar la compra sugerida (CU-014, REGN-008, REGN-015, REGN-017)",
+    "steps": [
+      "Cambiar los envases de una línea de 3 a 5 → se recalculan el subtotal, el importe del pedido y el total",
+      "Una cantidad 0, negativa o no entera se rechaza y se mantiene la anterior",
+      "Mover una línea a otro proveedor → pasa a su bloque y se recalculan los dos pedidos",
+      "Editar los gastos de envío de un pedido → se recalcula su importe total",
+      "Aceptar una compra con dos proveedores → se registran dos pedidos pendientes de recibir, con la misma fecha de realización y con los precios congelados",
+      "Quitar todas las líneas o descartar la sugerencia → no se registra ningún pedido",
+      "Junto a 'Aceptar compra' se recuerda que nada se compra sin confirmación y que los pedidos compartirán fecha"
+    ],
+    "passes": false
+  },
+  {
+    "id": "ped-01",
+    "description": "Consultar el historial de pedidos (CU-013, REGN-017)",
+    "steps": [
+      "Sin pedidos → el sistema informa de que no hay ningún pedido registrado",
+      "Los pedidos se agrupan por compra (misma fecha de realización), de la más reciente a la más antigua",
+      "Cada pedido muestra número, proveedor, importe, gastos de envío, importe total y estado ('Pendiente de recibir', o 'Entregado' con su fecha)",
+      "Al desplegar un pedido se ven sus líneas: producto, envases × precio, subtotal y si se han recibido",
+      "Filtrar por pedido, producto o proveedor, o por estado, muestra solo los que cumplen el filtro",
+      "Un pedido pendiente ofrece registrar su entrada"
+    ],
+    "passes": false
+  },
+  {
+    "id": "ent-02",
+    "description": "Registrar la entrada de un pedido (CU-001 secuencia normal, REGN-015, REGN-016)",
+    "steps": [
+      "Se muestran los pedidos pendientes de recibir; al elegir uno se ven sus líneas con producto, envases pedidos y precio por envase",
+      "La fecha de entrega propuesta es hoy",
+      "Por cada línea se indican uno o varios lotes (número, caducidad, envases); 'Añadir otro lote a esta línea' y 'Quitar' funcionan",
+      "Recibir 4 envases en una línea de 5 → el sistema muestra la diferencia y pide confirmación",
+      "Al confirmar → se registran los lotes del producto de cada línea, sus envases en stock, la fecha de entrega del pedido y las existencias actualizadas; el pedido pasa a 'Entregado'",
+      "Cancelar → no se registra nada y el pedido sigue pendiente"
+    ],
+    "passes": false
+  }
+]

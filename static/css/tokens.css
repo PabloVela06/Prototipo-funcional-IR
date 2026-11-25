@@ -1,0 +1,33 @@
+/* Tokens del Figma "Clínica Velázquez · Control de caducidades · Iteración 1" (variables de la pantalla 01).
+   No inventar colores: si falta uno, consultarlo con get_variable_defs. */
+:root {
+  --acento-base: #0066c0;
+  --acento-fuerte: #00529b;
+  --acento-suave: #e6f3fa;
+  --acento-sobre: #ffffff;
+  --texto-primario: #172b3a;
+  --texto-secundario: #566a78;
+  --borde-base: #dae4ea;
+  --fondo-superficie: #ffffff;
+  --fondo-pagina: #f4f8fa;
+  --estado-rojo-punto: #d9443a;
+  --estado-rojo-texto: #a12b22;
+  --estado-rojo-fondo: #fdedeb;
+  --estado-ambar-punto: #e39b19;
+  --estado-ambar-texto: #855400;
+  --estado-ambar-fondo: #fef4e0;
+
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tipografía: Título 22/28, Sección 17/24, Cuerpo 14/20, Auxiliar y Etiqueta 13/18, Métrica 26/32 */
+}
+
+body {
+  margin: 0;
+  font: 400 14px/20px var(--fuente);
+  color: var(--texto-primario);
+  background: var(--fondo-pagina);
+}
+
+h1 { font: 500 22px/28px var(--fuente); margin: 0; }
+.contexto { font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
+.pagina { padding: 24px 32px; }
