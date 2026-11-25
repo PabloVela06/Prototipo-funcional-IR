@@ -1,0 +1,5 @@
+# Finales de línea LF en todo el repo: los scripts bash fallan con CRLF ($'\r': command not found)
+# y así Windows, Mac, Linux y la CI ven los mismos archivos.
+* text=auto eol=lf
+*.png binary
+*.svg text eol=lf
