@@ -7,7 +7,9 @@ _Actualizado: 2026-11-26, sesión 1 (harness y revisión del contrato)_
 - **Estado del repo:** esqueleto FastAPI (`/` y `/salud`) con reloj inyectable; `make check` en verde.
   Harness: Makefile + `scripts/tasks.py`, `setup.sh`, `check-env.sh`, permisos y hooks en
   `.claude/settings.json`, `/handoff`, subagente `verificador`, CI de GitHub, docs exportadas de PROTEUS.
-- **Siguiente paso:** `feature_list.json` revisado y fijado (24 funcionalidades). Resolver con el equipo
+- **Siguiente paso:** (2026-11-27) el usuario quiere seguir configurando `/handoff`
+  (`.claude/commands/handoff.md`, `scripts/check-handoff.sh`) antes de programar. Después,
+  `feature_list.json` ya está revisado y fijado (24 funcionalidades). Resolver con el equipo
   las preguntas abiertas de abajo (no bloquean `base-01`). Empezar por `base-01`: maquetar el menú lateral y la cabecera a partir de los nodos
   `1:682` (menú) y `2:4` (Inicio) de Figma (`docs/ui.md`), en `templates/base.html` y
   `templates/components/`.
