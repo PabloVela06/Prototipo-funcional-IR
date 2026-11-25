@@ -84,6 +84,8 @@ def contrato(actual: list[dict[str, Any]], anterior: list[dict[str, Any]]) -> li
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # consola de Windows (cp1252)
     permitir = "--permitir-cambios" in sys.argv
     try:
         actual = json.loads(ARCHIVO.read_text(encoding="utf-8"))

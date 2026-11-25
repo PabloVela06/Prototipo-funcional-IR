@@ -1,14 +1,14 @@
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-25, sesión 1 (construcción del harness)_
+_Actualizado: 2026-11-26, sesión 1 (harness y revisión del contrato)_
 
 - **En curso:** harness. Ninguna funcionalidad de `feature_list.json` iniciada.
 - **Estado del repo:** esqueleto FastAPI (`/` y `/salud`) con reloj inyectable; `make check` en verde.
   Harness: Makefile + `scripts/tasks.py`, `setup.sh`, `check-env.sh`, permisos y hooks en
   `.claude/settings.json`, `/handoff`, subagente `verificador`, CI de GitHub, docs exportadas de PROTEUS.
-- **Siguiente paso:** revisar con el equipo `feature_list.json` (borrador) y las preguntas abiertas de
-  abajo. Después, empezar por `base-01`: maquetar el menú lateral y la cabecera a partir de los nodos
+- **Siguiente paso:** `feature_list.json` revisado y fijado (24 funcionalidades). Resolver con el equipo
+  las preguntas abiertas de abajo (no bloquean `base-01`). Empezar por `base-01`: maquetar el menú lateral y la cabecera a partir de los nodos
   `1:682` (menú) y `2:4` (Inicio) de Figma (`docs/ui.md`), en `templates/base.html` y
   `templates/components/`.
 - **Bloqueos y preguntas abiertas:**
@@ -40,5 +40,9 @@ _Actualizado: 2026-11-25, sesión 1 (construcción del harness)_
   setup idempotente (probado dos veces), doctor, permisos, CI, `CLAUDE.md`, docs exportadas de
   PROTEUS (`scripts/exportar_proteus.py`), ADR-001…005, borrador de `feature_list.json` (23
   funcionalidades).
+- Revisión del contrato con el usuario: reordenado por dependencias reales (cat-03 tras ent-01; pasos
+  que usaban pantallas o datos posteriores movidos a prov/inv/env → ped-01, ent-02, cad-01,
+  inicio-01), añadido RQF-019 (productos por marca) y la pantalla 11 del grupo, compra-01 partida en
+  compra-01/02 (la antigua compra-02 pasa a compra-03), alert-04 redactado literal de CU-005. Total: 24.
 - Descubierto: en Windows no hay `make` ni `jq`. Los textos de PROTEUS usan una numeración antigua de
   reglas (RN-xx); hay una tabla de equivalencias en `docs/requisitos.md`.
