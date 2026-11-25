@@ -1,18 +1,27 @@
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, sesión 1 (harness y revisión del contrato)_
+_Actualizado: 2026-11-26, cierre de la sesión 1 (harness y revisión del contrato)_
 
-- **En curso:** harness. Ninguna funcionalidad de `feature_list.json` iniciada.
-- **Estado del repo:** esqueleto FastAPI (`/` y `/salud`) con reloj inyectable; `make check` en verde.
-  Harness: Makefile + `scripts/tasks.py`, `setup.sh`, `check-env.sh`, permisos y hooks en
-  `.claude/settings.json`, `/handoff`, subagente `verificador`, CI de GitHub, docs exportadas de PROTEUS.
-- **Siguiente paso:** (2026-11-27) el usuario quiere seguir configurando `/handoff`
-  (`.claude/commands/handoff.md`, `scripts/check-handoff.sh`) antes de programar. Después,
-  `feature_list.json` ya está revisado y fijado (24 funcionalidades). Resolver con el equipo
-  las preguntas abiertas de abajo (no bloquean `base-01`). Empezar por `base-01`: maquetar el menú lateral y la cabecera a partir de los nodos
-  `1:682` (menú) y `2:4` (Inicio) de Figma (`docs/ui.md`), en `templates/base.html` y
-  `templates/components/`.
+- **En curso:** configuración del harness, junto con el usuario. Ninguna funcionalidad de
+  `feature_list.json` iniciada (0/24 con `passes: true`).
+- **Estado del repo:** esqueleto FastAPI (`app/main.py`: `/` y `/salud`) con reloj inyectable
+  (`app/clock.py`). `make check` en verde: ruff, formato, mypy, 2 tests de integración y contrato
+  0/24. `make e2e` en verde (1 test). Harness completo y probado:
+  - Instrucciones: `CLAUDE.md`, `docs/` (requisitos y análisis exportados de PROTEUS, arquitectura,
+    ui, ADR-001…005).
+  - Herramientas: `Makefile` + `scripts/tasks.py`, permisos en `.claude/settings.json`, subagente
+    `.claude/agents/verificador.md`, CI en `.github/workflows/check.yml`.
+  - Entorno: `scripts/setup.sh`, `scripts/check-env.sh`, `.env.example`, `.gitattributes`.
+  - Estado: `feature_list.json` (24, revisado y fijado), `scripts/check_feature_list.py`, hooks en
+    `.claude/hooks/`, `/handoff` y `scripts/check-handoff.sh`.
+- **Siguiente paso:** seguir **configurando y revisando el harness en general con el usuario** antes
+  de programar. No hay una tarea concreta prefijada: preguntar al usuario por qué parte quiere empezar
+  (piezas en `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/`, `scripts/`). Conviene hacer en
+  esa sesión la prueba de arranque en frío (¿se entiende el sistema, cómo se ejecuta, cómo se verifica
+  y qué toca, leyendo solo el repo?). Cuando el usuario dé el harness por bueno, empezar `base-01`:
+  menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en
+  `templates/base.html` y `templates/components/`.
 - **Bloqueos y preguntas abiertas:**
   1. CU-009 en PROTEUS dice ahora que los precios se leen de la web de cada proveedor (RINT-004) y que
      REST-003 "habría que corregirla". El MVP usa el último precio pagado o el introducido a mano
@@ -29,6 +38,9 @@ _Actualizado: 2026-11-26, sesión 1 (harness y revisión del contrato)_
 - Reloj inyectable; prohibido `date.today()` fuera de `app/clock.py` (ADR-003).
 - Alcance del MVP y lo que queda fuera (ADR-004).
 - Resolución provisional de inconsistencias (ADR-005).
+- El contrato (`feature_list.json`) solo lo cambia un humano: se valida con
+  `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio (7b54ef6).
+- Finales de línea LF en todo el repo (`.gitattributes`): bash falla con scripts CRLF.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -37,6 +49,21 @@ _Actualizado: 2026-11-26, sesión 1 (harness y revisión del contrato)_
 - `jq` en los hooks: no está instalado en Windows; se usa Python, que ya es obligatorio.
 
 ## Historial
+### 2026-11-26 · sesión 1 (cierre) · harness
+- Hecho: probado el harness de punta a punta.
+  - `setup.sh` dos veces sin errores.
+  - `doctor` con salida 0.
+  - Un test roto hace fallar `check`.
+  - El guardián rechaza editar o borrar funcionalidades y acepta cambiar solo `passes`.
+  - Salir con cambios sin commit deja un aviso que ve la siguiente sesión.
+  - `check-handoff.sh` con el árbol limpio: "Cierre completo".
+  - E2E con Chromium en verde.
+- Hecho: contrato revisado con el usuario (9 correcciones, 23 → 24) y commit propio 7b54ef6.
+- Descubierto: el usuario escribió "/handoff" para invocar el comando de cierre, no para configurarlo.
+  La nota anterior de "Siguiente paso" (b86d016) lo interpretó mal; corregida aquí.
+- Pendiente fuera del repo: el `git push` a GitHub (lo hace el usuario) y las 4 preguntas abiertas
+  al equipo.
+
 ### 2026-11-25 · sesión 1 · harness
 - Hecho: repo git, uv (Python 3.12, `uv.lock`), esqueleto FastAPI con 2 tests, Makefile/tasks.py,
   setup idempotente (probado dos veces), doctor, permisos, CI, `CLAUDE.md`, docs exportadas de
