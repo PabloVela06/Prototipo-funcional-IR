@@ -21,9 +21,7 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   cómo se ejecuta, cómo se verifica) y, si pasa, empezar `base-01`: menú lateral y cabecera desde los
   nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
-- **Pendiente de aplicar:**
-  1. Figma, pantalla 06 (`3:688`): quitar la edición de precio por envase y de gastos de envío, y
-     añadir el bloque «No disponibles para la compra» (REGN-018).
+- **Pendiente de aplicar:** nada.
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -66,7 +64,9 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - Hecho: REGN-018 «Producto no disponible para la compra» creada en PROTEUS; REGN-006 matizada
   (preferido solo si está disponible); CU-009 paso 4 con excepciones «Producto no disponible para la
   compra» y «Nada disponible para comprar»; CU-014 y pantalla 06 sin precios ni portes editables.
-  Contrato `compra-01/02/03` actualizado por el usuario según REGN-018.
+  Contrato `compra-01/02/03` actualizado por el usuario según REGN-018. Figma, pantalla 06 (`3:688`):
+  precio por envase y gastos de envío pasan a texto no editable, «Mover esta línea» usa el precio de
+  la web y se añade el bloque «No disponibles para la compra» (`2028:1403`).
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 
