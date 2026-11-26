@@ -13,19 +13,13 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 - **Estado del repo:** esqueleto FastAPI con reloj inyectable; `make check` en verde (2 tests,
   contrato 0/24). `docs/` exportado de la versión fusionada de PROTEUS (rama `LRH6979` del repo del
   equipo, commit `f2157c8`, ya subido). Harness completo; hooks verificados en una sesión nueva.
-- **Siguiente paso:** el usuario revisa `docs/propuestas/contrato-2026-11-26.md` y, si la aprueba,
-  ejecuta `uv run python var/contrato_fusion.py` y
-  `uv run python scripts/check_feature_list.py --permitir-cambios` y hace un commit propio. Después,
-  en una sesión nueva: prueba de arranque en frío (qué es el sistema, cómo se ejecuta, cómo se
-  verifica) y empezar `base-01`: menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4`
-  (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
-- **Bloqueos:** ninguno. (La propuesta de contrato solo afecta a `alert-01`, `ent-02` y `ped-01`, que
-  van después de `base-01`.)
+- **Siguiente paso:** en una sesión nueva, prueba de arranque en frío (qué es el sistema, cómo se
+  ejecuta, cómo se verifica) y empezar `base-01`: menú lateral y cabecera desde los nodos de Figma
+  `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
+- **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
-  1. Contrato: propuesta en `docs/propuestas/contrato-2026-11-26.md` (script `var/contrato_fusion.py`,
-     no versionado). Motivo: renumeración REST-007→REST-008 (`alert-01`) y varios envíos (ADR-007).
-  2. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
-  3. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (ya estaban así).
+  1. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
+  2. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (ya estaban así).
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -66,7 +60,9 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 ## Historial
 ### 2026-11-26 · sesión 2 (cierre)
 - Hecho: propuesta de contrato legible (`docs/propuestas/contrato-2026-11-26.md`) y regla en
-  `CLAUDE.md`. PROTEUS guardado y subido por el usuario (`f2157c8`). `make check` en verde.
+  `CLAUDE.md`. El usuario la aplicó (`78a597a`: alert-01, ent-02, ped-01). PROTEUS guardado y subido por el usuario (`f2157c8`). `make check` en verde.
+- Descubierto: comprobar si un cambio está aplicado mirando `git diff` falla si ya está en un commit;
+  hay que mirar `git log` o el contenido. Pasó con la propuesta de contrato.
 - Descubierto: el control de permisos también bloquea ejecutar el script del contrato sobre una copia;
   la propuesta se escribió a mano a partir del script.
 
