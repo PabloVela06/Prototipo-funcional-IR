@@ -241,3 +241,14 @@
   padding: 14px 24px;
   background: var(--fondo-sutil);
 }
+
+/* --- Producto preferido (CU-008) --- */
+.etiqueta-preferido {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento-base);
+  font: 500 12px/18px var(--fuente);
+}

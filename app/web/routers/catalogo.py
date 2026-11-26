@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from app.db import grupos as repo_grupos
 from app.db import productos as repo_productos
 from app.db import stock as repo_stock
+from app.db.models import Producto
 from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreDuplicado, NombreVacio, estado_grupo, validar_nuevo
 from app.domain.productos import (
@@ -55,6 +56,11 @@ class FilaProducto:
     existencias: int
 
 
+def _nombre_preferido(producto: Producto | None) -> str | None:
+    """«Producto · Marca» (la preferencia es de marca, CU-008) o None si no hay preferido."""
+    return None if producto is None else f"{producto.nombre} · {producto.marca.nombre}"
+
+
 def pagina_catalogo(
     request: Request,
     *,
@@ -86,6 +92,7 @@ def pagina_catalogo(
             )
             for g in grupos
         }
+        productos_por_id = {p.id: p for p in repo_productos.listar_productos(sesion)}
         filas = [
             FilaGrupo(
                 g.id,
@@ -93,7 +100,7 @@ def pagina_catalogo(
                 n_productos.get(g.id, 0),
                 por_grupo[g.id],
                 g.stock_minimo,
-                None,
+                _nombre_preferido(productos_por_id.get(g.producto_preferido_id or 0)),
                 estado_grupo(por_grupo[g.id], g.stock_minimo).value,
             )
             for g in grupos

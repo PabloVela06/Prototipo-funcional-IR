@@ -12,23 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01` y `cat-03` cerradas; modo autónomo `/autonomo` creado)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01`, `cat-03` y `cat-04` cerradas; modo autónomo `/autonomo` creado)_
 
-- **En curso:** nada a medias. 6/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (233 tests) y `e2e` en verde (12 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 7/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (251 tests) y `e2e` en verde (13 tests). Pantallas reales: `/`
   (solo la cabecera), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada
-  sin pedido»); las otras 5 rutas del menú son páginas marcador. Modelos: `GrupoFuncional`, `Marca`,
-  `Producto`, `Proveedor`, `Lote` y `Envase`.
-- **Siguiente paso:** `/siguiente` (o `/autonomo 1`) para abrir `cat-04` (producto preferido de un
-  grupo; CU-008, REGN-006). Pantalla 11 (Figma `15:1147`, campo «Producto preferido» hoy de solo lectura
-  en `templates/grupo.html`) y tabla del Catálogo (`5:756`, columna «Producto preferido», hoy
-  «Sin producto preferido» fijo en `app/web/routers/catalogo.py`). Hace falta
-  `GrupoFuncional.producto_preferido_id` (nullable, FK a `Producto`) en `app/db/models.py`: **la tabla
-  `grupos_funcionales` ya existe, así que hay que borrar `var/madeja.db` una vez** (ADR-002). Reglas en
-  `app/domain/grupos.py` (solo productos del propio grupo, REGN-006), rutas en
-  `app/web/routers/grupos.py`, y la etiqueta «Preferido» de la tabla de productos de la pantalla 11.
-  Reutilizar `data-autoenvio` (`static/js/formularios.js`) para el selector del Catálogo.
+  sin pedido»); las otras 5 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con
+  `producto_preferido_id`), `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase`.
+- **Siguiente paso:** `/siguiente` (o `/autonomo 1`) para abrir `cat-05` (renombrar grupos, trasladar
+  productos y eliminar; CU-015 excepciones). Tocará `app/domain/grupos.py`, `app/db/grupos.py`,
+  `app/web/routers/grupos.py` y `templates/grupo.html` (hoy el nombre es de solo lectura). Ojo:
+  `GrupoFuncional.producto_preferido_id` y `Producto.grupo_id` se referencian entre sí; al trasladar un
+  producto que sea preferido de su grupo hay que vaciar esa preferencia (REGN-006).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
@@ -37,8 +33,8 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
   3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01`, el modo
      autónomo y `cat-03`.
-  4. `cat-04` y `ent-02` añaden columnas a tablas existentes (`producto_preferido_id`,
-     `Lote.linea_pedido_id`): obligan a borrar `var/madeja.db` (ADR-002, sin migraciones).
+  4. `ent-02` añadirá `Lote.linea_pedido_id` a una tabla existente: obligará a borrar `var/madeja.db`
+     (ADR-002, sin migraciones). Si tienes una `var/madeja.db` anterior a `cat-04`, bórrala ya.
   5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -56,6 +52,10 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
   5. Afecta a `ent-01` (ya cerrada), RQI-006 y la maqueta: la entrada sin pedido admite un proveedor
      opcional (`Lote.proveedor_id`, CU-001 y RQF-003 lo mencionan), pero RQI-006 no lo lista y el
      diálogo `105:1014` no tiene el selector. ¿Se actualizan RQI-006 y la maqueta?
+  6. Afecta a `cat-04` (ya cerrada) y a la pantalla 11 (`15:1147`): el Figma tiene un único «Guardar
+     cambios» para nombre, mínimo y producto preferido. Se implementó un botón extra «Guardar
+     preferencia» (endpoint propio) porque un único guardado obligaría a reinterpretar el mínimo vacío
+     de CU-011. ¿Se unifica en un solo botón o se acepta el segundo?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -221,6 +221,17 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `cat-04` cerrada
+- [modo autónomo] Hecho: producto preferido de un grupo (CU-008, REGN-006): columna
+  `producto_preferido_id`, `validar_preferido` en `app/domain/grupos.py`, `POST /grupos/{id}/preferido`,
+  selector y etiqueta «Preferido» en `templates/grupo.html`, columna del Catálogo con «Producto · Marca».
+  `check` (251 tests) y `e2e` (13) en verde; `verificador` aprobó los 4 pasos. Plan y decisiones sin
+  confirmar en `docs/plans/auto/2026-11-26-cat-04.md`.
+- **Borré `var/madeja.db`** (ADR-002, nueva columna en una tabla existente); `make seed` o arrancar la app
+  la regenera. Cualquier BD local anterior queda inválida.
+- Descubierto: `Producto.grupo` necesitó `foreign_keys=[grupo_id]` al haber dos FK entre las tablas.
+  `campo_selector` marca ahora `selected` la opción vacía. Duda del botón extra: «Preguntas» 6.
+
 ### 2026-11-26 · sesión 3 · `cat-03` cerrada
 - Hecho: stock mínimo y pantalla del grupo (CU-011, REGN-014): `app/domain/grupos.py`,
   `app/db/grupos.py`, `app/web/routers/grupos.py`, `app/web/textos.py`, `templates/grupo.html`, celda

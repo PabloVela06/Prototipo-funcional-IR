@@ -18,6 +18,12 @@ class GrupoFuncional(Base):
     # el mismo nombre (CU-015 paso 4), también si dos peticiones coinciden.
     clave: Mapped[str] = mapped_column(unique=True)
     stock_minimo: Mapped[int | None] = mapped_column(default=None)  # unidades (REGN-014)
+    # Producto preferido (CU-008): debe ser de este grupo (REGN-006, lo valida app.domain.grupos).
+    # `use_alter` porque grupos y productos se referencian entre sí.
+    producto_preferido_id: Mapped[int | None] = mapped_column(
+        ForeignKey("productos.id", use_alter=True, name="fk_grupo_producto_preferido"),
+        default=None,
+    )
 
 
 class Marca(Base):
@@ -54,7 +60,7 @@ class Producto(Base):
     temperatura_max: Mapped[int | None] = mapped_column(default=None)  # °C (RQF-021)
 
     marca: Mapped[Marca] = relationship()
-    grupo: Mapped[GrupoFuncional] = relationship()
+    grupo: Mapped[GrupoFuncional] = relationship(foreign_keys=[grupo_id])
 
 
 class Lote(Base):

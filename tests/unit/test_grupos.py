@@ -6,9 +6,11 @@ from app.domain.grupos import (
     EstadoGrupo,
     NombreDuplicado,
     NombreVacio,
+    PreferidoNoValido,
     estado_grupo,
     normalizar_nombre,
     validar_nuevo,
+    validar_preferido,
 )
 
 
@@ -60,3 +62,18 @@ def test_los_acentos_distinguen_nombres_cu015() -> None:
 def test_validar_devuelve_el_nombre_normalizado_cu015() -> None:
     """Un nombre nuevo válido se devuelve ya normalizado, listo para registrar (CU-015 paso 5)."""
     assert validar_nuevo("  Gasas  estériles ", existentes=["Antiséptico"]) == "Gasas estériles"
+
+
+def test_validar_preferido_vacio_es_sin_preferencia_cu008() -> None:
+    assert validar_preferido("", {1, 2}) is None
+    assert validar_preferido("  ", {1, 2}) is None
+
+
+def test_validar_preferido_acepta_un_producto_del_grupo_regn006() -> None:
+    assert validar_preferido("2", {1, 2}) == 2
+
+
+@pytest.mark.parametrize("texto", ["3", "abc", "-1", "1,5"])
+def test_validar_preferido_rechaza_otro_grupo_o_basura_regn006(texto: str) -> None:
+    with pytest.raises(PreferidoNoValido):
+        validar_preferido(texto, {1, 2})

@@ -11,12 +11,12 @@
 {% endmacro %}
 
 {# `opciones` = lista de (valor, texto); `valor` = el valor seleccionado (texto). #}
-{% macro campo_selector(id, nombre, etiqueta, opciones, valor="", error=None, vacio="Selecciona una opción") %}
+{% macro campo_selector(id, nombre, etiqueta, opciones, valor="", error=None, vacio="Selecciona una opción", formulario=None) %}
 <div class="campo">
   <label for="{{ id }}">{{ etiqueta }}</label>
-  <select id="{{ id }}" name="{{ nombre }}"
+  <select id="{{ id }}" name="{{ nombre }}"{% if formulario %} form="{{ formulario }}"{% endif %}
           {%- if error %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>
-    <option value="">{{ vacio }}</option>
+    <option value=""{% if valor|string == "" %} selected{% endif %}>{{ vacio }}</option>
     {% for v, texto in opciones %}
     <option value="{{ v }}"{% if v|string == valor|string %} selected{% endif %}>{{ texto }}</option>
     {% endfor %}

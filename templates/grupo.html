@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/etiqueta_estado.html" import etiqueta_estado %}
-{% from "components/campo.html" import campo_texto %}
+{% from "components/campo.html" import campo_texto, campo_selector %}
 {% block titulo %}{{ grupo.nombre }}{% endblock %}
 {% block contenido %}
 <header class="cabecera">
@@ -28,15 +28,17 @@
           <input id="grupo-nombre" type="text" value="{{ grupo.nombre }}" readonly>
         </div>
         {{ campo_texto("grupo-stock-minimo", "stock_minimo", "Stock mínimo (unidades)", valor, error, "Ej.: 100") }}
-        <div class="campo">
-          <label for="grupo-preferido">Producto preferido</label>
-          <input id="grupo-preferido" type="text" value="Sin producto preferido" readonly>
-        </div>
+        {{ campo_selector("grupo-preferido", "preferido", "Producto preferido", opciones_preferido, preferido, error_preferido, "Sin producto preferido", formulario="form-preferido") }}
       </div>
       <p class="nota">La compra sugerida usa siempre el producto preferido del grupo, aunque haya otro más barato.</p>
       <div class="ficha__acciones">
         <a class="boton boton--secundario" href="/grupos/{{ grupo.id }}">Cancelar</a>
         <button type="submit" class="boton boton--primario">Guardar cambios</button>
+      </div>
+    </form>
+    <form id="form-preferido" method="post" action="/grupos/{{ grupo.id }}/preferido" novalidate>
+      <div class="ficha__acciones">
+        <button type="submit" class="boton boton--primario">Guardar preferencia</button>
       </div>
     </form>
   </section>
@@ -74,7 +76,7 @@
       {% for f in filas %}
       <tr class="fila-producto">
         <td>
-          <span class="producto__nombre">{{ f.nombre }}</span>
+          <span class="producto__nombre">{{ f.nombre }}{% if f.preferido %} <span class="etiqueta-preferido">Preferido</span>{% endif %}</span>
           <span class="producto__detalle">{{ f.marca }} · {{ f.unidades }} u. por envase</span>
         </td>
         <td>{{ f.existencias }} u. · {{ f.envases }} env.</td>

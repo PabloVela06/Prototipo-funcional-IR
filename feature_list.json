@@ -86,7 +86,7 @@
       "Solo se pueden elegir como preferidos productos del propio grupo",
       "Cancelar → la preferencia no cambia"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cat-05",

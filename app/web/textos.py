@@ -1,8 +1,21 @@
 """Textos de aviso compartidos por varias pantallas (presentación)."""
 
+from sqlalchemy.orm import Session
+
+from app.db.models import GrupoFuncional, Producto
 from app.domain.grupos import stock_bajo
 
 ERROR_CANTIDAD = "La cantidad no es válida: indica un número entero mayor o igual que cero."
+ERROR_PREFERIDO = "Selecciona un producto de este grupo."
+
+
+def aviso_preferido_guardado(sesion: Session, grupo: GrupoFuncional) -> str:
+    """CU-008 paso 7: confirma la preferencia guardada (o que el grupo quedó sin ella)."""
+    if grupo.producto_preferido_id is None:
+        return "Preferencia guardada correctamente: el grupo no tiene producto preferido."
+    p = sesion.get(Producto, grupo.producto_preferido_id)
+    assert p is not None
+    return f"Preferencia guardada correctamente: «{p.nombre}» ({p.marca.nombre})."
 
 
 def aviso_stock_guardado(minimo: int, existencias: int) -> str:

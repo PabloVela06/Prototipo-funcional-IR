@@ -28,3 +28,9 @@ def fijar_stock_minimo(sesion: Session, grupo: GrupoFuncional, valor: int) -> No
     """CU-011 paso 6: registra el stock mínimo (unidades) ya validado."""
     grupo.stock_minimo = valor
     sesion.commit()
+
+
+def fijar_preferido(sesion: Session, grupo: GrupoFuncional, producto_id: int | None) -> None:
+    """CU-008 paso 6: registra el producto preferido ya validado (None = sin preferencia)."""
+    grupo.producto_preferido_id = producto_id
+    sesion.commit()

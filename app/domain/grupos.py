@@ -4,7 +4,7 @@ CU-015 (gestionar los grupos funcionales), RQF-022 y REGN-014 (stock mínimo por
 Funciones puras: no conocen la base de datos ni la web.
 """
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from enum import Enum
 
 from app.domain.valores import entero
@@ -77,3 +77,18 @@ def progreso(existencias: int, stock_minimo: int | None) -> float | None:
     if not stock_minimo:
         return None
     return min(1.0, existencias / stock_minimo)
+
+
+class PreferidoNoValido(ValueError):
+    """REGN-006: el producto preferido debe pertenecer al propio grupo funcional."""
+
+
+def validar_preferido(texto: str, productos_del_grupo: Collection[int]) -> int | None:
+    """CU-008 paso 5: «sin preferencia» (vacío) → None; un producto del grupo → su id; cualquier
+    otra cosa (otro grupo, inexistente, no numérico) → PreferidoNoValido (REGN-006)."""
+    if not texto.strip():
+        return None
+    valor = entero(texto)
+    if valor is None or valor not in productos_del_grupo:
+        raise PreferidoNoValido
+    return valor
