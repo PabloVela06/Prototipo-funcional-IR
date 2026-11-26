@@ -16,8 +16,11 @@ Abre la siguiente funcionalidad de `feature_list.json` (pareja de `/handoff`). N
    `docs/ui.md` (con la skill `figma-design-to-code`, solo ese nodo).
 4. **Dudas.** Si un paso es ambiguo o choca con `docs/` o un ADR, pregunta (restricción 1). No supongas.
 5. **Plan de tests.** Presenta una tabla: paso → nombre del test (con el id de la funcionalidad y el
-   código de PROTEUS) → archivo de test → archivos de `app/` que tocará. Si la toca la UI, añade el
-   E2E. Si cumple los criterios de `docs/plans/README.md`, propone escribir un plan.
+   código de PROTEUS) → **qué comprobará** → archivo de test → archivos de `app/` que tocará. Si la toca
+   la UI, añade el E2E. Si cumple los criterios de `docs/plans/README.md`, propone escribir un plan.
+   La columna "qué comprobará" es obligatoria: una frase corta (entrada o acción → resultado esperado,
+   p. ej. "GET / con fecha 25/11/2026 → la cabecera contiene 25/11/2026"). Sin ella, el usuario no puede
+   validar el plan sin leer los nombres de los tests.
 6. **Espera el OK** del usuario.
 7. Con el OK, marca la funcionalidad como **En curso** en PROGRESS.md y empieza por los tests (rojo),
    luego el código (verde). Al terminar: subagente `verificador` y `/handoff`.

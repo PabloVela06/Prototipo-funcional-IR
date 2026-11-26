@@ -1,0 +1,28 @@
+{# Menú lateral (Figma 1:682). `activa` = clave de la opción de la pantalla actual. #}
+{% macro menu_lateral(activa) %}
+<aside class="menu-lateral">
+  <div class="menu-lateral__marca">
+    <span class="menu-lateral__logo"><img src="/static/icons/logo-cruz.svg" alt="" width="34" height="34"></span>
+    <span class="menu-lateral__nombre">
+      <span class="menu-lateral__clinica">{{ clinica.nombre }}</span>
+      <span class="menu-lateral__subtitulo">{{ clinica.subtitulo }}</span>
+    </span>
+  </div>
+  <nav aria-label="Menú principal" class="menu-lateral__nav">
+    {% for o in menu %}
+    <a class="menu-lateral__opcion{% if o.clave == activa %} menu-lateral__opcion--activa{% endif %}"
+       href="{{ o.ruta }}"{% if o.clave == activa %} aria-current="page"{% endif %}>
+      <span class="icono" style="--icono: url('/static/icons/{{ o.icono }}.svg')" aria-hidden="true"></span>
+      {{ o.texto }}
+    </a>
+    {% endfor %}
+  </nav>
+  <div class="menu-lateral__usuario">
+    <span class="menu-lateral__avatar" aria-hidden="true">{{ usuario.iniciales }}</span>
+    <span class="menu-lateral__nombre">
+      <span class="menu-lateral__persona">{{ usuario.nombre }}</span>
+      <span class="menu-lateral__subtitulo">{{ usuario.rol }}</span>
+    </span>
+  </div>
+</aside>
+{% endmacro %}

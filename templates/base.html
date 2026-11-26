@@ -1,3 +1,5 @@
+{% from "components/menu_lateral.html" import menu_lateral %}
+{% from "components/cabecera.html" import cabecera %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -5,8 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Clínica Velázquez{% endblock %} · Control de caducidades</title>
   <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
 </head>
 <body>
-  {% block contenido %}{% endblock %}
+  <div class="aplicacion">
+    {{ menu_lateral(activa) }}
+    <main class="contenido">
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>

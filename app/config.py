@@ -12,6 +12,27 @@ load_dotenv(RAIZ / ".env")
 
 
 @dataclass(frozen=True)
+class Clinica:
+    nombre: str
+    subtitulo: str
+
+
+@dataclass(frozen=True)
+class Usuario:
+    nombre: str
+    rol: str
+
+    @property
+    def iniciales(self) -> str:
+        return "".join(p[0] for p in self.nombre.split()[:2]).upper()
+
+
+# Usuario único (ACT-001) y marca de la clínica. Constantes hasta que perfil-01 los haga editables.
+CLINICA = Clinica("Clínica del pie", "Control de caducidades")
+USUARIO = Usuario("Rafael Velázquez", "Podólogo")
+
+
+@dataclass(frozen=True)
 class Config:
     database_url: str
     email_backend: str  # "file" (desarrollo: .eml en var/outbox) o "smtp"

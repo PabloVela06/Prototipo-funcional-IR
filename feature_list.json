@@ -9,7 +9,7 @@
       "Con fecha del sistema 25/11/2026, la cabecera de Inicio muestra la fecha como 25/11/2026 (formato dd/mm/aaaa)",
       "Un importe de 12,5 € se muestra como 12,50 €"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cat-01",

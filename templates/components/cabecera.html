@@ -1,0 +1,11 @@
+{# Cabecera de pantalla (Figma 2:73): título, línea de contexto y, a la derecha, las acciones.
+   Uso: {% call cabecera("Inicio", "25/11/2026") %}<botón>{% endcall %} (acciones opcionales). #}
+{% macro cabecera(titulo, contexto) %}
+<header class="cabecera">
+  <div>
+    <h1>{{ titulo }}</h1>
+    <p class="cabecera__contexto">{{ contexto }}</p>
+  </div>
+  <div class="cabecera__acciones">{{ caller() if caller else "" }}</div>
+</header>
+{% endmacro %}

@@ -12,23 +12,31 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 2 (harness completo y ampliado)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` cerrada)_
 
-- **En curso:** nada a medias. Ninguna funcionalidad iniciada (0/24 con `passes: true`).
-- **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` en verde: 5 tests (2 de
-  integración y 3 de arquitectura) y los validadores de contrato, PROGRESS.md y trazabilidad (99
-  códigos de PROTEUS). `make e2e` en verde. Hooks de inicio, cierre y formato activos; pre-commit
-  activo. `docs/` exportado de PROTEUS (rama `LRH6979`).
-- **Siguiente paso:** en una sesión nueva, prueba de arranque en frío (qué es el sistema, cómo se
-  ejecuta, cómo se verifica) y después `/siguiente` para abrir `base-01`: menú lateral y cabecera desde
-  los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
+- **En curso:** nada a medias. 1/24 con `passes: true` (`base-01`, aprobada por el `verificador`).
+- **Estado del repo:** `check` en verde (23 tests: 3 de arquitectura, 2 de integración previos, 12 de
+  integración y 6 unitarios de `base-01`, más los validadores) y `e2e` en
+  verde (2 tests). Menú lateral y cabecera comunes funcionan en las 9 rutas; solo `/` tiene pantalla,
+  las otras 8 son páginas marcador.
+- **Siguiente paso:** `/siguiente` para abrir `cat-01` (crear grupos funcionales y consultarlos en el
+  Catálogo, CU-015). Pantalla 09, nodo de Figma `5:756`, ruta `/catalogo`; diálogo «Nuevo grupo»
+  `105:1199` (`docs/ui.md`). Para sustituir el marcador de `/catalogo`: añadir `"catalogo"` a
+  `PANTALLAS_REALES` en `app/web/routers/marcadores.py`, crear su router y usar
+  `templates/base.html` con `{{ cabecera(...) }}`. Primer trabajo previsto: `app/domain/` (grupo
+  funcional), `app/db/` (modelo) y `templates/catalogo.html`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-- **Preguntas para el equipo:** ninguna abierta.
+  3. Usuario: `git push` del commit de `base-01`.
+- **Preguntas para el equipo:**
+  1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
+     noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
+  2. Afecta a todas las pantallas (la primera con contenido es `cat-01`): Inter no está cargada como
+     fuente web y se usa la de sistema. ¿Se empaqueta Inter en `static/fonts/` para igualar el Figma?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -59,6 +67,18 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness completo y ampliado)_
 - Contraseña del usuario (RQI-001): se mantiene en PROTEUS para el producto final; fuera del MVP (ADR-004).
 - Las propuestas de cambio del contrato se escriben en `docs/propuestas/` con antes → después. Motivo:
   el usuario no podía revisar la propuesta en el código de un script.
+- El plan de tests de `/siguiente` incluye siempre una columna "qué comprobará" por test (entrada →
+  resultado). Motivo: el usuario valida el plan sin leer los nombres de los tests.
+- Fechas en la interfaz como `dd/mm/aaaa`, también en la cabecera de Inicio, aunque el Figma use la
+  fecha larga. Motivo: lo exigen el paso 4 de `base-01` y el análisis («Elementos comunes»).
+- Importes con coma y dos decimales, sin punto de millar (`1000,00 €`). Motivo: decisión del usuario.
+- Las 8 pantallas sin implementar responden con una página marcador (`marcador.html`) para que el
+  menú navegue; cada funcionalidad la sustituye (`PANTALLAS_REALES`). Motivo: paso 2 de `base-01`.
+- Usuario («Rafael Velázquez», Podólogo) y marca de la clínica como constantes en `app/config.py`
+  hasta `perfil-01` (ACT-001). Motivo: único usuario; evita tabla y pantalla antes de tiempo.
+- Los formatos (`euros`, `fecha`) y los datos del menú son de presentación y viven en `app/web/`.
+  Iconos SVG del Figma en `static/icons/`, pintados con máscara CSS y `currentColor` (un archivo por
+  icono). Motivo: el icono activo y el inactivo cambian de color.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -76,7 +96,24 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness completo y ampliado)_
   permisos lo bloquea; lo revisa y commitea el humano.
 - Comando `/capturas` para comparar con Figma: el usuario lo consideró innecesario.
 
+- Fecha larga del Figma («Miércoles, 11 de noviembre de 2026») en la cabecera: contradice el paso 4 de
+  `base-01` y el análisis; se sigue el contrato y se pregunta al equipo si se corrige la maqueta.
+- Un `<img>` por cada variante de color de icono (activo/inactivo): descartado antes de implementar;
+  habría que duplicar los 9 SVG. Se usa máscara CSS.
+
 ## Historial
+### 2026-11-26 · sesión 3 · `base-01` cerrada
+- Hecho: menú lateral, cabecera, formatos y páginas marcador (`app/web/`, `templates/components/`,
+  `static/css/layout.css`, `static/icons/`). Tests escritos en rojo antes del código; `check` (23) y
+  `e2e` (2) en verde; `verificador` aprobó los 5 pasos. Captura de Inicio comparada a mano con `1:79`
+  y `2:4`: coincide salvo la tipografía (Inter no se carga).
+- Hecho: `/siguiente` exige ahora una columna «qué comprobará» por test en el plan.
+- Descubierto: el hook de formato lanza avisos intermedios al encadenar ediciones (los de imports que
+  se añaden en un segundo Edit); desaparecen al terminar. El test E2E medía el `<nav>` (207 px) y no el
+  `<aside>` (240 px); corregido.
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal) ni
+  la ausencia de reglas de negocio en plantillas (solo patrones prohibidos).
+
 ### 2026-11-26 · sesión 2 (cierre final) · documentación del harness
 - Hecho: apuntes de Google Docs ampliados con las seis herramientas nuevas en su subsistema (Capa de
   Instrucciones, Capa de Ejecución y nueva Capa de Retroalimentación y Verificación), verificado

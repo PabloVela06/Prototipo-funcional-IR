@@ -5,10 +5,11 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
 from app import clock, config
 from app.db.base import Base, crear_engine, crear_sesiones
+from app.web.plantillas import crear_plantillas, plantillas_de
+from app.web.routers import marcadores
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -23,7 +24,8 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.state.sesiones = crear_sesiones(engine)
 
     app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
-    plantillas = Jinja2Templates(directory=RAIZ / "templates")
+    app.state.plantillas = crear_plantillas(RAIZ)
+    app.include_router(marcadores.router)
 
     @app.get("/salud")
     def salud() -> dict[str, str]:
@@ -31,6 +33,8 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
 
     @app.get("/", response_class=HTMLResponse)
     def inicio(request: Request) -> HTMLResponse:
-        return plantillas.TemplateResponse(request, "inicio.html", {"hoy": app.state.reloj.hoy()})
+        return plantillas_de(request).TemplateResponse(
+            request, "inicio.html", {"activa": "inicio", "hoy": app.state.reloj.hoy()}
+        )
 
     return app
