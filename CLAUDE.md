@@ -22,6 +22,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 | `make run` | App en http://127.0.0.1:8000 |
 | `make seed` | Reinicia la base de datos con los datos de demostración |
 | `uv run python scripts/exportar_proteus.py` | Regenera `docs/requisitos.md` y `docs/analisis.md` desde PROTEUS |
+| `uv run python scripts/autonomo.py N` | **Modo autónomo**: implementa las N siguientes funcionalidades sin intervención (ver su sección) |
 
 ## Dónde está cada cosa (lee solo lo que necesite la tarea)
 - `docs/requisitos.md`: casos de uso, reglas (REGN), RQF, RNF y glosario. **Es la especificación.**
@@ -34,7 +35,8 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
   Si el repo y PROTEUS discrepan, **avisa**: no elijas por tu cuenta.
 
 ## Restricciones duras
-1. **No inventes requisitos.** Si algo falta o es ambiguo en `docs/`, pregunta en el chat.
+1. **No inventes requisitos.** Si algo falta o es ambiguo en `docs/`, pregunta en el chat (salvo en
+   el modo autónomo: ver su sección).
 2. Cita el código de PROTEUS (CU-0xx, REGN-0xx, RQF-0xx) en el nombre o docstring de cada test y en
    cada commit. Usa siempre los códigos actuales de PROTEUS (pueden renumerarse: regenera `docs/`).
 3. Las reglas de negocio van en `app/domain/`, nunca en routers ni plantillas (en parte, lo comprueba
@@ -76,3 +78,20 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 - Nunca borres entradas de "Decisiones vigentes" ni de "Descartado" en PROGRESS.md.
 - Antes de probar un enfoque, comprueba que no está en "Descartado".
 - El commit de una funcionalidad incluye los cambios en PROGRESS.md y feature_list.json.
+
+## Modo autónomo (solo si lo lanza el usuario)
+`uv run python scripts/autonomo.py N` implementa las N siguientes funcionalidades sin intervención
+(`--dry-run` enseña el plan; `--comprobar` hace una prueba barata de `claude -p`). Abre una sesión por
+funcionalidad con `.claude/commands/siguiente-auto.md`. **Estás en modo autónomo solo si el mensaje
+empieza por `FUNCIONALIDAD: <id>`**; en cualquier otro caso, pregunta como siempre.
+
+En ese modo, y solo ahí, el usuario ha delegado las decisiones: lo que propones se da por aprobado.
+No preguntes ni esperes OK (restricción 1; pasos 4-6 de `/siguiente`). Decide con las reglas de
+`siguiente-auto.md` (la opción más pequeña y conservadora; requisitos y ADR por encima del Figma) y
+deja cada decisión por escrito en `docs/plans/auto/` y en PROGRESS.md.
+
+No cambia nada más: Definition of Done, subagente `verificador`, contrato (`passes` solo con su visto
+bueno), sin dependencias nuevas, sin `git push` ni `--no-verify`. **El agente tampoco hace `git add`
+ni `git commit`**: deja el mensaje en `var/autonomo/commit-msg.txt` y el script confirma tras
+comprobar `check`, el contrato y `check-handoff.sh`. Ante un bloqueo real, escríbelo en "Bloqueos" y
+termina: el script se detiene.

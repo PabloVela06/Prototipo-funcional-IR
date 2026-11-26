@@ -148,6 +148,16 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
 - `app/domain/valores.py` (`entero`) es el parseo compartido de enteros de formularios.
 - Los datos de demostración (`app/db/seed.py`) se aplazan hasta `inicio-01`, cuando también haya
   pedidos. Motivo: decisión del usuario; no estaban en los pasos de `ent-01`.
+- Modo autónomo (opt-in): `uv run python scripts/autonomo.py N` implementa las N siguientes
+  funcionalidades sin intervención; una sesión `claude -p` por funcionalidad con
+  `.claude/commands/siguiente-auto.md`; el agente decide las dudas (opción mínima y conservadora,
+  requisitos y ADR por encima del Figma) y deja el plan y las decisiones en `docs/plans/auto/`.
+  El script verifica (bloqueos, `passes` solo de su funcionalidad, `check`, mensaje de commit), hace él
+  el commit con el hook `pre-commit` y comprueba `check-handoff.sh`; reintenta una vez; si falla se
+  detiene sin tocar nada. Trabaja en una rama `autonomo/AAAA-MM-DD-HHMM`. Motivo: decisión del usuario;
+  el agente no puede hacer commit sin interfaz porque `git add`/`git commit` están en «preguntar» en
+  `.claude/settings.json` y esa regla gana a `--allowedTools` (comprobado), y no se salta con
+  `--dangerously-skip-permissions`.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -187,8 +197,24 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
 - Resumen en vivo con JavaScript (se actualiza al escribir) en vez de un paso de resumen: el paso 5 de
   `ent-01` pide ver el resumen «antes de confirmar», y un paso servidor es comprobable sin navegador.
 - Llamar «Fecha de recepción» a la fecha del diálogo: el usuario prefiere mantener «Fecha de entrega».
+- `--dangerously-skip-permissions` para el modo autónomo: saltaría también las reglas «preguntar» y
+  «denegar» del usuario. Se prefirió que el commit lo haga el script.
+- Que el agente haga `git commit` en modo autónomo con `--allowedTools "Bash(git commit*)"`: probado en
+  una carpeta temporal, la regla «preguntar» de `settings.json` gana y el comando se deniega.
 
 ## Historial
+### 2026-11-26 · sesión 3 · modo autónomo (harness)
+- Hecho: `scripts/autonomo.py` (orquestador), `.claude/commands/siguiente-auto.md` (reglas del agente),
+  `tests/unit/test_autonomo.py` (25 tests con un entorno simulado: cola, rama, reintento, bloqueo,
+  tiempo agotado, árbol sucio, `--dry-run`, y que el agente nunca recibe permisos de git) y la sección
+  «Modo autónomo» de CLAUDE.md (restricción 1 con excepción). `check` (211 tests) en verde.
+- Verificado: `--dry-run` y `--comprobar` (prueba real de `claude -p` con haiku en este repo: ejecuta
+  `uv run`, sin permisos denegados, 0,035 USD).
+- No verificado: una funcionalidad completa de principio a fin con el agente real. La primera tanda
+  real es la prueba; se recomienda `autonomo.py 1`.
+- Descubierto: el modo sin interfaz no puede contestar las reglas «preguntar» (ver «Descartado»);
+  una carpeta sin confianza ignora las reglas `allow` de su `settings.json`.
+
 ### 2026-11-26 · sesión 3 · `ent-01` cerrada
 - Hecho: entrada sin pedido (CU-001, REGN-009, REGN-010, REGN-011): `app/domain/stock.py`,
   `app/domain/valores.py`, `app/db/stock.py`, `Lote` y `Envase` en `app/db/models.py`,
