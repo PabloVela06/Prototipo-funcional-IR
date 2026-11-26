@@ -16,6 +16,8 @@
   --estado-ambar-punto: #e39b19;
   --estado-ambar-texto: #855400;
   --estado-ambar-fondo: #fef4e0;
+  --fondo-sutil: #eef3f6; /* pie de los diálogos (Figma 105:1199) */
+  --sombra-dialogo: 0 12px 32px 0 rgba(23, 43, 59, 0.18); /* Figma 105:1199 */
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Tipografía: Título 22/28, Sección 17/24, Cuerpo 14/20, Auxiliar y Etiqueta 13/18, Métrica 26/32 */

@@ -1,0 +1,118 @@
+/* Componentes comunes (Figma, página "Componentes"): botón, etiqueta de estado, campo, tarjeta,
+   tabla, aviso y diálogo. Colores y tipografía: solo variables de tokens.css. */
+
+/* --- Botón (1:36) --- */
+.boton {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: 500 14px/20px var(--fuente);
+  cursor: pointer;
+}
+.boton--primario { background: var(--acento-base); color: var(--acento-sobre); }
+.boton--secundario { background: var(--fondo-superficie); color: var(--texto-primario); border-color: var(--borde-base); }
+
+/* --- Etiqueta de estado (1:71) --- */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 8px;
+  border-radius: 999px;
+  font: 500 13px/18px var(--fuente);
+  white-space: nowrap;
+}
+.etiqueta__punto { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.etiqueta--tranquilo { color: var(--texto-secundario); padding-left: 0; }
+.etiqueta--ambar { background: var(--estado-ambar-fondo); color: var(--estado-ambar-texto); padding-right: 10px; }
+.etiqueta--ambar .etiqueta__punto { background: var(--estado-ambar-punto); }
+
+/* --- Campo (1:78) --- */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font: 500 13px/18px var(--fuente); color: var(--texto-secundario); }
+.campo input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--borde-base);
+  border-radius: 8px;
+  background: var(--fondo-superficie);
+  color: var(--texto-primario);
+  font: 400 14px/20px var(--fuente);
+}
+.campo input::placeholder { color: var(--texto-secundario); }
+.campo input:focus-visible { outline: 2px solid var(--acento-base); outline-offset: 1px; }
+.campo input[aria-invalid="true"] { border-color: var(--estado-rojo-punto); }
+.campo__error { margin: 0; font: 400 13px/18px var(--fuente); color: var(--estado-rojo-texto); }
+
+/* --- Tarjeta, tabla y avisos --- */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--fondo-superficie);
+  border: 1px solid var(--borde-base);
+  border-radius: 12px;
+}
+.tarjeta__titulo { margin: 0; font: 500 17px/24px var(--fuente); }
+
+.tabla { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.tabla th {
+  padding: 8px 12px;
+  text-align: left;
+  font: 400 13px/18px var(--fuente);
+  color: var(--texto-secundario);
+  border-bottom: 1px solid var(--borde-base);
+}
+.tabla td { padding: 8px 12px; font: 400 14px/20px var(--fuente); border-bottom: 1px solid var(--borde-base); }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+/* En el Figma el nombre es un enlace azul a la pantalla 11; hasta cat-03 es texto, no enlace. */
+.tabla__principal { font-weight: 500; }
+.tabla__secundario { color: var(--texto-secundario); }
+
+.nota, .vacio { margin: 0; font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
+
+.aviso {
+  padding: 10px 16px;
+  background: var(--acento-suave);
+  color: var(--acento-fuerte);
+  border: 1px solid var(--borde-base);
+  border-radius: 8px;
+  font: 500 14px/20px var(--fuente);
+}
+
+/* --- Diálogo (105:1199): 480 px --- */
+.dialogo {
+  box-sizing: border-box;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 1px solid var(--borde-base);
+  border-radius: 12px;
+  background: var(--fondo-superficie);
+  color: var(--texto-primario);
+  box-shadow: var(--sombra-dialogo);
+  overflow: hidden;
+}
+.dialogo::backdrop { background: color-mix(in srgb, var(--texto-primario) 40%, transparent); }
+.dialogo__cabecera { display: flex; align-items: center; gap: 12px; padding: 20px 16px 12px 24px; }
+.dialogo__cabecera h2 { flex: 1; margin: 0; font: 500 17px/24px var(--fuente); }
+.dialogo__cerrar {
+  border: 0;
+  background: none;
+  color: var(--texto-secundario);
+  font: 400 17px/24px var(--fuente);
+  cursor: pointer;
+}
+.dialogo__contenido { display: flex; flex-direction: column; gap: 16px; padding: 4px 24px 20px; }
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--fondo-sutil);
+}

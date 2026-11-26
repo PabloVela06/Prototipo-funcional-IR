@@ -12,31 +12,36 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` cerrada)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` y `cat-01` cerradas)_
 
-- **En curso:** nada a medias. 1/24 con `passes: true` (`base-01`, aprobada por el `verificador`).
-- **Estado del repo:** `check` en verde (23 tests: 3 de arquitectura, 2 de integración previos, 12 de
-  integración y 6 unitarios de `base-01`, más los validadores) y `e2e` en
-  verde (2 tests). Menú lateral y cabecera comunes funcionan en las 9 rutas; solo `/` tiene pantalla,
-  las otras 8 son páginas marcador.
-- **Siguiente paso:** `/siguiente` para abrir `cat-01` (crear grupos funcionales y consultarlos en el
-  Catálogo, CU-015). Pantalla 09, nodo de Figma `5:756`, ruta `/catalogo`; diálogo «Nuevo grupo»
-  `105:1199` (`docs/ui.md`). Para sustituir el marcador de `/catalogo`: añadir `"catalogo"` a
-  `PANTALLAS_REALES` en `app/web/routers/marcadores.py`, crear su router y usar
-  `templates/base.html` con `{{ cabecera(...) }}`. Primer trabajo previsto: `app/domain/` (grupo
-  funcional), `app/db/` (modelo) y `templates/catalogo.html`.
+- **En curso:** nada a medias. 2/24 con `passes: true` (`base-01`, `cat-01`, ambas aprobadas por el
+  `verificador`).
+- **Estado del repo:** `check` en verde (46 tests: 3 de arquitectura, 20 de integración, 23 unitarios)
+  y `e2e` en verde (4 tests). Solo `/` y `/catalogo` tienen pantalla real; las otras 7 rutas del menú
+  son páginas marcador. Primer modelo persistente: `GrupoFuncional`.
+- **Siguiente paso:** `/siguiente` para abrir `cat-02` (alta de producto, marcas y productos por marca:
+  CU-010, CU-019, RQF-019). Figma: diálogos «Nuevo producto» `105:1160` y «Nueva marca» `105:1214`, y la
+  sección «Marcas» de la pantalla 09 (`5:756`). Archivos: añadir `Producto` y `Marca` a
+  `app/db/models.py`, reglas en `app/domain/productos.py` (nuevo), ampliar
+  `app/web/routers/catalogo.py` y `templates/catalogo.html`. Al hacerlo, sustituir en
+  `catalogo.py` (`_pagina`) el 0 productos / 0 unidades provisional por el recuento real (REGN-010).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` del commit de `base-01`.
+  3. Usuario: `git push` de los commits de `base-01` y `cat-01`.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
-  2. Afecta a todas las pantallas (la primera con contenido es `cat-01`): Inter no está cargada como
+  2. Afecta a todas las pantallas (la primera con contenido es `cat-02`): Inter no está cargada como
      fuente web y se usa la de sistema. ¿Se empaqueta Inter en `static/fonts/` para igualar el Figma?
+  3. Afecta a `cat-01` (ya cerrada) y a la maqueta: el diálogo «Nuevo grupo» (`105:1199`) pide también
+     stock mínimo y producto preferido y dice «Un grupo necesita al menos un producto», lo que
+     contradice CU-015 (grupo sin productos). Se implementó solo el nombre. ¿Se corrige la maqueta?
+  4. Afecta a `inv-01` y a las pantallas con etiquetas grises: el Figma no define ningún token gris
+     de estado (solo ámbar, rojo y verde-punto). ¿Qué color usa «Sin existencias» / «Fuera de stock»?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -79,6 +84,19 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` cerrada)_
 - Los formatos (`euros`, `fecha`) y los datos del menú son de presentación y viven en `app/web/`.
   Iconos SVG del Figma en `static/icons/`, pintados con máscara CSS y `currentColor` (un archivo por
   icono). Motivo: el icono activo y el inactivo cambian de color.
+- Persistencia con SQLAlchemy: `app/db/models.py` (modelos), `app/db/<entidad>.py` (acceso a datos) y
+  `app/web/deps.py` (acceso tipado a `app.state`). Las reglas van en `app/domain/` como funciones
+  puras; el router solo orquesta. Motivo: patrón para `cat-02` a `cat-05` y siguientes.
+- Un grupo no puede repetirse sin distinguir mayúsculas ni espacios de más; los acentos cuentan
+  («Antiseptico» ≠ «Antiséptico»). Se guarda además `clave` única en la base de datos. Motivo:
+  decisión del usuario (CU-015 paso 4) y que dos peticiones simultáneas no creen el mismo grupo.
+- Estado de grupo: «Sin existencias» (0 u.) antes que «Stock bajo» (suma < mínimo, REGN-014) y
+  «Correcto». Motivo: `docs/arquitectura.md` lista SinStock primero; `cat-03` puede afinarlo.
+- Diálogos con `<dialog>` nativo y `static/js/dialogos.js` propio, sin HTMX; formularios con POST y
+  redirección 303; los errores se pintan en el servidor con el diálogo reabierto (`data-abierto`).
+  Motivo: ninguna librería de terceros que vendorizar (restricción 7); `docs/arquitectura.md` decía HTMX.
+- «Sin existencias» se pinta con `texto-secundario` y sin fondo, como «Correcto» en el Figma. Motivo:
+  el Figma no define token gris de estado y no se inventan colores.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -100,8 +118,24 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` cerrada)_
   `base-01` y el análisis; se sigue el contrato y se pregunta al equipo si se corrige la maqueta.
 - Un `<img>` por cada variante de color de icono (activo/inactivo): descartado antes de implementar;
   habría que duplicar los 9 SVG. Se usa máscara CSS.
+- Diálogo «Nuevo grupo» con stock mínimo, producto preferido y «necesita al menos un producto» (Figma
+  `105:1199`): contradice CU-015 pasos 1-6 y el comentario de CU-011; se implementó solo el nombre y
+  se pregunta al equipo.
+- Nombre del grupo como enlace azul a la pantalla 11 en `cat-01`: esa pantalla llega con `cat-03`; un
+  enlace que no lleva a ningún sitio engaña. Se muestra como texto.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `cat-01` cerrada
+- Hecho: grupos funcionales (CU-015, RQF-022, REGN-014): `app/domain/grupos.py`, `app/db/models.py`,
+  `app/db/grupos.py`, `app/web/routers/catalogo.py`, `templates/catalogo.html`, diálogo «Nuevo grupo»,
+  `static/css/componentes.css`, `static/js/dialogos.js`. `check` (46 tests) y `e2e` (4) en verde;
+  `verificador` aprobó los 4 pasos. Capturas del Catálogo y del diálogo comparadas a mano con `5:756`
+  y `105:1199`: coinciden salvo la fuente (Inter no se carga).
+- Descubierto: el Figma trae en el diálogo campos que CU-015 no admite y ningún token gris de estado
+  (ver «Preguntas para el equipo» 3 y 4). `python-multipart` ya estaba en las dependencias.
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
+  Productos y existencias del Catálogo son 0 provisionales hasta `cat-02`.
+
 ### 2026-11-26 · sesión 3 · `base-01` cerrada
 - Hecho: menú lateral, cabecera, formatos y páginas marcador (`app/web/`, `templates/components/`,
   `static/css/layout.css`, `static/icons/`). Tests escritos en rojo antes del código; `check` (23) y

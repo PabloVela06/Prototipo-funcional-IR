@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% block titulo %}Catálogo{% endblock %}
+{% block contenido %}
+{% call cabecera("Catálogo", "Grupos funcionales y marcas") %}
+  <button type="button" class="boton boton--primario" data-abrir="dialogo-nuevo-grupo">Nuevo grupo</button>
+{% endcall %}
+
+{% if creado %}
+<div class="aviso" role="status">Grupo funcional creado: «{{ creado }}»</div>
+{% endif %}
+
+<section class="tarjeta" aria-labelledby="titulo-grupos">
+  <h2 id="titulo-grupos" class="tarjeta__titulo">Grupos funcionales</h2>
+  <table class="tabla">
+    <colgroup>
+      <col><col style="width: 80px"><col style="width: 110px"><col style="width: 130px">
+      <col style="width: 300px"><col style="width: 110px">
+    </colgroup>
+    <thead>
+      <tr><th>Grupo</th><th>Productos</th><th>Existencias</th><th>Stock mínimo (u.)</th><th>Producto preferido</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+      <tr class="fila-grupo">
+        <td class="tabla__principal">{{ f.nombre }}</td>
+        <td>{{ f.productos }}</td>
+        <td>{{ f.existencias }} u.</td>
+        <td>{{ f.stock_minimo if f.stock_minimo is not none else "—" }}</td>
+        <td class="tabla__secundario">{{ f.preferido or "Sin producto preferido" }}</td>
+        <td>{{ etiqueta_estado(f.estado, "ambar" if f.estado == "Stock bajo" else "tranquilo") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not filas %}<p class="vacio">Todavía no hay grupos funcionales. Crea el primero con «Nuevo grupo».</p>{% endif %}
+  <p class="nota">El producto preferido solo puede elegirse entre los productos del propio grupo y la compra sugerida lo usa siempre, aunque haya otro más barato.</p>
+</section>
+
+<dialog id="dialogo-nuevo-grupo" class="dialogo" aria-labelledby="titulo-nuevo-grupo"{% if error %} data-abierto="true"{% endif %}>
+  <form method="post" action="/catalogo/grupos" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-nuevo-grupo">Nuevo grupo</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      <div class="campo">
+        <label for="nombre-grupo">Nombre</label>
+        <input id="nombre-grupo" name="nombre" type="text" autocomplete="off" value="{{ nombre }}"
+               placeholder="Ej.: Hojas de bisturí nº 15"
+               {% if error %}aria-invalid="true" aria-describedby="nombre-grupo-error"{% endif %}>
+        {% if error %}<p id="nombre-grupo-error" class="campo__error" role="alert">{{ error }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Crear grupo</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

@@ -20,7 +20,7 @@
       "Crear un grupo con el nombre vacío → el sistema marca el campo como incorrecto y no lo crea",
       "Cancelar el diálogo de nuevo grupo → no se crea nada"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cat-02",

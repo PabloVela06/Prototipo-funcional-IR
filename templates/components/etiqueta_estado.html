@@ -1,0 +1,5 @@
+{# Etiqueta de estado (Figma 1:71): punto de color + texto. `tono`: "ambar" | "tranquilo".
+   Los estados tranquilos (Correcto, Sin existencias) van sin fondo para no competir con las alertas. #}
+{% macro etiqueta_estado(texto, tono="tranquilo") %}
+<span class="etiqueta etiqueta--{{ tono }}"><span class="etiqueta__punto" aria-hidden="true"></span>{{ texto }}</span>
+{% endmacro %}
