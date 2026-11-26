@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% from "components/campo.html" import campo_texto, campo_selector %}
 {% block titulo %}Catálogo{% endblock %}
 {% block contenido %}
 {% call cabecera("Catálogo", "Grupos funcionales y marcas") %}
+  <button type="button" class="boton boton--secundario" data-abrir="dialogo-nuevo-producto">Nuevo producto</button>
+  <button type="button" class="boton boton--secundario" data-abrir="dialogo-nueva-marca">Nueva marca</button>
   <button type="button" class="boton boton--primario" data-abrir="dialogo-nuevo-grupo">Nuevo grupo</button>
 {% endcall %}
 
-{% if creado %}
-<div class="aviso" role="status">Grupo funcional creado: «{{ creado }}»</div>
+{% if aviso %}
+<div class="aviso" role="status">{{ aviso }}</div>
 {% endif %}
 
 <section class="tarjeta" aria-labelledby="titulo-grupos">
@@ -37,24 +40,92 @@
   <p class="nota">El producto preferido solo puede elegirse entre los productos del propio grupo y la compra sugerida lo usa siempre, aunque haya otro más barato.</p>
 </section>
 
-<dialog id="dialogo-nuevo-grupo" class="dialogo" aria-labelledby="titulo-nuevo-grupo"{% if error %} data-abierto="true"{% endif %}>
+<section class="tarjeta" aria-labelledby="titulo-marcas">
+  <h2 id="titulo-marcas" class="tarjeta__titulo">Marcas</h2>
+  {% if marcas %}
+  <nav class="marcas" aria-label="Marcas">
+    {% for id, nombre in marcas %}
+    <a class="marca{% if marca_actual and marca_actual[0] == id %} marca--activa{% endif %}"
+       href="/catalogo?marca={{ id }}"{% if marca_actual and marca_actual[0] == id %} aria-current="true"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+  <h3 class="tarjeta__subtitulo">Productos de {{ marca_actual[1] }}</h3>
+  {% if productos %}
+  <table class="tabla">
+    <colgroup><col><col style="width: 240px"><col style="width: 140px"></colgroup>
+    <thead><tr><th>Producto</th><th>Grupo funcional</th><th>Existencias</th></tr></thead>
+    <tbody>
+      {% for p in productos %}
+      <tr class="fila-producto"><td>{{ p.nombre }}</td><td>{{ p.grupo }}</td><td>{{ p.existencias }} u.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Esta marca todavía no tiene productos.</p>
+  {% endif %}
+  {% else %}
+  <p class="vacio">Todavía no hay marcas. Registra la primera con «Nueva marca» o al dar de alta un producto.</p>
+  {% endif %}
+</section>
+
+<datalist id="lista-marcas">
+  {% for id, nombre in marcas %}<option value="{{ nombre }}">{% endfor %}
+</datalist>
+
+<dialog id="dialogo-nuevo-grupo" class="dialogo" aria-labelledby="titulo-nuevo-grupo"{% if abrir == "grupo" %} data-abierto="true"{% endif %}>
   <form method="post" action="/catalogo/grupos" novalidate>
     <div class="dialogo__cabecera">
       <h2 id="titulo-nuevo-grupo">Nuevo grupo</h2>
       <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
     </div>
     <div class="dialogo__contenido">
-      <div class="campo">
-        <label for="nombre-grupo">Nombre</label>
-        <input id="nombre-grupo" name="nombre" type="text" autocomplete="off" value="{{ nombre }}"
-               placeholder="Ej.: Hojas de bisturí nº 15"
-               {% if error %}aria-invalid="true" aria-describedby="nombre-grupo-error"{% endif %}>
-        {% if error %}<p id="nombre-grupo-error" class="campo__error" role="alert">{{ error }}</p>{% endif %}
-      </div>
+      {{ campo_texto("nombre-grupo", "nombre", "Nombre", valores.grupo_nombre, errores.grupo_nombre, "Ej.: Hojas de bisturí nº 15") }}
     </div>
     <div class="dialogo__acciones">
       <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
       <button type="submit" class="boton boton--primario">Crear grupo</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialogo-nueva-marca" class="dialogo" aria-labelledby="titulo-nueva-marca"{% if abrir == "marca" %} data-abierto="true"{% endif %}>
+  <form method="post" action="/catalogo/marcas" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-nueva-marca">Nueva marca</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      {{ campo_texto("marca-nombre", "nombre", "Nombre", valores.marca_nombre, errores.marca_nombre, "Ej.: Swann-Morton") }}
+    </div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Crear marca</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialogo-nuevo-producto" class="dialogo" aria-labelledby="titulo-nuevo-producto"{% if abrir == "producto" %} data-abierto="true"{% endif %}>
+  <form method="post" action="/catalogo/productos" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-nuevo-producto">Nuevo producto</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      {{ campo_texto("producto-nombre", "nombre", "Nombre", valores.producto_nombre, errores.producto_nombre, "Ej.: Gasa estéril 10×10") }}
+      <div class="campo-fila">
+        {{ campo_texto("producto-marca", "marca", "Marca", valores.producto_marca, errores.producto_marca, "Selecciona o escribe una marca", lista="lista-marcas") }}
+        {{ campo_selector("producto-grupo", "grupo", "Grupo funcional", opciones_grupo, valores.producto_grupo, errores.producto_grupo, "Selecciona un grupo") }}
+      </div>
+      {% if not opciones_grupo %}<p class="campo__ayuda">Crea primero un grupo funcional: el producto debe pertenecer a uno.</p>{% endif %}
+      <div class="campo-fila">
+        {{ campo_texto("producto-unidades", "unidades", "Unidades por envase", valores.producto_unidades, errores.producto_unidades, "Ej.: 50") }}
+        {{ campo_texto("producto-validez", "validez", "Validez tras apertura (meses)", valores.producto_validez, errores.producto_validez, "Ej.: 6") }}
+      </div>
+      {{ campo_texto("producto-temperatura", "temperatura", "Temperatura máxima (°C)", valores.producto_temperatura, errores.producto_temperatura, "Ej.: 25", ayuda="Opcional. Solo si el producto tiene restricción de conservación.") }}
+    </div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Crear producto</button>
     </div>
   </form>
 </dialog>

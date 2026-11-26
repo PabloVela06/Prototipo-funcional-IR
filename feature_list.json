@@ -35,7 +35,7 @@
       "Al pulsar una marca en el Catálogo se muestran sus productos con su grupo funcional y sus existencias (RQF-019)",
       "Cancelar el alta → no se registra nada"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "prov-01",

@@ -1,0 +1,26 @@
+{# Campos de formulario (Figma 1:78). `error` pinta el mensaje y marca el campo como incorrecto. #}
+{% macro campo_texto(id, nombre, etiqueta, valor="", error=None, placeholder="", ayuda=None, lista=None) %}
+<div class="campo">
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <input id="{{ id }}" name="{{ nombre }}" type="text" autocomplete="off" value="{{ valor }}" placeholder="{{ placeholder }}"
+         {%- if lista %} list="{{ lista }}"{% endif %}
+         {%- if error %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>
+  {% if error %}<p id="{{ id }}-error" class="campo__error" role="alert">{{ error }}</p>{% endif %}
+  {% if ayuda %}<p class="campo__ayuda">{{ ayuda }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{# `opciones` = lista de (valor, texto); `valor` = el valor seleccionado (texto). #}
+{% macro campo_selector(id, nombre, etiqueta, opciones, valor="", error=None, vacio="Selecciona una opción") %}
+<div class="campo">
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <select id="{{ id }}" name="{{ nombre }}"
+          {%- if error %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>
+    <option value="">{{ vacio }}</option>
+    {% for v, texto in opciones %}
+    <option value="{{ v }}"{% if v|string == valor|string %} selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  {% if error %}<p id="{{ id }}-error" class="campo__error" role="alert">{{ error }}</p>{% endif %}
+</div>
+{% endmacro %}

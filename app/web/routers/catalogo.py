@@ -1,4 +1,5 @@
-"""Pantalla 09 · Catálogo (cat-01: grupos funcionales, CU-015)."""
+"""Pantalla 09 · Catálogo: grupos funcionales (CU-015), marcas (CU-019) y alta de productos
+(CU-010), con la consulta de productos por marca (RQF-019)."""
 
 from dataclasses import dataclass
 from typing import Annotated
@@ -6,12 +7,31 @@ from typing import Annotated
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from app.db import grupos as repo
+from app.db import grupos as repo_grupos
+from app.db import productos as repo_productos
 from app.domain.grupos import NombreDuplicado, NombreVacio, estado_grupo, validar_nuevo
+from app.domain.productos import (
+    DatosIncorrectos,
+    MarcaDuplicada,
+    ProductoDuplicado,
+    comprobar_producto_nuevo,
+    validar_marca,
+    validar_producto,
+)
 from app.web.deps import sesiones_de
 from app.web.plantillas import plantillas_de
 
 router = APIRouter()
+
+# Textos de error del formulario de alta de producto, por campo (CU-010 «Datos incorrectos»).
+ERRORES_PRODUCTO = {
+    "nombre": "Indica el nombre del producto",
+    "marca": "Indica la marca",
+    "grupo": "Selecciona un grupo funcional",
+    "unidades": "Indica un número entero mayor que cero",
+    "validez": "Indica un número entero de meses mayor que cero",
+    "temperatura": "Indica la temperatura en grados, como número entero",
+}
 
 
 @dataclass(frozen=True)
@@ -24,51 +44,170 @@ class FilaGrupo:
     estado: str
 
 
+@dataclass(frozen=True)
+class FilaProducto:
+    nombre: str
+    grupo: str
+    existencias: int
+
+
 def _pagina(
     request: Request,
     *,
     status: int = 200,
-    creado: str | None = None,
-    nombre: str = "",
-    error: str | None = None,
+    aviso: str | None = None,
+    marca_id: int | None = None,
+    abrir: str | None = None,
+    valores: dict[str, str] | None = None,
+    errores: dict[str, str] | None = None,
 ) -> Response:
+    """Pinta el Catálogo. `abrir` ("grupo", "marca" o "producto") deja ese diálogo abierto, con
+    `valores` en sus campos y `errores` junto a los campos incorrectos."""
     with sesiones_de(request)() as sesion:
-        # Aún no existen los productos (cat-02): todo grupo tiene 0 productos y 0 unidades.
+        grupos = repo_grupos.listar(sesion)
+        n_productos = repo_productos.productos_por_grupo(sesion)
+        # Las existencias son 0 hasta que haya lotes y envases (ent-01, REGN-010).
         filas = [
-            FilaGrupo(g.nombre, 0, 0, g.stock_minimo, None, estado_grupo(0, g.stock_minimo).value)
-            for g in repo.listar(sesion)
+            FilaGrupo(
+                g.nombre,
+                n_productos.get(g.id, 0),
+                0,
+                g.stock_minimo,
+                None,
+                estado_grupo(0, g.stock_minimo).value,
+            )
+            for g in grupos
         ]
+        marcas = repo_productos.listar_marcas(sesion)
+        seleccionada = next((m for m in marcas if m.id == marca_id), marcas[0] if marcas else None)
+        productos = (
+            [
+                FilaProducto(p.nombre, p.grupo.nombre, 0)
+                for p in repo_productos.productos_de_marca(sesion, seleccionada.id)
+            ]
+            if seleccionada
+            else []
+        )
+        contexto = {
+            "activa": "catalogo",
+            "filas": filas,
+            "marcas": [(m.id, m.nombre) for m in marcas],
+            "marca_actual": (seleccionada.id, seleccionada.nombre) if seleccionada else None,
+            "productos": productos,
+            "opciones_grupo": [(g.id, g.nombre) for g in grupos],
+            "aviso": aviso,
+            "abrir": abrir,
+            "valores": valores or {},
+            "errores": errores or {},
+        }
     return plantillas_de(request).TemplateResponse(
-        request,
-        "catalogo.html",
-        {"activa": "catalogo", "filas": filas, "creado": creado, "nombre": nombre, "error": error},
-        status_code=status,
+        request, "catalogo.html", contexto, status_code=status
     )
 
 
 @router.get("/catalogo", response_class=HTMLResponse)
-def catalogo(request: Request, creado: int | None = None) -> Response:
+def catalogo(
+    request: Request,
+    creado: int | None = None,
+    marca_creada: int | None = None,
+    producto_creado: int | None = None,
+    marca: int | None = None,
+) -> Response:
     aviso = None
-    if creado is not None:
-        with sesiones_de(request)() as sesion:
-            grupo = repo.obtener(sesion, creado)
-            aviso = grupo.nombre if grupo else None
-    return _pagina(request, creado=aviso)
+    with sesiones_de(request)() as sesion:
+        if creado is not None and (g := repo_grupos.obtener(sesion, creado)):
+            aviso = f"Grupo funcional creado: «{g.nombre}»"
+        elif marca_creada is not None and (m := repo_productos.obtener_marca(sesion, marca_creada)):
+            aviso = f"Marca registrada: «{m.nombre}»"
+        elif producto_creado is not None and (
+            p := repo_productos.obtener_producto(sesion, producto_creado)
+        ):
+            aviso = f"Producto registrado: «{p.nombre}»"
+    return _pagina(request, aviso=aviso, marca_id=marca)
 
 
 @router.post("/catalogo/grupos")
 def crear_grupo(request: Request, nombre: Annotated[str, Form()] = "") -> Response:
     with sesiones_de(request)() as sesion:
         try:
-            limpio = validar_nuevo(nombre, [g.nombre for g in repo.listar(sesion)])
+            limpio = validar_nuevo(nombre, [g.nombre for g in repo_grupos.listar(sesion)])
         except NombreVacio:
-            return _pagina(request, status=422, nombre=nombre, error="Indica el nombre del grupo")
+            error = "Indica el nombre del grupo"
         except NombreDuplicado:
-            return _pagina(
-                request,
-                status=422,
+            error = "Ya existe un grupo funcional con ese nombre"
+        else:
+            grupo = repo_grupos.crear(sesion, limpio)
+            return RedirectResponse(f"/catalogo?creado={grupo.id}", status_code=303)
+    return _pagina(
+        request,
+        status=422,
+        abrir="grupo",
+        valores={"grupo_nombre": nombre},
+        errores={"grupo_nombre": error},
+    )
+
+
+@router.post("/catalogo/marcas")
+def crear_marca(request: Request, nombre: Annotated[str, Form()] = "") -> Response:
+    with sesiones_de(request)() as sesion:
+        try:
+            limpio = validar_marca(nombre, [m.nombre for m in repo_productos.listar_marcas(sesion)])
+        except NombreVacio:
+            error = "Indica el nombre de la marca"
+        except MarcaDuplicada:
+            error = "Ya existe una marca con ese nombre"
+        else:
+            marca = repo_productos.crear_marca(sesion, limpio)
+            return RedirectResponse(f"/catalogo?marca_creada={marca.id}", status_code=303)
+    return _pagina(
+        request,
+        status=422,
+        abrir="marca",
+        valores={"marca_nombre": nombre},
+        errores={"marca_nombre": error},
+    )
+
+
+@router.post("/catalogo/productos")
+def crear_producto(
+    request: Request,
+    nombre: Annotated[str, Form()] = "",
+    marca: Annotated[str, Form()] = "",
+    grupo: Annotated[str, Form()] = "",
+    unidades: Annotated[str, Form()] = "",
+    validez: Annotated[str, Form()] = "",
+    temperatura: Annotated[str, Form()] = "",
+) -> Response:
+    escrito = {
+        "producto_nombre": nombre,
+        "producto_marca": marca,
+        "producto_grupo": grupo,
+        "producto_unidades": unidades,
+        "producto_validez": validez,
+        "producto_temperatura": temperatura,
+    }
+    with sesiones_de(request)() as sesion:
+        try:
+            datos = validar_producto(
                 nombre=nombre,
-                error="Ya existe un grupo funcional con ese nombre",
+                marca=marca,
+                grupo=grupo,
+                unidades=unidades,
+                validez=validez,
+                temperatura=temperatura,
+                grupos_validos={g.id for g in repo_grupos.listar(sesion)},
             )
-        grupo = repo.crear(sesion, limpio)
-        return RedirectResponse(f"/catalogo?creado={grupo.id}", status_code=303)
+            comprobar_producto_nuevo(
+                datos, [(p.nombre, p.marca.nombre) for p in repo_productos.listar_productos(sesion)]
+            )
+        except DatosIncorrectos as e:
+            errores = {f"producto_{c}": ERRORES_PRODUCTO[c] for c in e.campos}
+        except ProductoDuplicado:
+            errores = {"producto_nombre": "Ya existe ese producto"}
+        else:
+            producto = repo_productos.crear_producto(sesion, datos)
+            return RedirectResponse(
+                f"/catalogo?producto_creado={producto.id}&marca={producto.marca_id}",
+                status_code=303,
+            )
+    return _pagina(request, status=422, abrir="producto", valores=escrito, errores=errores)

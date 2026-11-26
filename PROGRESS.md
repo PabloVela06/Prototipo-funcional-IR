@@ -12,36 +12,42 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` y `cat-01` cerradas)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01` y `cat-02` cerradas)_
 
-- **En curso:** nada a medias. 2/24 con `passes: true` (`base-01`, `cat-01`, ambas aprobadas por el
-  `verificador`).
-- **Estado del repo:** `check` en verde (46 tests: 3 de arquitectura, 20 de integración, 23 unitarios)
-  y `e2e` en verde (4 tests). Solo `/` y `/catalogo` tienen pantalla real; las otras 7 rutas del menú
-  son páginas marcador. Primer modelo persistente: `GrupoFuncional`.
-- **Siguiente paso:** `/siguiente` para abrir `cat-02` (alta de producto, marcas y productos por marca:
-  CU-010, CU-019, RQF-019). Figma: diálogos «Nuevo producto» `105:1160` y «Nueva marca» `105:1214`, y la
-  sección «Marcas» de la pantalla 09 (`5:756`). Archivos: añadir `Producto` y `Marca` a
-  `app/db/models.py`, reglas en `app/domain/productos.py` (nuevo), ampliar
-  `app/web/routers/catalogo.py` y `templates/catalogo.html`. Al hacerlo, sustituir en
-  `catalogo.py` (`_pagina`) el 0 productos / 0 unidades provisional por el recuento real (REGN-010).
+- **En curso:** nada a medias. 3/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, todas aprobadas
+  por el `verificador`).
+- **Estado del repo:** `check` en verde (79 tests: 36 unitarios, 3 de ellos de arquitectura, y 43 de
+  integración) y `e2e` en verde (6 tests). Solo `/` y `/catalogo` tienen pantalla real; las otras 7
+  rutas del menú son páginas marcador. Modelos persistentes: `GrupoFuncional`, `Marca` y `Producto`.
+- **Siguiente paso:** `/siguiente` para abrir `prov-01` (registrar y modificar proveedores: CU-012,
+  CU-018; REST-003). Pantalla 08, nodo de Figma `4:806`, ruta `/proveedores`; diálogos «Nuevo
+  proveedor» `105:1249` y «Editar proveedor» `105:1284` (`docs/ui.md`). Archivos: añadir `Proveedor` a
+  `app/db/models.py`, reglas en `app/domain/proveedores.py` (nuevo), router
+  `app/web/routers/proveedores.py` (nuevo), `templates/proveedores.html`, y añadir `"proveedores"` a
+  `PANTALLAS_REALES` en `app/web/routers/marcadores.py`. Sin precio, pedido mínimo ni gastos de envío
+  (ADR-006). Reutilizar `templates/components/campo.html` y `static/js/dialogos.js`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` de los commits de `base-01` y `cat-01`.
+  3. Usuario: `git push` de los commits de `base-01`, `cat-01` y `cat-02`.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
-  2. Afecta a todas las pantallas (la primera con contenido es `cat-02`): Inter no está cargada como
-     fuente web y se usa la de sistema. ¿Se empaqueta Inter en `static/fonts/` para igualar el Figma?
-  3. Afecta a `cat-01` (ya cerrada) y a la maqueta: el diálogo «Nuevo grupo» (`105:1199`) pide también
-     stock mínimo y producto preferido y dice «Un grupo necesita al menos un producto», lo que
-     contradice CU-015 (grupo sin productos). Se implementó solo el nombre. ¿Se corrige la maqueta?
+  2. Afecta a todas las pantallas: Inter no está cargada como fuente web y se usa la de sistema. ¿Se
+     empaqueta Inter en `static/fonts/` para igualar el Figma?
+  3. Afecta a `cat-01` (ya cerrada) y a la maqueta: el diálogo «Nuevo grupo» (`105:1199`) y la tabla de
+     diálogos del análisis piden también stock mínimo (el Figma, además, producto preferido) y el
+     Figma dice «Un grupo necesita al menos un producto», lo que contradice CU-015 pasos 1-6 (grupo sin
+     productos, sin stock mínimo). Se implementó solo el nombre. ¿Qué es lo correcto?
   4. Afecta a `inv-01` y a las pantallas con etiquetas grises: el Figma no define ningún token gris
      de estado (solo ámbar, rojo y verde-punto). ¿Qué color usa «Sin existencias» / «Fuera de stock»?
+  5. Afecta a `cat-02` (ya cerrada) y a la maqueta: la pantalla 09 (`5:756`) no tiene botón «Nuevo
+     producto» (el análisis lo sitúa en Inventario y en Grupo) y el diálogo (`105:1160`) usa un
+     selector para la marca, que no permite la excepción «Marca no registrada» de CU-010. Se añadió el
+     botón al Catálogo y la marca se escribe con sugerencias. ¿Se corrige la maqueta?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -97,6 +103,19 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` y `cat-01` cerradas)
   Motivo: ninguna librería de terceros que vendorizar (restricción 7); `docs/arquitectura.md` decía HTMX.
 - «Sin existencias» se pinta con `texto-secundario` y sin fondo, como «Correcto» en el Figma. Motivo:
   el Figma no define token gris de estado y no se inventan colores.
+- Marcas y productos: `Marca` (clave única, como los grupos) y `Producto` (clave única nombre
+  normalizado + marca); `crear_producto` registra la marca nueva y el producto en una transacción
+  (todo o nada). Validación pura en `app/domain/productos.py` con el texto del formulario; los
+  mensajes de error por campo viven en el router. Motivo: CU-010 pasos 3-4 y el paso 4 de `cat-02`.
+- Alta de producto: validez en meses = entero > 0 y temperatura = entero en °C (puede ser negativo),
+  ambos opcionales; no se crean grupos desde el diálogo. Motivo: decisión del usuario (dudas 3 y 5 de
+  `cat-02`); REST-009 y RQF-021 no fijan el tipo.
+- Catálogo: «Nuevo producto» en su cabecera y marca seleccionada por defecto = la primera por orden
+  alfabético, vía `/catalogo?marca=<id>`. Motivo: no hay Inventario ni Grupo todavía; el Figma muestra
+  la primera marca seleccionada.
+- Macros de formulario en `templates/components/campo.html` (`campo_texto`, `campo_selector`):
+  usarlas en los diálogos nuevos. Cada diálogo es un `<dialog>` con `data-abierto` para reabrirse con
+  errores.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -123,8 +142,27 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01` y `cat-01` cerradas)
   se pregunta al equipo.
 - Nombre del grupo como enlace azul a la pantalla 11 en `cat-01`: esa pantalla llega con `cat-03`; un
   enlace que no lleva a ningún sitio engaña. Se muestra como texto.
+- Marca como `<select>` del Figma en el diálogo de producto: no deja escribir una marca nueva, que
+  exige CU-010 («Marca no registrada») y el paso 3 de `cat-02`. Se usa `<input list>`.
+- Crear grupos desde el diálogo de producto (CU-010, «Grupo funcional inexistente»): contradice la
+  precondición (≥ 1 grupo) y el paso 4 de `cat-02` (sin grupo = campo incorrecto).
 
 ## Historial
+### 2026-11-26 · sesión 3 · `cat-02` cerrada
+- Hecho: marcas (CU-019), alta de producto (CU-010, RQF-021) y productos por marca (RQF-019):
+  `app/domain/productos.py`, `app/db/productos.py`, `Marca` y `Producto` en `app/db/models.py`,
+  rutas en `app/web/routers/catalogo.py`, `templates/catalogo.html`, `templates/components/campo.html`
+  y estilos en `static/css/componentes.css`. `check` (79 tests) y `e2e` (6) en verde; `verificador`
+  aprobó los 8 pasos. Capturas comparadas a mano con `105:1160`, `105:1214` y `5:756`: coinciden salvo
+  la flecha nativa del selector, el botón añadido y la fuente.
+- Descubierto: el Figma no encaja con CU-010 en el diálogo (marca como selector) ni en la pantalla 09
+  (sin botón «Nuevo producto»); ver «Preguntas para el equipo» 5. La tabla de diálogos del análisis
+  dice que «Nuevo grupo» pide stock mínimo, otra discrepancia con CU-015 (pregunta 3).
+- Corrección: el recuento de tests del cierre de `cat-01` («20 de integración, 23 unitarios») estaba
+  mal repartido; el total (46) era correcto.
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
+  Las existencias siguen en 0 provisional hasta `ent-01`.
+
 ### 2026-11-26 · sesión 3 · `cat-01` cerrada
 - Hecho: grupos funcionales (CU-015, RQF-022, REGN-014): `app/domain/grupos.py`, `app/db/models.py`,
   `app/db/grupos.py`, `app/web/routers/catalogo.py`, `templates/catalogo.html`, diálogo «Nuevo grupo»,
