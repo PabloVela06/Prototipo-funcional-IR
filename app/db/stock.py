@@ -1,5 +1,7 @@
 """Acceso a datos de lotes y envases (CU-001)."""
 
+from datetime import date
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -35,6 +37,19 @@ def envases_en_stock_por_producto(sesion: Session) -> dict[int, int]:
         .group_by(Lote.producto_id)
     )
     return {producto_id: n for producto_id, n in filas}
+
+
+def caducidades_en_stock_por_producto(sesion: Session) -> dict[int, list[date]]:
+    """Caducidad del lote de cada envase en stock, por producto (CU-002: próxima fecha límite)."""
+    filas = sesion.execute(
+        select(Lote.producto_id, Lote.caducidad)
+        .join(Envase, Envase.lote_id == Lote.id)
+        .where(Envase.estado == EstadoEnvase.EN_STOCK)
+    )
+    resultado: dict[int, list[date]] = {}
+    for producto_id, caducidad in filas:
+        resultado.setdefault(producto_id, []).append(caducidad)
+    return resultado
 
 
 def existencias_del_grupo(sesion: Session, grupo_id: int) -> int:

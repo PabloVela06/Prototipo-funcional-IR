@@ -19,6 +19,7 @@ def plantillas_de(request: Request) -> Jinja2Templates:
 def crear_plantillas(raiz: Path) -> Jinja2Templates:
     plantillas = Jinja2Templates(directory=raiz / "templates")
     plantillas.env.filters["euros"] = formatos.euros
+    plantillas.env.filters["existencias_compacto"] = formatos.existencias_compacto
     plantillas.env.filters["fecha"] = formatos.fecha
     plantillas.env.filters["url_corta"] = formatos.url_corta
     plantillas.env.globals["menu"] = MENU

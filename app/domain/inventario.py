@@ -1,0 +1,68 @@
+"""Inventario (CU-002): próxima fecha límite de uso, estado por caducidad y filtros.
+
+Funciones puras: reciben `hoy` del Reloj (ADR-003). Los umbrales son los de los avisos
+(ADR-005: 30, 15, 3 y 0 días).
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+from enum import Enum
+
+from app.domain.grupos import clave_nombre
+
+DIAS_URGENTE = 3
+DIAS_PROXIMO = 30
+
+
+class CategoriaCaducidad(Enum):
+    CADUCADO = "caducado"
+    URGENTE = "urgente"
+    PROXIMO = "proximo"
+    CORRECTO = "correcto"
+
+
+@dataclass(frozen=True)
+class EstadoCaducidad:
+    categoria: CategoriaCaducidad
+    texto: str  # «Caducado», «3 días» o «Correcto»
+
+
+def proxima_fecha_limite(caducidades: Iterable[date]) -> date | None:
+    """CU-002 paso 2: la fecha límite más cercana de los envases en stock (su caducidad de lote;
+    la fecha de apertura se tendrá en cuenta con CU-003)."""
+    return min(caducidades, default=None)
+
+
+def estado_caducidad(fecha: date | None, hoy: date) -> EstadoCaducidad | None:
+    """Estado de un producto según su próxima fecha límite; None si no tiene (sin existencias).
+    Hoy todavía es válido (como en CU-001): «Caducado» es solo una fecha anterior a hoy."""
+    if fecha is None:
+        return None
+    dias = (fecha - hoy).days
+    if dias < 0:
+        return EstadoCaducidad(CategoriaCaducidad.CADUCADO, "Caducado")
+    if dias <= DIAS_PROXIMO:
+        texto = f"{dias} día{'' if dias == 1 else 's'}"
+        urgente = dias <= DIAS_URGENTE
+        categoria = CategoriaCaducidad.URGENTE if urgente else CategoriaCaducidad.PROXIMO
+        return EstadoCaducidad(categoria, texto)
+    return EstadoCaducidad(CategoriaCaducidad.CORRECTO, "Correcto")
+
+
+def coincide(
+    nombre: str,
+    marca_id: int,
+    categoria: CategoriaCaducidad | None,
+    *,
+    buscar: str = "",
+    marca_filtro: int | None = None,
+    estado: CategoriaCaducidad | None = None,
+) -> bool:
+    """CU-002: un producto cumple el filtro si cumple todos los criterios indicados (nombre
+    contiene el texto, marca igual, estado igual). Sin existencias no cumple ningún estado."""
+    if buscar.strip() and clave_nombre(buscar) not in clave_nombre(nombre):
+        return False
+    if marca_filtro is not None and marca_id != marca_filtro:
+        return False
+    return estado is None or categoria == estado

@@ -12,17 +12,18 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de `cat-05` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01` y `ent-01` cerradas)_
+_Actualizado: 2026-11-26, cierre de `inv-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01` e `inv-01` cerradas)_
 
-- **En curso:** nada a medias. 8/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (280 tests) y `e2e` en verde (14 tests). Pantallas reales: `/`
-  (solo la cabecera), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada
-  sin pedido»); las otras 5 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con
-  `producto_preferido_id`), `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase`.
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `inv-01` (primera con `passes: false`;
-  léela en `feature_list.json`). Reutiliza `app/db/stock.py`, `app/domain/stock.py` y los patrones de
-  `app/web/routers/grupos.py`.
+- **En curso:** nada a medias. 9/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (310 tests) y `e2e` en verde (15 tests). Pantallas reales: `/`
+  (solo la cabecera), `/inventario`, `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva`
+  (solo «Entrada sin pedido»); las otras 4 rutas del menú son páginas marcador. Modelos: `GrupoFuncional`
+  (con `producto_preferido_id`), `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase`.
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `inv-02` (ficha de producto, pantalla 03,
+  ruta `/productos/{id}`; Figma `2:495`): `templates/inventario.html` ya enlaza a esa ruta (hoy 404). Reutiliza
+  `app/db/stock.py` (`envases_en_stock_por_producto`, `caducidades_en_stock_por_producto`),
+  `app/domain/inventario.py` y `app/web/routers/inventario.py`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
@@ -59,6 +60,13 @@ _Actualizado: 2026-11-26, cierre de `cat-05` en modo autónomo (`base-01`, `cat-
      tarjeta «Añadir producto al grupo» y «Eliminar grupo» (diálogo), que el Figma no muestra. ¿Se
      unifican los botones de guardado (Guardar cambios, Renombrar, Guardar preferencia) y se dibujan
      en el Figma las acciones de trasladar?
+  8. Afecta a `inv-01` (cerrada) y a la maqueta `2:181`: el Figma tiene «Nuevo producto» en la cabecera
+     de Inventario (el análisis dice que abre el formulario de alta), pero ningún paso de `inv-01` lo
+     pide y el diálogo vive en el Catálogo (`cat-02`). No se implementó. ¿Debe abrir el diálogo del
+     Catálogo desde Inventario?
+  9. Afecta a `inv-01` (cerrada), `ent-01` y al Figma: el paso 2 de `inv-01` exige «300 uds (3 env.)»,
+     mientras que el Figma (`2:181`) muestra «50 u. · 1 envase» y `base-01` fijó «300 u. (3 envases)»
+     (`existencias_texto`). Se siguió el paso (`existencias_compacto`). ¿Qué formato es el correcto?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -172,6 +180,12 @@ _Actualizado: 2026-11-26, cierre de `cat-05` en modo autónomo (`base-01`, `cat-
 - Tokens de estado del Figma: `estado/gris-punto` (#8c9aa6) para «Sin existencias», `verde-punto`
   (#2e9e5b) para «Correcto» y «En stock», `rojo-borde` (#ebb8b2). `etiqueta_estado` deduce el tono del
   texto. Motivo: el Figma `15:1147` los define; sustituye al punto con `texto-secundario` de `cat-01`.
+- Inventario (`/inventario`): estado de producto por proximidad de la próxima fecha límite con los
+  umbrales de ADR-005 (Caducado si es anterior a hoy; Urgente 0-3 días; Próximo 4-30; Correcto), regla pura
+  en `app/domain/inventario.py`. La próxima fecha límite es la caducidad de lote más cercana de los envases
+  en stock: `env-01` debe ampliarla con apertura + validez (CU-003). Filtros por GET (`q`, `marca`,
+  `estado`), combinados con Y; con filtro se ocultan los grupos sin coincidencias. Existencias de producto
+  «N uds (M env.)» (literal del contrato). El producto enlaza a `/productos/{id}` (ficha de `inv-02`).
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -224,6 +238,13 @@ _Actualizado: 2026-11-26, cierre de `cat-05` en modo autónomo (`base-01`, `cat-
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 4 · `inv-01` cerrada
+- [modo autónomo] Hecho: pantalla Inventario (CU-002): grupos con existencias/mínimo y estado, productos con
+  marca, «N uds (M env.)», próxima fecha límite y estado, «Preferido», temperatura y filtros por nombre,
+  marca y estado. `app/domain/inventario.py`, `app/web/routers/inventario.py`, `templates/inventario.html`.
+  `check` (310) y `e2e` (15) en verde; `verificador` aprobó los 6 pasos. Plan: `docs/plans/auto/2026-11-26-inv-01.md`.
+- Descubierto: el Figma muestra estados por proximidad de caducidad y el paso solo dice «estado»; se
+  aplicaron los umbrales de ADR-005. La ficha enlazada (`/productos/{id}`) aún no existe (`inv-02`).
 ### 2026-11-26 · sesión 3 · `cat-05` cerrada
 - [modo autónomo] Hecho: renombrar, trasladar productos (añadir/quitar con destino) y eliminar grupos
   (CU-015, RQF-022, REGN-006): `app/domain/grupos.py`, `app/db/grupos.py`, `app/web/routers/grupos.py`,

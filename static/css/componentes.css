@@ -28,6 +28,8 @@
 .etiqueta--verde, .etiqueta--gris { color: var(--texto-secundario); padding-left: 0; }
 .etiqueta--verde .etiqueta__punto { background: var(--estado-verde-punto); }
 .etiqueta--gris .etiqueta__punto { background: var(--estado-gris-punto); }
+.etiqueta--rojo { background: var(--estado-rojo-fondo); color: var(--estado-rojo-texto); padding-right: 10px; }
+.etiqueta--rojo .etiqueta__punto { background: var(--estado-rojo-punto); }
 .etiqueta--ambar { background: var(--estado-ambar-fondo); color: var(--estado-ambar-texto); padding-right: 10px; }
 .etiqueta--ambar .etiqueta__punto { background: var(--estado-ambar-punto); }
 
@@ -253,3 +255,15 @@
   font: 500 12px/18px var(--fuente);
 }
 .fila-quitar { display: flex; gap: 8px; align-items: center; }
+
+/* --- Inventario (Figma 2:181): filtros, filas de grupo y de producto --- */
+.filtros { display: flex; gap: 10px; align-items: center; }
+.filtros .campo { flex: 0 0 200px; }
+.filtros .campo--buscar { flex: 0 0 320px; }
+.filtros label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tabla .fila-grupo td { background: var(--fondo-sutil); font-weight: 500; }
+.tabla .fila-grupo a { color: var(--acento-base); text-decoration: none; }
+.tabla .fila-producto a { color: var(--texto-primario); text-decoration: none; }
+.producto__temperatura { margin-left: 6px; font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
+.leyenda { display: flex; align-items: center; gap: 8px; }
+.leyenda .etiqueta-preferido { margin-left: 0; }

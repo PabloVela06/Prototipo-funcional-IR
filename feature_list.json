@@ -112,7 +112,7 @@
       "Filtrar por nombre, marca o estado → solo se muestran los productos que cumplen el filtro",
       "Pulsar un producto abre su ficha; pulsar un grupo abre la pantalla del grupo"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "inv-02",

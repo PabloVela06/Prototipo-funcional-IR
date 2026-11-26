@@ -27,3 +27,8 @@ def existencias_texto(unidades: int, envases: int) -> str:
 def fecha(valor: date) -> str:
     """date(2026, 11, 25) → "25/11/2026"."""
     return valor.strftime("%d/%m/%Y")
+
+
+def existencias_compacto(unidades: int, envases: int) -> str:
+    """300, 3 → "300 uds (3 env.)": las existencias de una fila del Inventario (CU-002)."""
+    return f"{unidades} uds ({envases} env.)"

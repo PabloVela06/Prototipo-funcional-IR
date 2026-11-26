@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% from "components/campo.html" import campo_selector %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+{{ cabecera("Inventario", (n_grupos ~ " grupo" ~ ("" if n_grupos == 1 else "s") ~ " funcional" ~ ("" if n_grupos == 1 else "es") ~ " · " ~ n_productos ~ " producto" ~ ("" if n_productos == 1 else "s")) if n_productos else "Sin productos") }}
+
+{% if not n_productos %}
+<section class="tarjeta">
+  <p class="vacio">No hay ningún producto registrado. Da de alta el primero en el Catálogo.</p>
+</section>
+{% else %}
+<form class="filtros" method="get" action="/inventario" role="search" data-filtro>
+  <div class="campo campo--buscar">
+    <label for="filtro-buscar">Buscar producto</label>
+    <input id="filtro-buscar" name="q" type="text" autocomplete="off" placeholder="Buscar producto" value="{{ q }}">
+  </div>
+  {{ campo_selector("filtro-marca", "marca", "Marca", marcas, marca_actual, None, "Todas las marcas") }}
+  {{ campo_selector("filtro-estado", "estado", "Estado", estados, estado_actual, None, "Todos los estados") }}
+  <noscript><button type="submit" class="boton boton--secundario">Filtrar</button></noscript>
+</form>
+
+<section class="tarjeta" aria-label="Inventario por grupo funcional">
+  {% if n_visibles %}
+  <table class="tabla">
+    <colgroup><col><col style="width: 150px"><col style="width: 170px"><col style="width: 150px"><col style="width: 130px"></colgroup>
+    <thead>
+      <tr><th>Producto</th><th>Marca</th><th>Existencias</th><th>Próx. fecha límite</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      {% for g in grupos %}
+      <tr class="fila-grupo">
+        <td><a href="/grupos/{{ g.id }}">{{ g.nombre }}</a></td>
+        <td></td>
+        <td>{{ g.unidades }}{% if g.stock_minimo is not none %} / {{ g.stock_minimo }}{% endif %} u.</td>
+        <td></td>
+        <td>{{ etiqueta_estado(g.estado) }}</td>
+      </tr>
+      {% for p in g.productos %}
+      <tr class="fila-producto">
+        <td>
+          <a href="/productos/{{ p.id }}">{{ p.nombre }}</a>
+          {% if p.preferido %} <span class="etiqueta-preferido">Preferido</span>{% endif %}
+          {% if p.temperatura is not none %} <span class="producto__temperatura">Máx. {{ p.temperatura }} °C</span>{% endif %}
+        </td>
+        <td>{{ p.marca }}</td>
+        <td>{{ p.unidades | existencias_compacto(p.envases) }}</td>
+        <td>{{ p.fecha | fecha if p.fecha else "—" }}</td>
+        <td>{% if p.estado %}{{ etiqueta_estado(p.estado.texto, tonos[p.estado.categoria.value]) }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Ningún producto cumple el filtro.</p>
+  {% endif %}
+</section>
+
+<p class="leyenda nota"><span class="etiqueta-preferido">Preferido</span> Producto preferido del grupo · al pulsar un grupo se abre su página</p>
+{% endif %}
+{% endblock %}

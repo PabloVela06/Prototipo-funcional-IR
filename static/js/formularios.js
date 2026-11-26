@@ -8,3 +8,8 @@ document.querySelectorAll("form[data-autoenvio] input:not([type=hidden])").forEa
     if (campo.dataset.enviando !== "1") campo.form.requestSubmit();
   });
 });
+
+// Filtros ([data-filtro]): al cambiar un selector se vuelve a consultar; en la búsqueda, con Enter.
+document.querySelectorAll("form[data-filtro] select").forEach((selector) => {
+  selector.addEventListener("change", () => selector.form.requestSubmit());
+});
