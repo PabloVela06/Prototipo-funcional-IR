@@ -172,7 +172,7 @@
       "Un correo sin formato válido se rechaza y se marca el campo",
       "Un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso y el día en que se alcanza"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "alert-01",

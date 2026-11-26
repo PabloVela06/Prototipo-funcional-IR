@@ -13,7 +13,15 @@ from app.web.plantillas import plantillas_de
 router = APIRouter()
 
 # Opciones de menú cuya pantalla ya existe; el resto se muestra como pendiente.
-PANTALLAS_REALES = {"inicio", "inventario", "catalogo", "proveedores", "entradas", "caducidades"}
+PANTALLAS_REALES = {
+    "inicio",
+    "inventario",
+    "catalogo",
+    "proveedores",
+    "entradas",
+    "caducidades",
+    "perfil",
+}
 MARCADORES = tuple(o for o in MENU if o.clave not in PANTALLAS_REALES)
 
 

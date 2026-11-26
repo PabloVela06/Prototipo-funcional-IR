@@ -305,3 +305,8 @@ a.dialogo__cerrar { text-decoration: none; }
   text-decoration: none;
 }
 .pestana--activa { background: var(--acento-suave); border-color: var(--acento-suave); color: var(--acento-base); font-weight: 500; }
+
+/* --- Perfil (Figma 5:1089) --- */
+.tarjeta--perfil { max-width: 640px; }
+.formulario-perfil { display: flex; flex-direction: column; gap: 16px; }
+.formulario-perfil__acciones { display: flex; justify-content: flex-end; }

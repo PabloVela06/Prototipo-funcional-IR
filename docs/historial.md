@@ -5,6 +5,19 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 5 · cad-01 cerrada
+- [modo autónomo] Hecho: registro de control de caducidades, pantalla 05 `/caducidades` (CU-004 inicio, REGN-003,
+  REGN-001, REGN-004, RQF-009): envases en stock ordenados por fecha límite de uso, pestañas «Caducados y próximos»,
+  «Solo caducados» y «Todos en stock» con contadores, búsqueda por producto o lote, «Retirar» (diálogo CU-004 de la
+  ficha) y «Ver ficha», y estilos de impresión. Código en `app/web/routers/caducidades.py`, `app/domain/inventario.py`
+  (`VistaCaducidad`, `en_vista`), `app/db/stock.py` (`envases_en_stock`) y `templates/caducidades.html`. 12 tests
+  nuevos; `check` (386) y `e2e` (19) en verde. Captura en `var/capturas/cad-01.png`. Plan:
+  `docs/plans/auto/2026-11-27-cad-01.md`.
+- Descubierto: el marcador de `/caducidades` estaba en `app/web/routers/marcadores.py` y ya no existe. Los
+  lotes ya caducados no pueden darse de entrada (CU-001): los tests los insertan por BD. Preguntas nuevas 12 y 13
+  en «Preguntas para el equipo». Diferencias con el Figma: la búsqueda va en la misma fila que las pestañas y el
+  nombre del producto no amplía la marca; no hay captura de impresión en el Figma.
+
 ### 2026-11-27 · sesión 4 · env-02 cerrada
 - [modo autónomo] Hecho: retirada de un envase desde la ficha (CU-004, REGN-004, REGN-005, REGN-010): botón
   «Retirar» por envase en stock, diálogo `105:1040` con motivo (agotado, caducado, deterioro) y fecha (hoy por

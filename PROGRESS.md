@@ -12,18 +12,20 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02` y `cad-01` cerradas)_
+_Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01` y `perfil-01` cerradas)_
 
-- **En curso:** nada a medias. 13/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (386 tests) y `e2e` en verde (19 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 14/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (400 tests) y `e2e` en verde (20 tests). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
-  ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido») y
-  `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión); las otras 3
-  rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
+  ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
+  `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
+  (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `perfil-01` (perfil del usuario y correo de
-  alertas, pantalla 10). Pistas del informe de `cad-01`: `envases_en_stock` (`app/db/stock.py`) y
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-01` (revisión diaria de avisos de
+  caducidad, CU-005). Pistas del informe de `perfil-01`: el destinatario de los avisos es `Perfil.correo` vía
+  `app/db/perfil.py::obtener`; la comparación de plazos 30/15/3/0 con `fecha_limite_uso` está en
+  `app/domain/inventario.py`. Pistas del informe de `cad-01`: `envases_en_stock` (`app/db/stock.py`) y
   `fecha_limite_uso`/`estado_caducidad` (`app/domain/inventario.py`) ya calculan los envases caducados y
   próximos (≤ 30 días): reutilizables por CU-005/CU-006 (alertas, fuera de `cad-01`) y por Inicio
   (`inicio-01`). El marcador de `/caducidades` ya no existe (`app/web/routers/marcadores.py`).
@@ -43,6 +45,7 @@ _Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-
   4. `ent-02` añadirá `Lote.linea_pedido_id` a una tabla existente: obligará a borrar `var/madeja.db`
      (ADR-002, sin migraciones). Si tienes una `var/madeja.db` anterior a `cat-04`, bórrala ya.
   5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
+  6. `perfil-01`: tabla `perfil` nueva (la crea `create_all`); no hay nada que aplicar.
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -88,6 +91,11 @@ _Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-
      tras aplicar la búsqueda? Se dejó sin afectar (los contadores cuentan todo el stock).
   13. Afecta a `cad-01` (ya cerrada) y a la pantalla 05: el Figma solo muestra envases a ≤ 30 días en la
      primera pestaña. Se asumió el umbral de 30 días de ADR-005. ¿Es correcto?
+  14. Afecta a `perfil-01` (pantalla 10): ¿debe ser obligatorio el nombre? Se dejó libre (solo el correo es
+     obligatorio) porque ningún documento fija otra regla.
+  15. Afecta a `perfil-01` y al menú lateral: ¿el nombre/rol guardado debe verse en el menú? Hoy el menú
+     sigue leyendo `config.USUARIO`.
+  16. Afecta a `perfil-01`: ¿el código postal debe tener formato de 5 dígitos? Hoy es texto libre.
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -241,6 +249,11 @@ _Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-
   sobre producto y número de lote; «Retirar» → `/productos/{id}?retirar={envase}` y «Ver ficha» →
   `/productos/{id}`; impresión con `.no-imprimir` y `@media print` en `static/css/layout.css`, imprime la pestaña
   activa; orden por (fecha límite, producto, lote, id).
+- Perfil del usuario (perfil-01): tabla `perfil` con una única fila (id=1), creada al guardar por primera vez;
+  mientras no exista, el formulario muestra el nombre de `config.USUARIO`. Alternativas descartadas: reutilizar
+  la tabla de proveedores (no encaja) o guardar en `.env` (no es dato de negocio). Motivo: lo más pequeño.
+- Perfil: solo el correo es obligatorio; `correo_valido` (`domain/proveedores.py`) se comparte con proveedores;
+  el menú lateral sigue leyendo `config.USUARIO`; el código postal es texto libre.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -303,15 +316,11 @@ _Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-
   caducados; se cubre en integración (`test_env_02_paso3_*`).
 
 ## Historial
-### 2026-11-27 · sesión 5 · cad-01 cerrada
-- [modo autónomo] Hecho: registro de control de caducidades, pantalla 05 `/caducidades` (CU-004 inicio, REGN-003,
-  REGN-001, REGN-004, RQF-009): envases en stock ordenados por fecha límite de uso, pestañas «Caducados y próximos»,
-  «Solo caducados» y «Todos en stock» con contadores, búsqueda por producto o lote, «Retirar» (diálogo CU-004 de la
-  ficha) y «Ver ficha», y estilos de impresión. Código en `app/web/routers/caducidades.py`, `app/domain/inventario.py`
-  (`VistaCaducidad`, `en_vista`), `app/db/stock.py` (`envases_en_stock`) y `templates/caducidades.html`. 12 tests
-  nuevos; `check` (386) y `e2e` (19) en verde. Captura en `var/capturas/cad-01.png`. Plan:
-  `docs/plans/auto/2026-11-27-cad-01.md`.
-- Descubierto: el marcador de `/caducidades` estaba en `app/web/routers/marcadores.py` y ya no existe. Los
-  lotes ya caducados no pueden darse de entrada (CU-001): los tests los insertan por BD. Preguntas nuevas 12 y 13
-  en «Preguntas para el equipo». Diferencias con el Figma: la búsqueda va en la misma fila que las pestañas y el
-  nombre del producto no amplía la marca; no hay captura de impresión en el Figma.
+### 2026-11-27 · sesión 6 · perfil-01 cerrada
+- [modo autónomo] Hecho: pantalla 10 `/perfil` (RQF-012, REST-008, RINT-001, ACT-001): formulario con nombre,
+  correo, teléfono, código postal y dirección, persistidos en la tabla `perfil` (fila única); el correo se valida
+  con la regla de proveedores y, si no es válido, se rechaza y se marca el campo; recuadro con las alertas a
+  30, 15 y 3 días y el día de la fecha límite. Código en `app/domain/perfil.py`, `app/db/perfil.py`,
+  `app/web/routers/perfil.py`, `templates/perfil.html`. Captura en `var/capturas/perfil-01-perfil.png`.
+  Descubierto: el recuadro no lleva el icono de correo del Figma; el envío de alertas al correo guardado queda
+  para CU-005/006/007. Detalle en `docs/plans/auto/2026-11-27-perfil-01.md`.

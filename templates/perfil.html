@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "components/campo.html" import campo_texto %}
+{% block titulo %}Perfil{% endblock %}
+{% block contenido %}
+{{ cabecera("Perfil", "Tus datos y el correo donde llegan las alertas") }}
+
+{% if aviso %}
+<div class="aviso" role="status">{{ aviso }}</div>
+{% endif %}
+
+<section class="tarjeta tarjeta--perfil" aria-label="Datos del usuario">
+  <form class="formulario-perfil" method="post" action="/perfil" novalidate>
+    <div class="campo-fila">
+      {{ campo_texto("perfil-nombre", "nombre", "Nombre", valores.nombre, errores.nombre) }}
+      {{ campo_texto("perfil-correo", "correo", "Correo", valores.correo, errores.correo, "nombre@dominio.es") }}
+    </div>
+    <div class="campo-fila">
+      {{ campo_texto("perfil-telefono", "telefono", "Teléfono", valores.telefono, errores.telefono, "000 000 000") }}
+      {{ campo_texto("perfil-codigo-postal", "codigo_postal", "Código postal", valores.codigo_postal, errores.codigo_postal) }}
+    </div>
+    {{ campo_texto("perfil-direccion", "direccion", "Dirección", valores.direccion, errores.direccion) }}
+    <p class="nota-suave">Las alertas de caducidad llegan a este correo a 30, 15 y 3 días de la fecha límite de uso y el día en que se alcanza.</p>
+    <div class="formulario-perfil__acciones">
+      <button type="submit" class="boton boton--primario">Guardar cambios</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

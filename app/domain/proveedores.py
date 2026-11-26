@@ -17,6 +17,7 @@ __all__ = [
     "DatosProveedor",
     "ProveedorDuplicado",
     "comprobar_nombre_libre",
+    "correo_valido",
     "validar_proveedor",
 ]
 
@@ -26,6 +27,11 @@ _URL = re.compile(
     r"(?P<esquema>https?://)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:[0-9]+)?(/\S*)?",
     re.IGNORECASE,
 )
+
+
+def correo_valido(correo: str) -> bool:
+    """True si el texto tiene forma nombre@dominio.ext (sin espacios)."""
+    return _CORREO.fullmatch(correo) is not None
 
 
 class ProveedorDuplicado(ValueError):
@@ -54,7 +60,7 @@ def validar_proveedor(*, nombre: str, correo: str, telefono: str, url: str) -> D
 
     if not nombre_ok:
         incorrectos.append("nombre")
-    if correo_ok and not _CORREO.fullmatch(correo_ok):
+    if correo_ok and not correo_valido(correo_ok):
         incorrectos.append("correo")
     if url_ok and not _URL.fullmatch(url_ok):
         incorrectos.append("url")

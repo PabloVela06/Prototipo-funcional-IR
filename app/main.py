@@ -17,6 +17,7 @@ from app.web.routers import (
     grupos,
     inventario,
     marcadores,
+    perfil,
     productos,
     proveedores,
 )
@@ -40,6 +41,7 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.include_router(entradas.router)
     app.include_router(grupos.router)
     app.include_router(inventario.router)
+    app.include_router(perfil.router)
     app.include_router(productos.router)
     app.include_router(proveedores.router)
     app.include_router(marcadores.router)
