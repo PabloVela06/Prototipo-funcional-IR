@@ -62,7 +62,7 @@
       "Antes de confirmar se muestra un resumen con el número de lotes y envases que se darán de alta",
       "El botón 'Escanear QR' aparece deshabilitado (fuera del MVP, REGN-009)"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cat-03",

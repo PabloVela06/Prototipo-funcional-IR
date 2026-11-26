@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "components/campo.html" import campo_texto, campo_selector %}
+{% block titulo %}Registrar entrada{% endblock %}
+{% block contenido %}
+{% call cabecera("Registrar entrada", "Recibe un pedido y da de alta sus lotes y envases") %}
+  <button type="button" class="boton boton--secundario" data-abrir="dialogo-entrada-sin-pedido">Entrada sin pedido</button>
+  <button type="button" class="boton boton--secundario" disabled title="Fuera del MVP (REGN-009)">Escanear QR</button>
+{% endcall %}
+
+{% if aviso %}
+<div class="aviso" role="status">{{ aviso }}</div>
+{% endif %}
+
+<section class="tarjeta" aria-label="Pedido pendiente">
+  <p class="vacio">No hay pedidos pendientes de recibir. Usa «Entrada sin pedido» para registrar productos que no llegan por un pedido.</p>
+</section>
+
+<dialog id="dialogo-entrada-sin-pedido" class="dialogo" aria-labelledby="titulo-entrada-sin-pedido"
+        data-paso="{{ paso }}"{% if abrir %} data-abierto="true"{% endif %}>
+  {% if paso == "resumen" %}
+  <form method="post" action="/entradas" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-entrada-sin-pedido">Entrada sin pedido</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      {% for campo in ["producto", "proveedor", "lote", "caducidad", "envases", "recepcion"] %}
+      <input type="hidden" name="{{ campo }}" value="{{ valores[campo] }}">
+      {% endfor %}
+      <div class="resumen">
+        <p><strong>Se darán de alta {{ resumen.envases }} envase{{ "" if resumen.envases == 1 else "s" }} en 1 lote.</strong></p>
+        <dl>
+          <dt>Producto</dt><dd>{{ resumen.producto }}</dd>
+          {% if resumen.proveedor %}<dt>Proveedor</dt><dd>{{ resumen.proveedor }}</dd>{% endif %}
+          <dt>Nº de lote</dt><dd>{{ resumen.lote }}</dd>
+          <dt>Fecha de caducidad</dt><dd>{{ resumen.caducidad }}</dd>
+          <dt>Fecha de entrega</dt><dd>{{ resumen.recepcion }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="dialogo__acciones">
+      <button type="submit" class="boton boton--secundario" formaction="/entradas/corregir">Volver</button>
+      <button type="submit" class="boton boton--primario">Registrar entrada</button>
+    </div>
+  </form>
+  {% else %}
+  <form method="post" action="/entradas/revisar" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-entrada-sin-pedido">Entrada sin pedido</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      {{ campo_selector("entrada-producto", "producto", "Producto", productos, valores.producto, errores.producto, "Selecciona un producto") }}
+      {% if not productos %}<p class="campo__ayuda">Registra primero un producto en el Catálogo: la entrada necesita uno.</p>{% endif %}
+      {{ campo_selector("entrada-proveedor", "proveedor", "Proveedor (opcional)", proveedores, valores.proveedor, errores.proveedor, "Sin proveedor") }}
+      <div class="campo-fila">
+        {{ campo_texto("entrada-lote", "lote", "Nº de lote", valores.lote, errores.lote, "Ej.: L301") }}
+        {{ campo_texto("entrada-caducidad", "caducidad", "Fecha de caducidad", valores.caducidad, errores.caducidad, "dd/mm/aaaa") }}
+      </div>
+      <div class="campo-fila">
+        {{ campo_texto("entrada-envases", "envases", "Nº de envases", valores.envases, errores.envases, "Ej.: 4") }}
+        {{ campo_texto("entrada-recepcion", "recepcion", "Fecha de entrega", valores.recepcion, errores.recepcion, "dd/mm/aaaa") }}
+      </div>
+      <p class="nota-sutil">Se darán de alta los envases en stock sin vincularlos a ningún pedido.</p>
+    </div>
+    <div class="dialogo__acciones">
+      {% if caducado %}
+      <button type="button" class="boton boton--secundario" data-cerrar>Descartar lote</button>
+      {% endif %}
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Continuar</button>
+    </div>
+  </form>
+  {% endif %}
+</dialog>
+{% endblock %}

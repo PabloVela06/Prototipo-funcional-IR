@@ -12,30 +12,33 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02` y `prov-01` cerradas)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01` y `ent-01` cerradas)_
 
-- **En curso:** nada a medias. 4/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`, todas
-  aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (119 tests) y `e2e` en verde (8 tests). Pantallas reales: `/`
-  (solo la cabecera), `/catalogo` y `/proveedores`; las otras 6 rutas del menú son páginas marcador.
-  Modelos persistentes: `GrupoFuncional`, `Marca`, `Producto` y `Proveedor`.
-- **Siguiente paso:** `/siguiente` para abrir `ent-01` (registrar una entrada sin pedido: lotes y
-  envases; CU-001, excepción «Sin pedidos pendientes»; REGN-010, REGN-011). Pantalla 04, nodo de Figma
-  `3:309`, ruta `/entradas/nueva`; diálogo «Entrada sin pedido» `105:1014` (`docs/ui.md`). Es la primera
-  funcionalidad con lotes y envases: añadir `Lote` y `Envase` a `app/db/models.py`, reglas en
-  `app/domain/stock.py` (nuevo, p. ej. `existencias`, REGN-010), router `app/web/routers/entradas.py`
-  (nuevo), `templates/entradas.html`, y `"entradas"` en `PANTALLAS_REALES`
-  (`app/web/routers/marcadores.py`). Al terminar, sustituir el 0 provisional de existencias en
-  `app/web/routers/catalogo.py` (`_pagina`) por el cálculo real, y dar datos de demostración a
-  `app/db/seed.py` (hoy solo informa). Es probable que convenga un plan en `docs/plans/` (varios
-  módulos, primera entidad con fechas): decídelo en `/siguiente`.
+- **En curso:** nada a medias. 5/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (186 tests) y `e2e` en verde (10 tests). Pantallas reales: `/`
+  (solo la cabecera), `/catalogo`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»); las
+  otras 5 rutas del menú son páginas marcador. Modelos persistentes: `GrupoFuncional`, `Marca`,
+  `Producto`, `Proveedor`, `Lote` y `Envase`. Las existencias del Catálogo ya son reales (REGN-010).
+- **Siguiente paso:** `/siguiente` para abrir `cat-03` (establecer el stock mínimo de un grupo y ver su
+  estado en la pantalla del grupo; CU-011, REGN-014). Pantalla 11, nodo de Figma `15:1147`, ruta
+  `/grupos/{id}` (`docs/ui.md`); además la tabla del Catálogo (`5:756`) pasa a tener el stock mínimo
+  editable. Archivos: `app/domain/grupos.py` (regla del stock mínimo: entero ≥ 0), `app/db/grupos.py`
+  (`stock_minimo` ya existe en `GrupoFuncional`), `app/web/routers/grupos.py` (nuevo) o
+  `catalogo.py`, `templates/grupo.html` (nuevo) y `templates/catalogo.html`; el nombre del grupo en el
+  Catálogo pasa a enlazar a la pantalla 11 (hoy es texto, comentado en `componentes.css`). Reutilizar
+  `estado_grupo` y `existencias_de_grupo` de `app/domain/`. La barra de progreso y la advertencia
+  «por debajo del mínimo» son nuevas: hace falta el nodo `15:1147`. Aviso sin enviar correo (eso es
+  `alert-03`).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02` y `prov-01`.
+  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02`, `prov-01` y `ent-01`.
+  4. `ent-02` (entrada de un pedido) añadirá `Lote.linea_pedido_id`: obligará a borrar `var/madeja.db`
+     una vez (ADR-002, sin migraciones). Avisarlo en su cierre.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
@@ -51,6 +54,9 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02` 
      producto» (el análisis lo sitúa en Inventario y en Grupo) y el diálogo (`105:1160`) usa un
      selector para la marca, que no permite la excepción «Marca no registrada» de CU-010. Se añadió el
      botón al Catálogo y la marca se escribe con sugerencias. ¿Se corrige la maqueta?
+  6. Afecta a `ent-01` (ya cerrada), RQI-006 y la maqueta: la entrada sin pedido admite un proveedor
+     opcional (`Lote.proveedor_id`, CU-001 y RQF-003 lo mencionan), pero RQI-006 no lo lista y el
+     diálogo `105:1014` no tiene el selector. ¿Se actualizan RQI-006 y la maqueta?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -129,6 +135,19 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02` 
 - Un diálogo de edición se rellena con los datos guardados y, si falla, con lo escrito, dejando la
   ficha con los datos anteriores (CU-018 «Nombre en uso»). El diálogo de edición muestra la URL
   completa (con `https://`), no sin esquema como el Figma. Motivo: no perder un `http://` al guardar.
+- Stock: `Lote` (sin unicidad por número de lote: cada envío es un lote, ADR-007; `proveedor_id`
+  opcional) y `Envase` (una fila por envase; `fecha_apertura` y `motivo_retirada` creados ya, vacíos,
+  porque ADR-002 no tiene migraciones). Existencias = envases en stock × unidades por envase
+  (REGN-010); las de un grupo, la suma de las de sus productos (`app/domain/stock.py`).
+- Entrada sin pedido en dos pasos: «Continuar» valida y muestra el resumen («Se darán de alta N
+  envases en 1 lote»); «Registrar entrada» revalida y registra. Rutas: `/entradas/revisar`,
+  `/entradas/corregir` y `/entradas`. Un lote caducado (caducidad anterior a hoy) solo se corrige o
+  se descarta; hoy es válido. Fechas escritas `dd/mm/aaaa`; la fecha de entrega es obligatoria y por
+  defecto hoy, y se llama «Fecha de entrega» como en el Figma. Motivo: pasos 3 y 5 de `ent-01`,
+  CU-001; decisiones del usuario.
+- `app/domain/valores.py` (`entero`) es el parseo compartido de enteros de formularios.
+- Los datos de demostración (`app/db/seed.py`) se aplazan hasta `inicio-01`, cuando también haya
+  pedidos. Motivo: decisión del usuario; no estaban en los pasos de `ent-01`.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -163,8 +182,27 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02` 
   y el alta pone `https://` solo como ejemplo. Se acepta con o sin esquema.
 - Mostrar en la ficha las tablas de pedidos y productos comprados con datos inventados: no existen
   pedidos hasta `ped-01`; se omiten.
+- Exigir proveedor en la entrada sin pedido (CU-001, RQF-003): el Figma y RQI-006 no lo contemplan;
+  el usuario decide que sea opcional.
+- Resumen en vivo con JavaScript (se actualiza al escribir) en vez de un paso de resumen: el paso 5 de
+  `ent-01` pide ver el resumen «antes de confirmar», y un paso servidor es comprobable sin navegador.
+- Llamar «Fecha de recepción» a la fecha del diálogo: el usuario prefiere mantener «Fecha de entrega».
 
 ## Historial
+### 2026-11-26 · sesión 3 · `ent-01` cerrada
+- Hecho: entrada sin pedido (CU-001, REGN-009, REGN-010, REGN-011): `app/domain/stock.py`,
+  `app/domain/valores.py`, `app/db/stock.py`, `Lote` y `Envase` en `app/db/models.py`,
+  `app/web/routers/entradas.py`, `templates/entradas.html` y estilos de resumen y notas. El Catálogo
+  usa las existencias reales. Plan en `docs/plans/2026-11-26-lotes-y-envases.md` (cerrado).
+  `check` (186 tests) y `e2e` (10) en verde; `verificador` aprobó los 6 pasos. Capturas comparadas a
+  mano con `105:1014` y `3:309`: coinciden salvo el selector de proveedor añadido, el botón
+  «Continuar», el paso de resumen y la fuente.
+- Descubierto: al reformatear, el hook de formato cambia las firmas y rompe los scripts de edición por
+  texto exacto (un ajuste mío se abortó sin aplicar nada: se releyó el archivo antes de repetirlo).
+  El `verificador` señaló que «Descartar lote» dependía del texto del error; ahora se compara con la
+  constante `CADUCADO`. Diálogo de entrada: Figma sin proveedor ni resumen (ver «Preguntas» 6).
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
+
 ### 2026-11-26 · sesión 3 · `prov-01` cerrada
 - Hecho: proveedores (CU-012, CU-018, RQF-014, REST-003): `app/domain/proveedores.py`,
   `app/domain/errores.py`, `app/db/proveedores.py`, `Proveedor` en `app/db/models.py`,

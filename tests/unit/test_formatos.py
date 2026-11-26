@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.web.formatos import euros, fecha, url_corta
+from app.web.formatos import euros, existencias_texto, fecha, url_corta
 
 
 @pytest.mark.parametrize(
@@ -34,3 +34,10 @@ def test_prov_01_url_se_muestra_sin_esquema_ni_barra_final() -> None:
     assert url_corta("https://frescopodologia.es") == "frescopodologia.es"
     assert url_corta("http://fresco.es/tienda/") == "fresco.es/tienda"
     assert url_corta("fresco.es") == "fresco.es"
+
+
+def test_ent_01_existencias_en_unidades_y_entre_parentesis_en_envases_regn010() -> None:
+    """REGN-010 / «Elementos comunes»: «300 u. (3 envases)»; con un solo envase, «(1 envase)»."""
+    assert existencias_texto(300, 3) == "300 u. (3 envases)"
+    assert existencias_texto(100, 1) == "100 u. (1 envase)"
+    assert existencias_texto(0, 0) == "0 u. (0 envases)"

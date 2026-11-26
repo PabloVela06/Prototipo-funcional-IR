@@ -158,6 +158,22 @@
   font: 400 13px/18px var(--fuente);
 }
 
+/* --- Entrada sin pedido (Figma 105:1014): nota y resumen --- */
+.nota-sutil {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--fondo-sutil);
+  color: var(--texto-secundario);
+  border-radius: 8px;
+  font: 400 13px/18px var(--fuente);
+}
+.resumen { padding: 12px 14px; background: var(--fondo-sutil); border-radius: 8px; }
+.resumen p { margin: 0 0 8px; font: 500 14px/20px var(--fuente); color: var(--texto-primario); }
+.resumen dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.resumen dt { font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
+.resumen dd { margin: 0; font: 500 14px/20px var(--fuente); color: var(--texto-primario); }
+.boton:disabled { cursor: not-allowed; opacity: 0.5; }
+
 /* --- Diálogo (105:1199): 480 px --- */
 .dialogo {
   box-sizing: border-box;

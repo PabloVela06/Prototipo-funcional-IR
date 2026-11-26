@@ -1,9 +1,12 @@
 """Modelos de persistencia (clases del modelo conceptual del análisis)."""
 
-from sqlalchemy import ForeignKey, UniqueConstraint
+from datetime import date
+
+from sqlalchemy import Enum, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.domain.stock import EstadoEnvase, MotivoRetirada
 
 
 class GrupoFuncional(Base):
@@ -52,3 +55,39 @@ class Producto(Base):
 
     marca: Mapped[Marca] = relationship()
     grupo: Mapped[GrupoFuncional] = relationship()
+
+
+class Lote(Base):
+    """Un envío de un producto con su fecha de caducidad (REGN-011, RQI-006). Cada entrada crea su
+    propio lote, con su fecha de recepción: no hay unicidad por número de lote (ADR-007)."""
+
+    __tablename__ = "lotes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    numero: Mapped[str]
+    caducidad: Mapped[date]
+    fecha_recepcion: Mapped[date]
+    producto_id: Mapped[int] = mapped_column(ForeignKey("productos.id"))
+    # Opcional: en una entrada sin pedido el podólogo puede indicar el proveedor (CU-001).
+    proveedor_id: Mapped[int | None] = mapped_column(ForeignKey("proveedores.id"), default=None)
+
+    producto: Mapped[Producto] = relationship()
+    proveedor: Mapped[Proveedor | None] = relationship()
+    envases: Mapped[list["Envase"]] = relationship(back_populates="lote")
+
+
+class Envase(Base):
+    """Un envase de un lote (RQI-005). `fecha_apertura` y `motivo_retirada` quedan vacíos hasta
+    CU-003 y CU-004; se crean ya porque ADR-002 no tiene migraciones."""
+
+    __tablename__ = "envases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lote_id: Mapped[int] = mapped_column(ForeignKey("lotes.id"))
+    estado: Mapped[EstadoEnvase] = mapped_column(Enum(EstadoEnvase), default=EstadoEnvase.EN_STOCK)
+    fecha_apertura: Mapped[date | None] = mapped_column(default=None)
+    motivo_retirada: Mapped[MotivoRetirada | None] = mapped_column(
+        Enum(MotivoRetirada), default=None
+    )
+
+    lote: Mapped[Lote] = relationship(back_populates="envases")

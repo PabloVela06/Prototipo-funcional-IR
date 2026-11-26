@@ -19,6 +19,11 @@ def url_corta(url: str) -> str:
     return sin_esquema.rstrip("/")
 
 
+def existencias_texto(unidades: int, envases: int) -> str:
+    """300, 3 → "300 u. (3 envases)"; 100, 1 → "100 u. (1 envase)" (REGN-010)."""
+    return f"{unidades} u. ({envases} envase{'' if envases == 1 else 's'})"
+
+
 def fecha(valor: date) -> str:
     """date(2026, 11, 25) → "25/11/2026"."""
     return valor.strftime("%d/%m/%Y")

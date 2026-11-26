@@ -5,12 +5,12 @@ Funciones puras: no conocen la base de datos ni la web. Reciben el texto tal com
 formulario y devuelven datos ya validados.
 """
 
-import re
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
 from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreVacio, clave_nombre, normalizar_nombre
+from app.domain.valores import entero
 
 
 class MarcaDuplicada(ValueError):
@@ -41,12 +41,6 @@ def validar_marca(nombre: str, existentes: Iterable[str]) -> str:
     return limpio
 
 
-def _entero(texto: str) -> int | None:
-    """Un número entero (con signo opcional) o None si el texto no lo es."""
-    t = texto.strip()
-    return int(t) if re.fullmatch(r"-?[0-9]+", t) else None
-
-
 def validar_producto(
     *,
     nombre: str,
@@ -66,10 +60,10 @@ def validar_producto(
     incorrectos: list[str] = []
     nombre_ok = normalizar_nombre(nombre)
     marca_ok = normalizar_nombre(marca)
-    grupo_id = _entero(grupo)
-    n_unidades = _entero(unidades)
-    n_validez = _entero(validez) if validez.strip() else None
-    n_temperatura = _entero(temperatura) if temperatura.strip() else None
+    grupo_id = entero(grupo)
+    n_unidades = entero(unidades)
+    n_validez = entero(validez) if validez.strip() else None
+    n_temperatura = entero(temperatura) if temperatura.strip() else None
 
     if not nombre_ok:
         incorrectos.append("nombre")

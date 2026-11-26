@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.db import grupos as repo_grupos
 from app.db import productos as repo_productos
+from app.db import stock as repo_stock
 from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreDuplicado, NombreVacio, estado_grupo, validar_nuevo
 from app.domain.productos import (
@@ -18,6 +19,7 @@ from app.domain.productos import (
     validar_marca,
     validar_producto,
 )
+from app.domain.stock import existencias, existencias_de_grupo
 from app.web.deps import sesiones_de
 from app.web.plantillas import plantillas_de
 
@@ -66,15 +68,28 @@ def _pagina(
     with sesiones_de(request)() as sesion:
         grupos = repo_grupos.listar(sesion)
         n_productos = repo_productos.productos_por_grupo(sesion)
-        # Las existencias son 0 hasta que haya lotes y envases (ent-01, REGN-010).
+        en_stock = repo_stock.envases_en_stock_por_producto(sesion)
+        # Existencias de cada producto (REGN-010) y, sumadas, de cada grupo (REGN-014).
+        por_producto = {
+            p.id: existencias(en_stock.get(p.id, 0), p.unidades_por_envase)
+            for p in repo_productos.listar_productos(sesion)
+        }
+        por_grupo = {
+            g.id: existencias_de_grupo(
+                por_producto[p.id]
+                for p in repo_productos.listar_productos(sesion)
+                if p.grupo_id == g.id
+            )
+            for g in grupos
+        }
         filas = [
             FilaGrupo(
                 g.nombre,
                 n_productos.get(g.id, 0),
-                0,
+                por_grupo[g.id],
                 g.stock_minimo,
                 None,
-                estado_grupo(0, g.stock_minimo).value,
+                estado_grupo(por_grupo[g.id], g.stock_minimo).value,
             )
             for g in grupos
         ]
@@ -82,7 +97,7 @@ def _pagina(
         seleccionada = next((m for m in marcas if m.id == marca_id), marcas[0] if marcas else None)
         productos = (
             [
-                FilaProducto(p.nombre, p.grupo.nombre, 0)
+                FilaProducto(p.nombre, p.grupo.nombre, por_producto[p.id])
                 for p in repo_productos.productos_de_marca(sesion, seleccionada.id)
             ]
             if seleccionada
