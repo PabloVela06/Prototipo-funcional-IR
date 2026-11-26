@@ -181,7 +181,7 @@
       "Hoy 25/11/2026, envase con fecha límite 25/12/2026 (30 días) → se genera una alerta del umbral de 30 días con producto, lote, fecha límite y días restantes",
       "Se repite la revisión el mismo día o al día siguiente → no se genera una alerta nueva del mismo umbral para ese envase ni se envía correo",
       "El mismo envase con 15 días restantes → alerta del umbral de 15 días; con 3 días → alerta del umbral de 3 días con prioridad alta",
-      "Un envase que desde la última revisión ha pasado de más de 30 días a menos de 15 → solo se genera la alerta del umbral de 15 días, el más próximo (CU-005, REST-007)",
+      "Un envase que desde la última revisión ha pasado de más de 30 días a menos de 15 → solo se genera la alerta del umbral de 15 días, el más próximo (CU-005, REST-008)",
       "Ningún envase alcanza un umbral nuevo → no se envía ningún correo",
       "Con alertas nuevas → se envía un único correo al correo del perfil con todas ellas",
       "Si el correo falla → las alertas siguen en el panel de Inicio y el envío se reintenta en la siguiente revisión",
@@ -280,12 +280,12 @@
   },
   {
     "id": "ped-01",
-    "description": "Consultar el historial de pedidos (CU-013, REGN-017)",
+    "description": "Consultar el historial de pedidos (CU-013, REGN-015, REGN-017)",
     "steps": [
       "Sin pedidos → el sistema informa de que no hay ningún pedido registrado",
       "Los pedidos se agrupan por compra (misma fecha de realización), de la más reciente a la más antigua",
-      "Cada pedido muestra número, proveedor, importe, gastos de envío, importe total y estado ('Pendiente de recibir', o 'Entregado' con su fecha)",
-      "Al desplegar un pedido se ven sus líneas: producto, envases × precio, subtotal y si se han recibido",
+      "Cada pedido muestra número, proveedor, importe, gastos de envío, importe total y estado: 'Pendiente de recibir', 'Recibido parcialmente', 'Entregado' o 'Cerrado incompleto' (estos dos con su fecha)",
+      "Al desplegar un pedido se ven sus líneas: producto, envases × precio, subtotal y envases recibidos de los pedidos ('3 de 5')",
       "Filtrar por pedido, producto o proveedor, o por estado, muestra solo los que cumplen el filtro",
       "La ficha de un proveedor (pantalla Proveedores) lista sus pedidos con fecha, importe total y estado, y el último precio por envase pagado por cada producto con el pedido en que se pagó",
       "Un pedido pendiente ofrece registrar su entrada"
@@ -294,13 +294,15 @@
   },
   {
     "id": "ent-02",
-    "description": "Registrar la entrada de un pedido (CU-001 secuencia normal, REGN-015, REGN-016)",
+    "description": "Registrar la entrada de un pedido, en uno o varios envíos (CU-001, REGN-015, REGN-016, ADR-007)",
     "steps": [
-      "Se muestran los pedidos pendientes de recibir; al elegir uno se ven sus líneas con producto, envases pedidos y precio por envase",
-      "La fecha de entrega propuesta es hoy",
+      "Se muestran los pedidos pendientes de recibir; al elegir uno se ven sus líneas con producto, envases pedidos, ya recibidos y pendientes, y precio por envase",
+      "La fecha de recepción del envío propuesta es hoy",
       "Por cada línea se indican uno o varios lotes (número, caducidad, envases); 'Añadir otro lote a esta línea' y 'Quitar' funcionan",
-      "Recibir 4 envases en una línea de 5 → el sistema muestra la diferencia y pide confirmación",
-      "Al confirmar → se registran los lotes del producto de cada línea, sus envases en stock, la fecha de entrega del pedido y las existencias actualizadas; el pedido pasa a 'Entregado'",
+      "Recibir 3 envases en una línea de 5 → el sistema muestra la diferencia, avisa de que la línea quedará pendiente por 2 y pide confirmación; al confirmar, el pedido sigue 'Pendiente de recibir' (se ve como 'Recibido parcialmente') sin fecha de entrega",
+      "Un segundo envío con los 2 envases que faltan → se registran sus lotes con su fecha de recepción, el pedido queda completo, se rellena su fecha de entrega y pasa a 'Entregado'",
+      "'Cerrar como incompleto' en un pedido con envases pendientes → deja de esperar lo que falta, se rellena la fecha de entrega y el pedido pasa a 'Cerrado incompleto'",
+      "Cada lote registrado guarda su fecha de recepción y la línea por la que llegó; las existencias se actualizan en cada envío",
       "Cancelar → no se registra nada y el pedido sigue pendiente",
       "Tras recibir el pedido, la ficha de cada producto lo muestra en 'Pedidos en los que aparece': pedido, proveedor, cantidad, precio por envase y fecha de entrega"
     ],
