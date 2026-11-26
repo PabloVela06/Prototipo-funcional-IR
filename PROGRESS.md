@@ -17,10 +17,9 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` y `make e2e` en verde.
   Harness completo; hooks de inicio verificados en una sesión nueva (otro modelo recibió entorno,
   estado y contrato sin historial).
-- **Siguiente paso:** corregir en Figma el pedido mínimo de la pantalla 08 y los diálogos de
-  proveedor (ADR-006). Después, terminar la prueba de arranque en frío en una sesión nueva y empezar
-  `base-01`: menú lateral y cabecera desde los nodos `1:682` y `2:4` (`docs/ui.md`), en
-  `templates/base.html` y `templates/components/`.
+- **Siguiente paso:** terminar la prueba de arranque en frío en una sesión nueva (qué es el sistema,
+  cómo se ejecuta, cómo se verifica) y, si pasa, empezar `base-01`: menú lateral y cabecera desde los
+  nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:** en PROTEUS, la excepción «Producto sin precio» de CU-009 sigue pidiendo
   al podólogo proveedor y precio, lo que choca con REST-003; el contrato (`compra-02`) ya dice que solo
@@ -62,6 +61,8 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   fuera del registro de proveedores (RQF-014, CU-012, pantalla 08, diálogos), CU-018 y CU-019 nuevos,
   183 citas antiguas en 36 artefactos sustituidas por códigos actuales. `docs/` regenerado.
   Contrato actualizado (prov-01, cat-02, compra-01/02, alert-01/02/04, perfil-01, inicio-01).
+  Figma: pedido mínimo quitado de la pantalla 08 (lista, ficha y nota) y de los componentes de
+  diálogo Nuevo/Editar proveedor (`105:1249`, `105:1284`); notas reescritas según REST-003.
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 
