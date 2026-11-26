@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% block titulo %}{{ producto.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <h1>{{ producto.nombre }}</h1>
+    <nav class="miga" aria-label="Miga de pan">
+      <a href="/inventario">Inventario</a>
+      <span aria-hidden="true">›</span>
+      <a href="/grupos/{{ grupo.id }}">{{ grupo.nombre }}</a>
+      {% if preferido %}<span>· producto preferido del grupo</span>{% endif %}
+    </nav>
+  </div>
+</header>
+
+<dl class="datos">
+  <div class="dato"><dt>Marca</dt><dd>{{ marca }}</dd></div>
+  <div class="dato"><dt>Grupo funcional</dt><dd>{{ grupo.nombre }}</dd></div>
+  <div class="dato"><dt>Unidades por envase</dt><dd>{{ producto.unidades_por_envase }}</dd></div>
+  <div class="dato"><dt>Existencias</dt><dd>{{ unidades | existencias_texto(envases) }}</dd></div>
+  <div class="dato"><dt>Validez tras apertura</dt><dd>{% if producto.validez_meses is not none %}{{ producto.validez_meses }} mes{{ "" if producto.validez_meses == 1 else "es" }}{% else %}—{% endif %}</dd></div>
+  <div class="dato"><dt>Temperatura máxima</dt><dd>{% if producto.temperatura_max is not none %}{{ producto.temperatura_max }} °C{% else %}—{% endif %}</dd></div>
+</dl>
+
+<section class="tarjeta" aria-labelledby="titulo-lotes">
+  <h2 id="titulo-lotes" class="tarjeta__titulo">Lotes y envases</h2>
+  {% if not lotes %}
+  <p class="vacio">Este producto todavía no tiene lotes.</p>
+  {% endif %}
+  {% for l in lotes %}
+  <div class="lote">
+    <p class="lote__titulo"><strong>Lote {{ l.numero }}</strong> <span>Caduca el {{ l.caducidad | fecha }} · recibido el {{ l.recepcion | fecha }}</span></p>
+    <table class="tabla">
+      <thead>
+        <tr><th>Envase</th><th>Estado</th><th>Apertura</th><th>Fecha límite de uso</th><th>Retirada</th></tr>
+      </thead>
+      <tbody>
+        {% for e in l.envases %}
+        <tr class="fila-envase">
+          <td>Envase {{ e.numero }}</td>
+          <td>{% if e.en_stock %}{{ etiqueta_estado("En stock") }}{% else %}Fuera de stock{% endif %}</td>
+          <td>{{ e.apertura | fecha if e.apertura else "—" }}</td>
+          <td>{{ e.limite | fecha }}{% if e.estado %} {{ etiqueta_estado(e.estado.texto, tonos[e.estado.categoria.value]) }}{% endif %}</td>
+          <td>{{ e.retirada or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

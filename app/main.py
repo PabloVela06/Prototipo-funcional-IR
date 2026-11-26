@@ -10,7 +10,15 @@ from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
 from app.web.plantillas import crear_plantillas, plantillas_de
-from app.web.routers import catalogo, entradas, grupos, inventario, marcadores, proveedores
+from app.web.routers import (
+    catalogo,
+    entradas,
+    grupos,
+    inventario,
+    marcadores,
+    productos,
+    proveedores,
+)
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -30,6 +38,7 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.include_router(entradas.router)
     app.include_router(grupos.router)
     app.include_router(inventario.router)
+    app.include_router(productos.router)
     app.include_router(proveedores.router)
     app.include_router(marcadores.router)
 

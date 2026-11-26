@@ -12,20 +12,23 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de `inv-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01` e `inv-01` cerradas)_
+_Actualizado: 2026-11-26, cierre de `inv-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01` e `inv-02` cerradas)_
 
-- **En curso:** nada a medias. 9/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (310 tests) y `e2e` en verde (15 tests). Pantallas reales: `/`
-  (solo la cabecera), `/inventario`, `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva`
-  (solo «Entrada sin pedido»); las otras 4 rutas del menú son páginas marcador. Modelos: `GrupoFuncional`
-  (con `producto_preferido_id`), `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase`.
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `inv-02` (ficha de producto, pantalla 03,
-  ruta `/productos/{id}`; Figma `2:495`): `templates/inventario.html` ya enlaza a esa ruta (hoy 404). Reutiliza
-  `app/db/stock.py` (`envases_en_stock_por_producto`, `caducidades_en_stock_por_producto`),
-  `app/domain/inventario.py` y `app/web/routers/inventario.py`.
+- **En curso:** nada a medias. 10/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (321 tests) y `e2e` en verde (16 tests). Pantallas reales: `/`
+  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha, sin editar, abrir, retirar ni pedidos),
+  `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»); las otras 4
+  rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`), `Marca`,
+  `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `env-01` (apertura de un envase, CU-003,
+  REGN-001, REGN-013): añade el botón «Abrir» a `templates/producto.html` y a `app/web/routers/productos.py`;
+  reutiliza `fecha_limite_uso` de `app/domain/inventario.py` y `Envase.fecha_apertura`. `env-02` rellenará
+  `Envase.fecha_retirada` y `motivo_retirada`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
+  0. Usuario: `Envase.fecha_retirada` (nueva en `inv-02`) obliga a borrar `var/madeja.db` si es anterior
+     (ADR-002, sin migraciones); luego `make seed`.
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
@@ -67,6 +70,9 @@ _Actualizado: 2026-11-26, cierre de `inv-01` en modo autónomo (`base-01`, `cat-
   9. Afecta a `inv-01` (cerrada), `ent-01` y al Figma: el paso 2 de `inv-01` exige «300 uds (3 env.)»,
      mientras que el Figma (`2:181`) muestra «50 u. · 1 envase» y `base-01` fijó «300 u. (3 envases)»
      (`existencias_texto`). Se siguió el paso (`existencias_compacto`). ¿Qué formato es el correcto?
+  10. Afecta a `inv-02` (cerrada) y RQI-005: RQI-005 no lista la fecha de retirada de un envase, pero el
+     paso 2 de `inv-02` y el Figma (`2:495`) la muestran. Se añadió `Envase.fecha_retirada`. ¿Se actualiza
+     RQI-005?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -186,6 +192,9 @@ _Actualizado: 2026-11-26, cierre de `inv-01` en modo autónomo (`base-01`, `cat-
   en stock: `env-01` debe ampliarla con apertura + validez (CU-003). Filtros por GET (`q`, `marca`,
   `estado`), combinados con Y; con filtro se ocultan los grupos sin coincidencias. Existencias de producto
   «N uds (M env.)» (literal del contrato). El producto enlaza a `/productos/{id}` (ficha de `inv-02`).
+- Ficha de producto: fecha límite de uso por envase = la menor entre caducidad de lote y apertura + validez
+  (REGN-001, `fecha_limite_uso`, fin de mes ajustado); lotes del más reciente al más antiguo; envases
+  numerados por creación. `Envase.fecha_retirada` se creó ya (ADR-002) para que CU-004 la rellene.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -238,6 +247,14 @@ _Actualizado: 2026-11-26, cierre de `inv-01` en modo autónomo (`base-01`, `cat-
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 5 · `inv-02` cerrada
+- [modo autónomo] Hecho: ficha de producto (CU-002 paso 4): datos, un bloque por lote y envases con estado,
+  apertura, fecha límite (REGN-001) y retirada; miga «Inventario › grupo». `app/web/routers/productos.py`,
+  `templates/producto.html`, `app/domain/inventario.py`. `check` (321) y `e2e` (16) en verde; `verificador`
+  aprobó. Plan: `docs/plans/auto/2026-11-26-inv-02.md`.
+- Descubierto: el modelo no tenía fecha de retirada; se añadió `Envase.fecha_retirada` (ver pregunta 10).
+  Editar, Abrir, Retirar, pedidos y REGN-013 de la pantalla 03 quedan para otras funcionalidades.
+
 ### 2026-11-26 · sesión 4 · `inv-01` cerrada
 - [modo autónomo] Hecho: pantalla Inventario (CU-002): grupos con existencias/mínimo y estado, productos con
   marca, «N uds (M env.)», próxima fecha límite y estado, «Preferido», temperatura y filtros por nombre,

@@ -8,7 +8,9 @@ from app.domain.inventario import (
     CategoriaCaducidad,
     coincide,
     estado_caducidad,
+    fecha_limite_uso,
     proxima_fecha_limite,
+    sumar_meses,
 )
 from app.web.formatos import existencias_compacto
 
@@ -87,3 +89,29 @@ def test_existencias_compacto_cu002() -> None:
     """Paso 2 de inv-01: «300 uds (3 env.)»."""
     assert existencias_compacto(300, 3) == "300 uds (3 env.)"
     assert existencias_compacto(0, 0) == "0 uds (0 env.)"
+
+
+# --- inv-02 (CU-002 paso 4, REGN-001): fecha límite de uso de un envase ---
+
+
+def test_fecha_limite_sin_apertura_es_la_caducidad_regn001() -> None:
+    """Envase sin abrir (o sin validez): la fecha límite es la caducidad del lote."""
+    assert fecha_limite_uso(date(2027, 2, 28), None, 6) == date(2027, 2, 28)
+    assert fecha_limite_uso(date(2027, 2, 28), date(2026, 5, 14), None) == date(2027, 2, 28)
+
+
+def test_fecha_limite_apertura_mas_validez_si_es_antes_regn001() -> None:
+    """Abierto 14/05/2026 con 6 meses -> 14/11/2026, antes que la caducidad 28/02/2027."""
+    assert fecha_limite_uso(date(2027, 2, 28), date(2026, 5, 14), 6) == date(2026, 11, 14)
+
+
+def test_fecha_limite_caducidad_si_es_antes_regn001() -> None:
+    """Abierto 14/05/2026 con 24 meses y caducidad 28/02/2027 -> la caducidad."""
+    assert fecha_limite_uso(date(2027, 2, 28), date(2026, 5, 14), 24) == date(2027, 2, 28)
+
+
+def test_sumar_meses_ajusta_fin_de_mes_y_cruza_de_anio_regn001() -> None:
+    """31/08/2026 + 6 meses = 28/02/2027; 15/11/2026 + 3 = 15/02/2027; 31/01/2027 + 1 = 28/02."""
+    assert sumar_meses(date(2026, 8, 31), 6) == date(2027, 2, 28)
+    assert sumar_meses(date(2026, 11, 15), 3) == date(2027, 2, 15)
+    assert sumar_meses(date(2027, 1, 31), 1) == date(2027, 2, 28)

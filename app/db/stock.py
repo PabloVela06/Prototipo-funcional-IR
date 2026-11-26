@@ -59,3 +59,14 @@ def existencias_del_grupo(sesion: Session, grupo_id: int) -> int:
     return existencias_de_grupo(
         existencias(en_stock.get(p.id, 0), p.unidades_por_envase) for p in productos
     )
+
+
+def lotes_de_producto(sesion: Session, producto_id: int) -> list[Lote]:
+    """CU-002 paso 4: los lotes de un producto, del más reciente al más antiguo (recepción, id);
+    cada lote con sus envases por orden de creación."""
+    lotes = sesion.scalars(
+        select(Lote)
+        .where(Lote.producto_id == producto_id)
+        .order_by(Lote.fecha_recepcion.desc(), Lote.id.desc())
+    )
+    return list(lotes)

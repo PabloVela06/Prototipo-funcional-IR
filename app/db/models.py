@@ -79,7 +79,7 @@ class Lote(Base):
 
     producto: Mapped[Producto] = relationship()
     proveedor: Mapped[Proveedor | None] = relationship()
-    envases: Mapped[list["Envase"]] = relationship(back_populates="lote")
+    envases: Mapped[list["Envase"]] = relationship(back_populates="lote", order_by="Envase.id")
 
 
 class Envase(Base):
@@ -95,5 +95,6 @@ class Envase(Base):
     motivo_retirada: Mapped[MotivoRetirada | None] = mapped_column(
         Enum(MotivoRetirada), default=None
     )
+    fecha_retirada: Mapped[date | None] = mapped_column(default=None)  # la rellenará CU-004
 
     lote: Mapped[Lote] = relationship(back_populates="envases")

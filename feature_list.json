@@ -122,7 +122,7 @@
       "Muestra un bloque por lote con su caducidad y, dentro, cada envase con su estado, fecha de apertura, fecha límite de uso y, si se retiró, fecha y motivo de retirada",
       "La miga de pan 'Inventario › grupo' vuelve al inventario"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "env-01",

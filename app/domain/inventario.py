@@ -4,6 +4,7 @@ Funciones puras: reciben `hoy` del Reloj (ADR-003). Los umbrales son los de los 
 (ADR-005: 30, 15, 3 y 0 días).
 """
 
+import calendar
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
@@ -32,6 +33,24 @@ def proxima_fecha_limite(caducidades: Iterable[date]) -> date | None:
     """CU-002 paso 2: la fecha límite más cercana de los envases en stock (su caducidad de lote;
     la fecha de apertura se tendrá en cuenta con CU-003)."""
     return min(caducidades, default=None)
+
+
+def sumar_meses(fecha: date, meses: int) -> date:
+    """La misma fecha `meses` después; si el día no existe en el mes final, el último día de ese mes
+    (31/08 + 6 meses = 28/02)."""
+    total = fecha.year * 12 + fecha.month - 1 + meses
+    anio, mes = divmod(total, 12)
+    mes += 1
+    dia = min(fecha.day, calendar.monthrange(anio, mes)[1])
+    return date(anio, mes, dia)
+
+
+def fecha_limite_uso(caducidad: date, apertura: date | None, validez_meses: int | None) -> date:
+    """REGN-001: la más próxima entre la caducidad del lote y la apertura más la validez tras la
+    apertura; sin apertura o sin validez, la caducidad."""
+    if apertura is None or validez_meses is None:
+        return caducidad
+    return min(caducidad, sumar_meses(apertura, validez_meses))
 
 
 def estado_caducidad(fecha: date | None, hoy: date) -> EstadoCaducidad | None:
