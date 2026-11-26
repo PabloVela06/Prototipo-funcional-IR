@@ -12,33 +12,34 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01` y `ent-01` cerradas)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01` y `cat-03` cerradas; modo autónomo `/autonomo` creado)_
 
-- **En curso:** nada a medias. 5/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (186 tests) y `e2e` en verde (10 tests). Pantallas reales: `/`
-  (solo la cabecera), `/catalogo`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»); las
-  otras 5 rutas del menú son páginas marcador. Modelos persistentes: `GrupoFuncional`, `Marca`,
-  `Producto`, `Proveedor`, `Lote` y `Envase`. Las existencias del Catálogo ya son reales (REGN-010).
-- **Siguiente paso:** `/siguiente` para abrir `cat-03` (establecer el stock mínimo de un grupo y ver su
-  estado en la pantalla del grupo; CU-011, REGN-014). Pantalla 11, nodo de Figma `15:1147`, ruta
-  `/grupos/{id}` (`docs/ui.md`); además la tabla del Catálogo (`5:756`) pasa a tener el stock mínimo
-  editable. Archivos: `app/domain/grupos.py` (regla del stock mínimo: entero ≥ 0), `app/db/grupos.py`
-  (`stock_minimo` ya existe en `GrupoFuncional`), `app/web/routers/grupos.py` (nuevo) o
-  `catalogo.py`, `templates/grupo.html` (nuevo) y `templates/catalogo.html`; el nombre del grupo en el
-  Catálogo pasa a enlazar a la pantalla 11 (hoy es texto, comentado en `componentes.css`). Reutilizar
-  `estado_grupo` y `existencias_de_grupo` de `app/domain/`. La barra de progreso y la advertencia
-  «por debajo del mínimo» son nuevas: hace falta el nodo `15:1147`. Aviso sin enviar correo (eso es
-  `alert-03`).
+- **En curso:** nada a medias. 6/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (233 tests) y `e2e` en verde (12 tests). Pantallas reales: `/`
+  (solo la cabecera), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada
+  sin pedido»); las otras 5 rutas del menú son páginas marcador. Modelos: `GrupoFuncional`, `Marca`,
+  `Producto`, `Proveedor`, `Lote` y `Envase`.
+- **Siguiente paso:** `/siguiente` (o `/autonomo 1`) para abrir `cat-04` (producto preferido de un
+  grupo; CU-008, REGN-006). Pantalla 11 (Figma `15:1147`, campo «Producto preferido» hoy de solo lectura
+  en `templates/grupo.html`) y tabla del Catálogo (`5:756`, columna «Producto preferido», hoy
+  «Sin producto preferido» fijo en `app/web/routers/catalogo.py`). Hace falta
+  `GrupoFuncional.producto_preferido_id` (nullable, FK a `Producto`) en `app/db/models.py`: **la tabla
+  `grupos_funcionales` ya existe, así que hay que borrar `var/madeja.db` una vez** (ADR-002). Reglas en
+  `app/domain/grupos.py` (solo productos del propio grupo, REGN-006), rutas en
+  `app/web/routers/grupos.py`, y la etiqueta «Preferido» de la tabla de productos de la pantalla 11.
+  Reutilizar `data-autoenvio` (`static/js/formularios.js`) para el selector del Catálogo.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02`, `prov-01` y `ent-01`.
-  4. `ent-02` (entrada de un pedido) añadirá `Lote.linea_pedido_id`: obligará a borrar `var/madeja.db`
-     una vez (ADR-002, sin migraciones). Avisarlo en su cierre.
+  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01`, el modo
+     autónomo y `cat-03`.
+  4. `cat-04` y `ent-02` añaden columnas a tablas existentes (`producto_preferido_id`,
+     `Lote.linea_pedido_id`): obligan a borrar `var/madeja.db` (ADR-002, sin migraciones).
+  5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
@@ -48,13 +49,11 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
      diálogos del análisis piden también stock mínimo (el Figma, además, producto preferido) y el
      Figma dice «Un grupo necesita al menos un producto», lo que contradice CU-015 pasos 1-6 (grupo sin
      productos, sin stock mínimo). Se implementó solo el nombre. ¿Qué es lo correcto?
-  4. Afecta a `inv-01` y a las pantallas con etiquetas grises: el Figma no define ningún token gris
-     de estado (solo ámbar, rojo y verde-punto). ¿Qué color usa «Sin existencias» / «Fuera de stock»?
-  5. Afecta a `cat-02` (ya cerrada) y a la maqueta: la pantalla 09 (`5:756`) no tiene botón «Nuevo
+  4. Afecta a `cat-02` (ya cerrada) y a la maqueta: la pantalla 09 (`5:756`) no tiene botón «Nuevo
      producto» (el análisis lo sitúa en Inventario y en Grupo) y el diálogo (`105:1160`) usa un
      selector para la marca, que no permite la excepción «Marca no registrada» de CU-010. Se añadió el
      botón al Catálogo y la marca se escribe con sugerencias. ¿Se corrige la maqueta?
-  6. Afecta a `ent-01` (ya cerrada), RQI-006 y la maqueta: la entrada sin pedido admite un proveedor
+  5. Afecta a `ent-01` (ya cerrada), RQI-006 y la maqueta: la entrada sin pedido admite un proveedor
      opcional (`Lote.proveedor_id`, CU-001 y RQF-003 lo mencionan), pero RQI-006 no lo lista y el
      diálogo `105:1014` no tiene el selector. ¿Se actualizan RQI-006 y la maqueta?
 
@@ -157,6 +156,19 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
   se detiene ante un bloqueo, 3 rechazos del verificador o un fallo que persiste. Motivo: decisión del
   usuario (debe ser un comando de Claude, no un script externo). El `implementador` no hace commit ni
   lanza al verificador (un subagente no puede lanzar otro): lo hace el orquestador.
+- Stock mínimo (CU-011): se edita en la pantalla del grupo (formulario con «Guardar cambios» y enlace
+  «Cancelar» que descarta) y en la fila del Catálogo (`data-autoenvio`: se guarda con Enter o al
+  salir del campo). Es un entero ≥ 0; el vacío, los negativos, los decimales (coma o punto) y el
+  texto no son válidos; tras un error el campo conserva lo escrito y el valor guardado no cambia. 0 =
+  sin avisos de stock bajo. El aviso por debajo del mínimo se muestra al guardar y no envía correo
+  (lo hará `alert-03`). Reglas puras en `app/domain/grupos.py` (`validar_stock_minimo`, `stock_bajo`,
+  `progreso`) y estado de producto en `app/domain/stock.py`.
+- Pantalla 11: barra = existencias/mínimo con tope 100 % (ámbar con stock bajo, verde si cumple; sin
+  barra con mínimo ausente o 0). Omite la fecha límite y las acciones de `cat-04`, `cat-05` e
+  `inv-02`. Con 0 existencias el estado del grupo sigue siendo «Sin existencias» aunque haya stock bajo.
+- Tokens de estado del Figma: `estado/gris-punto` (#8c9aa6) para «Sin existencias», `verde-punto`
+  (#2e9e5b) para «Correcto» y «En stock», `rojo-borde` (#ebb8b2). `etiqueta_estado` deduce el tono del
+  texto. Motivo: el Figma `15:1147` los define; sustituye al punto con `texto-secundario` de `cat-01`.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -203,8 +215,24 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
 - Script externo `scripts/autonomo.py` que lanzaba `claude -p` por funcionalidad (commit `998fb4a`):
   sustituido por el comando `/autonomo` por decisión del usuario. Seguía en el historial de git. Su
   hallazgo sigue valiendo: sin interfaz, las reglas «preguntar» de `settings.json` no se pueden contestar.
+- Un botón «Guardar» en cada fila del Catálogo para el stock mínimo: el Figma no lo tiene; se guarda con
+  Enter o al salir del campo.
+- «Cancelar» como `type="reset"` en la pantalla del grupo: tras un error el campo lleva lo escrito y el
+  reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `cat-03` cerrada
+- Hecho: stock mínimo y pantalla del grupo (CU-011, REGN-014): `app/domain/grupos.py`,
+  `app/db/grupos.py`, `app/web/routers/grupos.py`, `app/web/textos.py`, `templates/grupo.html`, celda
+  editable del Catálogo, `static/js/formularios.js`, barra de progreso y tokens de estado. `check` (233
+  tests) y `e2e` (12) en verde; `verificador` aprobó los 6 pasos. Capturas comparadas a mano con
+  `15:1147` y `5:756`: coinciden salvo la fecha límite y las acciones omitidas y la fuente.
+- Descubierto: el Figma sí define el gris de estado (pregunta 4 cerrada) y corrige el punto de
+  «Sin existencias» de `cat-01`. Los lectores de tabla de los tests de `cat-01` y `cat-02` pasaron a
+  contar el valor del campo editable; sin cambiar ninguna aserción. Un script de edición mío falló por
+  comillas en la consola antes de aplicar nada y se rehízo desde un archivo.
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
+
 ### 2026-11-26 · sesión 3 · modo autónomo como comando de Claude
 - Hecho: `.claude/commands/autonomo.md` (orquestador), `.claude/agents/implementador.md`
   (subagente con las reglas de decisión, fases A «implementar», B «cerrar» y corrección),

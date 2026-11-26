@@ -16,6 +16,9 @@
   --estado-ambar-punto: #e39b19;
   --estado-ambar-texto: #855400;
   --estado-ambar-fondo: #fef4e0;
+  --estado-verde-punto: #2e9e5b; /* Figma 15:1147 */
+  --estado-gris-punto: #8c9aa6; /* Figma 15:1147 */
+  --estado-rojo-borde: #ebb8b2; /* botón de peligro (cat-05) */
   --fondo-sutil: #eef3f6; /* pie de los diálogos (Figma 105:1199) */
   --sombra-dialogo: 0 12px 32px 0 rgba(23, 43, 59, 0.18); /* Figma 105:1199 */
 

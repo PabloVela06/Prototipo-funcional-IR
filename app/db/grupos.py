@@ -22,3 +22,9 @@ def crear(sesion: Session, nombre: str) -> GrupoFuncional:
     sesion.add(grupo)
     sesion.commit()
     return grupo
+
+
+def fijar_stock_minimo(sesion: Session, grupo: GrupoFuncional, valor: int) -> None:
+    """CU-011 paso 6: registra el stock mínimo (unidades) ya validado."""
+    grupo.stock_minimo = valor
+    sesion.commit()

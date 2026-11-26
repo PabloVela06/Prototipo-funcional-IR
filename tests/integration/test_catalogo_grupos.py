@@ -20,6 +20,9 @@ class _Filas(HTMLParser):
             self._fila = []
         elif tag == "td" and self._fila is not None:
             self._celda = []
+        elif tag == "input" and self._celda is not None and dict(attrs).get("type") != "hidden":
+            # La celda del stock mínimo es un campo editable: cuenta con su valor o su «—».
+            self._celda.append(dict(attrs).get("value") or dict(attrs).get("placeholder") or "")
 
     def handle_data(self, data: str) -> None:
         if self._celda is not None:

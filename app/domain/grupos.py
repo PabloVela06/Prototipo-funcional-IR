@@ -7,6 +7,8 @@ Funciones puras: no conocen la base de datos ni la web.
 from collections.abc import Iterable
 from enum import Enum
 
+from app.domain.valores import entero
+
 
 class NombreVacio(ValueError):
     """CU-015: el grupo necesita un nombre."""
@@ -50,3 +52,28 @@ def estado_grupo(existencias: int, stock_minimo: int | None) -> EstadoGrupo:
     if stock_minimo is not None and existencias < stock_minimo:
         return EstadoGrupo.STOCK_BAJO
     return EstadoGrupo.CORRECTO
+
+
+class StockMinimoNoValido(ValueError):
+    """CU-011 «Cantidad no válida»: el stock mínimo no es un entero mayor o igual que cero."""
+
+
+def validar_stock_minimo(texto: str) -> int:
+    """CU-011 paso 5: un entero ≥ 0 (0 = sin avisos de stock bajo); si no, StockMinimoNoValido."""
+    valor = entero(texto)
+    if valor is None or valor < 0:
+        raise StockMinimoNoValido
+    return valor
+
+
+def stock_bajo(existencias: int, stock_minimo: int | None) -> bool:
+    """REGN-014: stock bajo cuando la suma de las existencias baja del mínimo. Sin mínimo, o con 0,
+    nunca lo hay."""
+    return stock_minimo is not None and existencias < stock_minimo
+
+
+def progreso(existencias: int, stock_minimo: int | None) -> float | None:
+    """Fracción (0 a 1, con tope) de existencias frente al mínimo; None sin mínimo o con 0."""
+    if not stock_minimo:
+        return None
+    return min(1.0, existencias / stock_minimo)

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% from "components/campo.html" import campo_texto %}
+{% block titulo %}{{ grupo.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <nav class="miga" aria-label="Miga de pan">
+      <a href="/catalogo">Catálogo</a>
+      <span aria-hidden="true">›</span>
+      <span>Grupos funcionales</span>
+    </nav>
+    <h1>{{ grupo.nombre }}</h1>
+  </div>
+</header>
+
+{% if aviso %}
+<div class="aviso" role="status">{{ aviso }}</div>
+{% endif %}
+
+<div class="resumen-grupo">
+  <section class="tarjeta tarjeta--ancha" aria-labelledby="titulo-datos">
+    <h2 id="titulo-datos" class="tarjeta__titulo">Datos del grupo</h2>
+    <form method="post" action="/grupos/{{ grupo.id }}/stock-minimo" novalidate>
+      <div class="campo-fila campo-fila--arriba">
+        <div class="campo">
+          <label for="grupo-nombre">Nombre</label>
+          <input id="grupo-nombre" type="text" value="{{ grupo.nombre }}" readonly>
+        </div>
+        {{ campo_texto("grupo-stock-minimo", "stock_minimo", "Stock mínimo (unidades)", valor, error, "Ej.: 100") }}
+        <div class="campo">
+          <label for="grupo-preferido">Producto preferido</label>
+          <input id="grupo-preferido" type="text" value="Sin producto preferido" readonly>
+        </div>
+      </div>
+      <p class="nota">La compra sugerida usa siempre el producto preferido del grupo, aunque haya otro más barato.</p>
+      <div class="ficha__acciones">
+        <a class="boton boton--secundario" href="/grupos/{{ grupo.id }}">Cancelar</a>
+        <button type="submit" class="boton boton--primario">Guardar cambios</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tarjeta panel-existencias" aria-label="Existencias del grupo">
+    <div class="ficha__fila">
+      <h2 class="tarjeta__titulo">Existencias</h2>
+      {{ etiqueta_estado(estado) }}
+    </div>
+    <p class="metrica">
+      <span class="metrica__valor">{{ total }} u.</span>
+      <span class="metrica__nota">
+        {%- if grupo.stock_minimo is none %}Sin stock mínimo
+        {%- elif grupo.stock_minimo == 0 %}Sin avisos de stock bajo (mínimo 0)
+        {%- else %}de {{ grupo.stock_minimo }} u. mínimas{% endif %}
+      </span>
+    </p>
+    {% if porcentaje is not none %}
+    <div class="progreso" role="progressbar" aria-label="Existencias frente al mínimo"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ porcentaje }}">
+      <div class="progreso__relleno progreso__relleno--{{ color }}" style="width: {{ porcentaje }}%"></div>
+    </div>
+    {% endif %}
+    <p class="nota">Suma de las existencias de todos los productos del grupo.</p>
+  </section>
+</div>
+
+<section class="tarjeta" aria-labelledby="titulo-productos">
+  <h2 id="titulo-productos" class="tarjeta__titulo">Productos del grupo ({{ filas | length }})</h2>
+  {% if filas %}
+  <table class="tabla">
+    <colgroup><col><col style="width: 160px"><col style="width: 150px"></colgroup>
+    <thead><tr><th>Producto</th><th>Existencias</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for f in filas %}
+      <tr class="fila-producto">
+        <td>
+          <span class="producto__nombre">{{ f.nombre }}</span>
+          <span class="producto__detalle">{{ f.marca }} · {{ f.unidades }} u. por envase</span>
+        </td>
+        <td>{{ f.existencias }} u. · {{ f.envases }} env.</td>
+        <td>{{ etiqueta_estado(f.estado) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Este grupo todavía no tiene productos.</p>
+  {% endif %}
+</section>
+{% endblock %}

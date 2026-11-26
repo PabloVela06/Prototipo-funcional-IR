@@ -75,7 +75,7 @@
       "La pantalla del grupo muestra su nombre, stock mínimo y producto preferido, la suma de existencias frente al mínimo con barra de progreso y estado, y sus productos con marca, unidades por envase, existencias y estado",
       "Cancelar → el stock mínimo no cambia"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cat-04",

@@ -28,6 +28,9 @@ class _Catalogo(HTMLParser):
             self._fila = []
         elif tag == "td" and self._fila is not None:
             self._celda = []
+        elif tag == "input" and self._celda is not None and a.get("type") != "hidden":
+            # Una celda editable cuenta con su valor (o, vacía, con su marca de posición: «—»).
+            self._celda.append(a.get("value") or a.get("placeholder") or "")
         elif tag == "a" and "marca" in clases:
             self._marca = {"texto": "", "actual": a.get("aria-current") == "true"}
 

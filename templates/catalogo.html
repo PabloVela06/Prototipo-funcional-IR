@@ -12,6 +12,9 @@
 {% if aviso %}
 <div class="aviso" role="status">{{ aviso }}</div>
 {% endif %}
+{% if aviso_error %}
+<div class="aviso aviso--error" role="alert">{{ aviso_error }}</div>
+{% endif %}
 
 <section class="tarjeta" aria-labelledby="titulo-grupos">
   <h2 id="titulo-grupos" class="tarjeta__titulo">Grupos funcionales</h2>
@@ -26,12 +29,22 @@
     <tbody>
       {% for f in filas %}
       <tr class="fila-grupo">
-        <td class="tabla__principal">{{ f.nombre }}</td>
+        <td class="tabla__principal"><a href="/grupos/{{ f.id }}">{{ f.nombre }}</a></td>
         <td>{{ f.productos }}</td>
         <td>{{ f.existencias }} u.</td>
-        <td>{{ f.stock_minimo if f.stock_minimo is not none else "—" }}</td>
+        <td>
+          <form method="post" action="/grupos/{{ f.id }}/stock-minimo" data-autoenvio>
+            <input type="hidden" name="origen" value="catalogo">
+            {% set invalido = error_stock and error_stock[0] == f.id %}
+            <input class="campo-celda" id="catalogo-stock-minimo-{{ f.id }}" name="stock_minimo" type="text"
+                   inputmode="numeric" autocomplete="off" placeholder="—"
+                   aria-label="Stock mínimo de {{ f.nombre }}"
+                   value="{{ error_stock[1] if invalido else (f.stock_minimo if f.stock_minimo is not none else '') }}"
+                   {%- if invalido %} aria-invalid="true"{% endif %}>
+          </form>
+        </td>
         <td class="tabla__secundario">{{ f.preferido or "Sin producto preferido" }}</td>
-        <td>{{ etiqueta_estado(f.estado, "ambar" if f.estado == "Stock bajo" else "tranquilo") }}</td>
+        <td>{{ etiqueta_estado(f.estado) }}</td>
       </tr>
       {% endfor %}
     </tbody>

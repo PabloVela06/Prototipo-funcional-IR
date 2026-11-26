@@ -3,8 +3,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Envase, Lote
-from app.domain.stock import DatosEntrada, EstadoEnvase
+from app.db.models import Envase, Lote, Producto
+from app.domain.stock import DatosEntrada, EstadoEnvase, existencias, existencias_de_grupo
 
 
 def registrar_entrada(sesion: Session, datos: DatosEntrada) -> Lote:
@@ -35,3 +35,12 @@ def envases_en_stock_por_producto(sesion: Session) -> dict[int, int]:
         .group_by(Lote.producto_id)
     )
     return {producto_id: n for producto_id, n in filas}
+
+
+def existencias_del_grupo(sesion: Session, grupo_id: int) -> int:
+    """Existencias de un grupo: la suma de las de sus productos (REGN-010, REGN-014)."""
+    en_stock = envases_en_stock_por_producto(sesion)
+    productos = sesion.scalars(select(Producto).where(Producto.grupo_id == grupo_id))
+    return existencias_de_grupo(
+        existencias(en_stock.get(p.id, 0), p.unidades_por_envase) for p in productos
+    )

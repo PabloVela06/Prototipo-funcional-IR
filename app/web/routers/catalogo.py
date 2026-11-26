@@ -22,6 +22,7 @@ from app.domain.productos import (
 from app.domain.stock import existencias, existencias_de_grupo
 from app.web.deps import sesiones_de
 from app.web.plantillas import plantillas_de
+from app.web.textos import aviso_stock_guardado
 
 router = APIRouter()
 
@@ -38,6 +39,7 @@ ERRORES_PRODUCTO = {
 
 @dataclass(frozen=True)
 class FilaGrupo:
+    id: int
     nombre: str
     productos: int
     existencias: int
@@ -53,7 +55,7 @@ class FilaProducto:
     existencias: int
 
 
-def _pagina(
+def pagina_catalogo(
     request: Request,
     *,
     status: int = 200,
@@ -62,6 +64,8 @@ def _pagina(
     abrir: str | None = None,
     valores: dict[str, str] | None = None,
     errores: dict[str, str] | None = None,
+    aviso_error: str | None = None,
+    error_stock: tuple[int, str] | None = None,
 ) -> Response:
     """Pinta el Catálogo. `abrir` ("grupo", "marca" o "producto") deja ese diálogo abierto, con
     `valores` en sus campos y `errores` junto a los campos incorrectos."""
@@ -84,6 +88,7 @@ def _pagina(
         }
         filas = [
             FilaGrupo(
+                g.id,
                 g.nombre,
                 n_productos.get(g.id, 0),
                 por_grupo[g.id],
@@ -111,6 +116,8 @@ def _pagina(
             "productos": productos,
             "opciones_grupo": [(g.id, g.nombre) for g in grupos],
             "aviso": aviso,
+            "aviso_error": aviso_error,
+            "error_stock": error_stock,  # (id del grupo, lo escrito) si el mínimo no era válido
             "abrir": abrir,
             "valores": valores or {},
             "errores": errores or {},
@@ -127,18 +134,27 @@ def catalogo(
     marca_creada: int | None = None,
     producto_creado: int | None = None,
     marca: int | None = None,
+    stock_guardado: int | None = None,
 ) -> Response:
     aviso = None
     with sesiones_de(request)() as sesion:
         if creado is not None and (g := repo_grupos.obtener(sesion, creado)):
             aviso = f"Grupo funcional creado: «{g.nombre}»"
+        elif (
+            stock_guardado is not None
+            and (g := repo_grupos.obtener(sesion, stock_guardado))
+            and g.stock_minimo is not None
+        ):
+            aviso = aviso_stock_guardado(
+                g.stock_minimo, repo_stock.existencias_del_grupo(sesion, g.id)
+            )
         elif marca_creada is not None and (m := repo_productos.obtener_marca(sesion, marca_creada)):
             aviso = f"Marca registrada: «{m.nombre}»"
         elif producto_creado is not None and (
             p := repo_productos.obtener_producto(sesion, producto_creado)
         ):
             aviso = f"Producto registrado: «{p.nombre}»"
-    return _pagina(request, aviso=aviso, marca_id=marca)
+    return pagina_catalogo(request, aviso=aviso, marca_id=marca)
 
 
 @router.post("/catalogo/grupos")
@@ -153,7 +169,7 @@ def crear_grupo(request: Request, nombre: Annotated[str, Form()] = "") -> Respon
         else:
             grupo = repo_grupos.crear(sesion, limpio)
             return RedirectResponse(f"/catalogo?creado={grupo.id}", status_code=303)
-    return _pagina(
+    return pagina_catalogo(
         request,
         status=422,
         abrir="grupo",
@@ -174,7 +190,7 @@ def crear_marca(request: Request, nombre: Annotated[str, Form()] = "") -> Respon
         else:
             marca = repo_productos.crear_marca(sesion, limpio)
             return RedirectResponse(f"/catalogo?marca_creada={marca.id}", status_code=303)
-    return _pagina(
+    return pagina_catalogo(
         request,
         status=422,
         abrir="marca",
@@ -225,4 +241,4 @@ def crear_producto(
                 f"/catalogo?producto_creado={producto.id}&marca={producto.marca_id}",
                 status_code=303,
             )
-    return _pagina(request, status=422, abrir="producto", valores=escrito, errores=errores)
+    return pagina_catalogo(request, status=422, abrir="producto", valores=escrito, errores=errores)

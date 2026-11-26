@@ -27,6 +27,11 @@ class MotivoRetirada(Enum):
     DETERIORO = "deterioro"
 
 
+class EstadoProducto(Enum):
+    EN_STOCK = "En stock"
+    SIN_EXISTENCIAS = "Sin existencias"
+
+
 class LoteCaducado(ValueError):
     """CU-001 «Lote caducado»: la caducidad del lote es anterior a la fecha actual."""
 
@@ -44,6 +49,13 @@ class DatosEntrada:
 def existencias(envases_en_stock: int, unidades_por_envase: int) -> int:
     """REGN-010: envases en stock × unidades por envase; nunca negativas."""
     return max(0, envases_en_stock * unidades_por_envase)
+
+
+def estado_producto(existencias_del_producto: int) -> EstadoProducto:
+    """Pantalla 11: «En stock» si tiene unidades; «Sin existencias» si no."""
+    if existencias_del_producto > 0:
+        return EstadoProducto.EN_STOCK
+    return EstadoProducto.SIN_EXISTENCIAS
 
 
 def existencias_de_grupo(existencias_de_sus_productos: Iterable[int]) -> int:
