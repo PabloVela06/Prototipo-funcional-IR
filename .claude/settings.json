@@ -39,7 +39,9 @@
       "Bash(rm -rf *)",
       "Read(./.env)",
       "mcp__proteus__delete_artifact",
-      "Bash(uv run python scripts/check_feature_list.py --permitir-cambios*)"
+      "Bash(uv run python scripts/check_feature_list.py --permitir-cambios*)",
+      "Bash(git commit*--no-verify*)",
+      "Bash(git commit -n*)"
     ]
   },
   "hooks": {
@@ -64,6 +66,17 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-guard.sh\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-on-edit.sh\""
           }
         ]
       }
