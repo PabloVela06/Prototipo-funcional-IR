@@ -42,11 +42,13 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 5. El sistema nunca registra ni envía un pedido por su cuenta (REGN-008, REST-002).
 6. Colores y tipografía solo desde `static/css/tokens.css` (ver `docs/ui.md`).
 7. Dependencias: `uv sync --frozen` para instalar. Añadir una (`uv add`) requiere permiso.
-8. Fuera del MVP (ADR-004): QR, catálogos web de proveedores, exportación PDF, CU-016 y CU-017.
-   No los implementes.
+8. Fuera del MVP (ADR-004): QR, el agente de IA que lee webs de proveedores, exportación PDF,
+   CU-016 y CU-017. No los implementes. Los datos de proveedores salen del catálogo de prueba
+   (ADR-006): nunca se piden a mano.
 9. No escribas en PROTEUS ni en Figma salvo que te lo pidan expresamente.
 10. No hagas `git push`: lo hace el humano.
 11. Una funcionalidad a la vez (WIP = 1). No empieces otra sin cerrar la anterior.
+12. ADR-005 y ADR-006 mandan sobre `docs/requisitos.md` mientras PROTEUS no se actualice.
 
 ## Definition of Done de una funcionalidad
 1. Cada `step` de la funcionalidad tiene un test que lo cubre y nombra su id (p. ej. `env-01`).

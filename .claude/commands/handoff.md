@@ -8,8 +8,10 @@ Cierra la sesión:
 2. Actualiza `passes` en feature_list.json solo para lo verificado (Definition of Done de CLAUDE.md,
    incluido el visto bueno del subagente `verificador`).
 3. En PROGRESS.md:
-   - Reescribe "Estado actual" entero. El "Siguiente paso" debe nombrar archivos concretos y bastar a
-     alguien sin contexto.
+   - Reescribe "Estado actual" entero, sin inventariar archivos. El "Siguiente paso" debe nombrar
+     archivos concretos y bastar a alguien sin contexto. Mantén separados "Bloqueos" (impiden seguir
+     ahora), "Pendiente de aplicar" (decidido, falta hacerlo) y "Preguntas para el equipo" (cada una
+     con la funcionalidad a la que afecta).
    - Añade a "Descartado" lo que probaste y no funcionó, con el motivo.
    - Añade a "Decisiones vigentes" lo que se decidió, con el motivo.
    - Añade una entrada al principio de "Historial": hecho y descubierto.

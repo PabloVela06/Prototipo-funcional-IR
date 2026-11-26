@@ -11,7 +11,8 @@
 - Envases: CU-003 y CU-004.
 - Caducidades: REGN-003 y RQF-009.
 - Alertas: CU-005, CU-006 y CU-007, en el panel y por correo.
-- Compra sugerida simplificada (CU-009, CU-014) e historial de pedidos (CU-013).
+- Compra sugerida (CU-009, CU-014), con los datos de proveedores de un catálogo de prueba (ADR-006),
+  e historial de pedidos (CU-013).
 - Perfil.
 
 **Fuera, con su justificación:**
@@ -19,7 +20,7 @@
 | Qué | Por qué |
 |---|---|
 | QR (RQF-002, RINT-002) | REGN-009: "el QR es una vía opcional de registro". El botón aparece deshabilitado. |
-| Consulta web de catálogos (RINT-004) | Contradice REST-003 ("no se garantiza el acceso por API… se introducirán manualmente"). Se aplica REST-003: el precio inicial es el último pagado y se puede editar en la pantalla 06. |
+| Agente de IA que lee las webs de proveedores (RINT-004) | Es para la versión definitiva. En el MVP, RINT-004 se cubre con una interfaz de catálogo y datos de prueba (ADR-006, que corrige la versión anterior de esta fila: REST-003 es un error). |
 | Exportación a PDF u hoja de cálculo (RINT-003) | La pantalla 05 se imprime con `@media print`, lo que cubre la inspección (REGN-003). |
 | Editar y eliminar producto (CU-016, CU-017) | La propia documentación marca CU-017 como pendiente. Se deja como ampliación. |
 

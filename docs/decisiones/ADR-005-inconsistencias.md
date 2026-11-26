@@ -1,13 +1,18 @@
-# ADR-005 · Inconsistencias de la documentación y resolución provisional
+# ADR-005 · Inconsistencias de la documentación y su resolución
 
-- **Estado:** provisional. **Pendiente de confirmar por el equipo.** Si se cambia algo, se actualiza
-  aquí y en PROTEUS.
+- **Estado:** aceptada (2026-11-26). Resuelta por el usuario.
+- **Pendiente:** aplicar en PROTEUS los cambios de la última columna y regenerar `docs/` con
+  `scripts/exportar_proteus.py`. Hasta entonces, **este ADR manda sobre `docs/requisitos.md`**.
 
-| # | Inconsistencia | Resolución provisional |
-|---|---|---|
-| 1 | Plazos de aviso: "un mes, 15 días y al límite" (RQNF-001, REST-007) frente a "30, 15 y 3 días" (RQF-012, RINT-001, pantalla 10) | **30, 15 y 3 días** antes de la fecha límite de uso, que es lo más concreto. El de 3 días tiene la prioridad más alta (RQF-012). |
-| 2 | REST-008 pide una restricción especial genérica y distinguir los termolábiles; el modelo de clases solo tiene `temperaturaMaxima` | Solo `temperatura_maxima` opcional (RQF-021). |
-| 3 | "Editar proveedor" y "Nueva marca" no tienen caso de uso (lo señala el propio análisis) | Se incluyen: hacen falta para operar (las marcas son obligatorias en el alta de producto y los datos de un proveedor cambian). |
-| 4 | REST-009 habla de un "proveedor preferente" por producto que no existe en el modelo de clases | Se usa el proveedor del último pedido de ese producto. |
-| 5 | Numeración de reglas: los textos citan RN-xx/RF-xx y PROTEUS usa REGN-0xx/RQF-0xx con desplazamientos | Se usa siempre el código de PROTEUS. Hay una tabla de equivalencias en `docs/requisitos.md`. |
-| 6 | El modelo de clases no tiene `Proveedor.pedido_minimo`, pero RQF-014 y la pantalla 08 lo usan | Se añade el atributo. También la tabla `Alerta`, para no repetir avisos (ver `docs/arquitectura.md`). |
+| # | Inconsistencia | Resolución | Cambio en PROTEUS |
+|---|---|---|---|
+| 1 | Plazos de aviso: "un mes, 15 días y al límite" (RQNF-001, REST-007) frente a "30, 15 y 3 días" (RQF-012, RINT-001, pantalla 10) | **30, 15, 3 y 0 días** (0 = ya caducado, CU-006) antes de la fecha límite de uso. El de 3 días tiene prioridad alta. | Unificar RQNF-001, REST-007, RQF-012 y RINT-001 a 30/15/3/0. |
+| 2 | REST-008 pide una restricción especial genérica y distinguir termolábiles; el modelo de clases solo tiene `temperaturaMaxima` | **Solo temperatura máxima**, opcional (RQF-021). No hay restricción genérica. | Reescribir REST-008 (y RQNF-002 si menciona cadena de frío). |
+| 3 | "Editar proveedor" y "Nueva marca" no tienen caso de uso | Se incluyen en el MVP. | Añadir dos casos de uso nuevos. |
+| 4 | REST-009 habla de un "proveedor preferente" por producto | La preferencia es de **marca**, no de proveedor (coincide con CU-008). El proveedor de cada línea se elige por precio con los datos del catálogo (ADR-006). | Reescribir REST-009: marca preferente. |
+| 5 | Numeración de reglas: los textos citan RN-xx/RF-xx y PROTEUS usa REGN-0xx/RQF-0xx | Se usan siempre los códigos de PROTEUS. | Sustituir las citas RN-xx/RF-xx de los textos por los códigos actuales. |
+| 6 | El modelo no tiene `Proveedor.pedidoMinimo` y RQF-014 y la pantalla 08 lo piden | El pedido mínimo (igual que precios, disponibilidad y gastos de envío) **no se registra**: se obtiene de la web del proveedor (ADR-006). El modelo de clases era correcto. | Quitar el pedido mínimo del registro de proveedores: RQF-014, CU-012 (pasos 2-3), pantalla 08 y diálogos Nuevo/Editar proveedor. |
+| 7 | Si un envase salta varios umbrales a la vez (equipo apagado), CU-005 no dice cuántos avisos | **Solo el umbral más próximo**; los anteriores se dan por avisados. | Precisar el paso 3 de CU-005. |
+
+La tabla interna `Alerta` (para no repetir avisos, CU-005/006/007) se mantiene: es estado del sistema,
+no un dato de proveedor.

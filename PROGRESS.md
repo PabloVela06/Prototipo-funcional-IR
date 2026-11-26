@@ -1,45 +1,49 @@
+<!--
+Cómo escribir en este archivo (apuntes de Harness Engineering):
+- Hechos, no narrativa: "el COUNT tarda 300 ms", no "estuve mirando el rendimiento".
+- Concreto: rutas de archivo, comandos, cifras, ids de funcionalidad, códigos de PROTEUS.
+- Honesto con la verificación: "tests escritos; no pasan: X", nunca "casi terminado".
+- Sin duplicar el diff: el qué está en git; aquí, el porqué y lo que queda.
+Reglas: "Estado actual" se reescribe entero en cada cierre (/handoff). Nunca se borran entradas de
+"Decisiones vigentes" ni de "Descartado". El historial va de la más reciente a la más antigua, una
+entrada por sesión. Los hooks dependen de los títulos "## Estado actual" y "## Historial": no los cambies.
+-->
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 1 (harness y revisión del contrato)_
+_Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 
-- **En curso:** configuración del harness, junto con el usuario. Ninguna funcionalidad de
-  `feature_list.json` iniciada (0/24 con `passes: true`).
-- **Estado del repo:** esqueleto FastAPI (`app/main.py`: `/` y `/salud`) con reloj inyectable
-  (`app/clock.py`). `make check` en verde: ruff, formato, mypy, 2 tests de integración y contrato
-  0/24. `make e2e` en verde (1 test). Harness completo y probado:
-  - Instrucciones: `CLAUDE.md`, `docs/` (requisitos y análisis exportados de PROTEUS, arquitectura,
-    ui, ADR-001…005).
-  - Herramientas: `Makefile` + `scripts/tasks.py`, permisos en `.claude/settings.json`, subagente
-    `.claude/agents/verificador.md`, CI en `.github/workflows/check.yml`.
-  - Entorno: `scripts/setup.sh`, `scripts/check-env.sh`, `.env.example`, `.gitattributes`.
-  - Estado: `feature_list.json` (24, revisado y fijado), `scripts/check_feature_list.py`, hooks en
-    `.claude/hooks/`, `/handoff` y `scripts/check-handoff.sh`.
-- **Siguiente paso:** seguir **configurando y revisando el harness en general con el usuario** antes
-  de programar. No hay una tarea concreta prefijada: preguntar al usuario por qué parte quiere empezar
-  (piezas en `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/`, `scripts/`). Conviene hacer en
-  esa sesión la prueba de arranque en frío (¿se entiende el sistema, cómo se ejecuta, cómo se verifica
-  y qué toca, leyendo solo el repo?). Cuando el usuario dé el harness por bueno, empezar `base-01`:
-  menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en
+- **En curso:** revisión del harness con el usuario. Ninguna funcionalidad iniciada (0/24).
+- **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` y `make e2e` en verde.
+  Harness completo; hooks de inicio verificados en una sesión nueva (otro modelo recibió entorno,
+  estado y contrato sin historial).
+- **Siguiente paso:** aplicar al contrato y a PROTEUS las decisiones de la sesión 2 (lista en
+  "Pendiente de aplicar"), con permiso del usuario. Después, terminar la prueba de arranque en frío
+  en una sesión nueva (qué es el sistema, cómo se ejecuta, cómo se verifica) y, si pasa, empezar
+  `base-01`: menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en
   `templates/base.html` y `templates/components/`.
-- **Bloqueos y preguntas abiertas:**
-  1. CU-009 en PROTEUS dice ahora que los precios se leen de la web de cada proveedor (RINT-004) y que
-     REST-003 "habría que corregirla". El MVP usa el último precio pagado o el introducido a mano
-     (ADR-004). ¿Lo confirma el equipo?
-  2. ¿De dónde salen los gastos de envío de cada proveedor? Ningún requisito los define (comentarios de
-     CU-009 y CU-012). Propuesta: campo editable en la compra sugerida.
-  3. Si el equipo estuvo apagado y un envase pasa directamente de más de 30 días a menos de 15, ¿se
-     envía un aviso por cada umbral superado o solo por el más próximo? (CU-005 paso 3, alert-04).
-  4. Inconsistencias de ADR-005 pendientes de confirmar.
+- **Bloqueos:** ninguno.
+- **Pendiente de aplicar (decidido, falta ejecutar):**
+  1. Contrato (`feature_list.json`, cambio humano): `prov-01` sin pedido mínimo; `compra-01`/`compra-02`
+     con precios, pedido mínimo y gastos de envío del catálogo de prueba (ADR-006); `alert-04` con
+     "solo el umbral más próximo" (ADR-005 §7); umbral 0 = caducado.
+  2. PROTEUS (lo pide el usuario; cada escritura con confirmación): ver ADR-005, columna "Cambio en
+     PROTEUS". Después, regenerar `docs/` con `uv run python scripts/exportar_proteus.py`.
+- **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
 - SQLite sin migraciones mientras no haya datos reales (ADR-002).
 - Reloj inyectable; prohibido `date.today()` fuera de `app/clock.py` (ADR-003).
 - Alcance del MVP y lo que queda fuera (ADR-004).
-- Resolución provisional de inconsistencias (ADR-005).
+- Inconsistencias de la documentación resueltas por el usuario (ADR-005, aceptada).
+- Los datos de proveedores (precios, disponibilidad, pedido mínimo y gastos de envío) **no se
+  introducen a mano**: salen de la web del proveedor. Versión definitiva: un agente de IA los lee.
+  MVP: catálogo de prueba detrás de una interfaz (ADR-006). Motivo: los datos cambian.
+- Avisos de caducidad a 30, 15, 3 y 0 días; si se saltan varios umbrales, solo se avisa del más
+  próximo (ADR-005). Motivo: evitar avisos desfasados sin perder ninguno (CU-005).
 - El contrato (`feature_list.json`) solo lo cambia un humano: se valida con
-  `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio (7b54ef6).
+  `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio.
 - Finales de línea LF en todo el repo (`.gitattributes`): bash falla con scripts CRLF.
 
 ## Descartado
@@ -47,31 +51,25 @@ _Actualizado: 2026-11-26, cierre de la sesión 1 (harness y revisión del contra
   (RINT-005, RQNF-005). No aporta nada.
 - React / Tailwind: requieren Node y un segundo `make check` (ADR-001).
 - `jq` en los hooks: no está instalado en Windows; se usa Python, que ya es obligatorio.
+- Precios y pedido mínimo introducidos a mano (REST-003): los datos de los proveedores cambian; el
+  usuario confirma que REST-003 es un error (ADR-006).
+- Proveedor preferente por producto (REST-009): la preferencia es de marca, no de proveedor (ADR-005).
 
 ## Historial
-### 2026-11-26 · sesión 1 (cierre) · harness
-- Hecho: probado el harness de punta a punta.
-  - `setup.sh` dos veces sin errores.
-  - `doctor` con salida 0.
-  - Un test roto hace fallar `check`.
-  - El guardián rechaza editar o borrar funcionalidades y acepta cambiar solo `passes`.
-  - Salir con cambios sin commit deja un aviso que ve la siguiente sesión.
-  - `check-handoff.sh` con el árbol limpio: "Cierre completo".
-  - E2E con Chromium en verde.
-- Hecho: contrato revisado con el usuario (9 correcciones, 23 → 24) y commit propio 7b54ef6.
-- Descubierto: el usuario escribió "/handoff" para invocar el comando de cierre, no para configurarlo.
-  La nota anterior de "Siguiente paso" (b86d016) lo interpretó mal; corregida aquí.
-- Pendiente fuera del repo: el `git push` a GitHub (lo hace el usuario) y las 4 preguntas abiertas
-  al equipo.
+### 2026-11-26 · sesión 2 · revisión del harness
+- Hecho: hooks de inicio verificados en una sesión nueva con otro modelo.
+- Hecho: `PROGRESS.md` reestructurado (reglas de escritura en comentario, bloqueos separados de
+  preguntas, estado sin inventario).
+- Hecho: el usuario resolvió las 4 preguntas abiertas y las 6 inconsistencias (ADR-005 aceptada,
+  ADR-006 nueva). Quedan por aplicar al contrato y a PROTEUS.
+- Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
+  otra; en una sesión nueva sí llega.
 
-### 2026-11-25 · sesión 1 · harness
-- Hecho: repo git, uv (Python 3.12, `uv.lock`), esqueleto FastAPI con 2 tests, Makefile/tasks.py,
-  setup idempotente (probado dos veces), doctor, permisos, CI, `CLAUDE.md`, docs exportadas de
-  PROTEUS (`scripts/exportar_proteus.py`), ADR-001…005, borrador de `feature_list.json` (23
-  funcionalidades).
-- Revisión del contrato con el usuario: reordenado por dependencias reales (cat-03 tras ent-01; pasos
-  que usaban pantallas o datos posteriores movidos a prov/inv/env → ped-01, ent-02, cad-01,
-  inicio-01), añadido RQF-019 (productos por marca) y la pantalla 11 del grupo, compra-01 partida en
-  compra-01/02 (la antigua compra-02 pasa a compra-03), alert-04 redactado literal de CU-005. Total: 24.
-- Descubierto: en Windows no hay `make` ni `jq`. Los textos de PROTEUS usan una numeración antigua de
-  reglas (RN-xx); hay una tabla de equivalencias en `docs/requisitos.md`.
+### 2026-11-25/26 · sesión 1 · construcción del harness
+- Hecho: repo git, uv (Python 3.12), esqueleto FastAPI, Makefile + `scripts/tasks.py`, setup, doctor,
+  permisos, hooks, `/handoff`, verificador, CI, `CLAUDE.md`, `docs/` exportadas de PROTEUS,
+  ADR-001…005. Harness probado de punta a punta (setup ×2, test roto hace fallar `check`, guardián
+  del contrato, aviso de cierre incompleto, E2E con Chromium).
+- Hecho: `feature_list.json` revisado con el usuario: 9 correcciones, 23 → 24 funcionalidades (7b54ef6).
+- Descubierto: en Windows no hay `make` ni `jq`. Los textos de PROTEUS citan reglas con numeración
+  antigua (RN-xx); tabla de equivalencias en `docs/requisitos.md`.
