@@ -290,3 +290,18 @@ a.dialogo__cerrar { text-decoration: none; }
 .lote { border: 1px solid var(--borde-base); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
 .lote__titulo { margin: 0 0 8px; font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
 .lote__titulo strong { font-weight: 500; font-size: 14px; color: var(--texto-primario); }
+
+/* --- Pantalla 05 · Caducidades (Figma 3:508): pestañas --- */
+.filtros--caducidades { justify-content: space-between; }
+.filtros--caducidades .campo--buscar { flex: 0 0 260px; }
+.pestanas { display: flex; gap: 8px; }
+.pestana {
+  padding: 6px 12px;
+  border: 1px solid var(--borde-base);
+  border-radius: 8px;
+  background: var(--fondo-superficie);
+  color: var(--texto-secundario);
+  font: 400 14px/20px var(--fuente);
+  text-decoration: none;
+}
+.pestana--activa { background: var(--acento-suave); border-color: var(--acento-suave); color: var(--acento-base); font-weight: 500; }

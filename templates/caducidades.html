@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% block titulo %}Caducidades{% endblock %}
+{% block contenido %}
+{{ cabecera("Caducidades", "Registro de control de caducidad · " ~ n_stock ~ " envase" ~ ("" if n_stock == 1 else "s") ~ " en stock") }}
+
+<form class="filtros filtros--caducidades no-imprimir" method="get" action="/caducidades" role="search" data-filtro>
+  <input type="hidden" name="vista" value="{{ vista }}">
+  <nav class="pestanas" aria-label="Vista del registro">
+    {% for clave, texto, n in pestanas %}
+    <a class="pestana{% if clave == vista %} pestana--activa{% endif %}" href="/caducidades?vista={{ clave }}{% if q %}&amp;q={{ q | urlencode }}{% endif %}"{% if clave == vista %} aria-current="page"{% endif %}>{{ texto }} ({{ n }})</a>
+    {% endfor %}
+  </nav>
+  <div class="campo campo--buscar">
+    <label for="filtro-buscar">Buscar producto o lote</label>
+    <input id="filtro-buscar" name="q" type="text" autocomplete="off" placeholder="Buscar producto o lote" value="{{ q }}">
+  </div>
+  <noscript><button type="submit" class="boton boton--secundario">Buscar</button></noscript>
+</form>
+
+<section class="tarjeta" aria-label="Registro de caducidades">
+  {% if filas %}
+  <table class="tabla tabla--caducidades">
+    <colgroup><col><col style="width: 80px"><col style="width: 140px"><col style="width: 110px"><col style="width: 150px"><col style="width: 110px"><col style="width: 90px"></colgroup>
+    <thead>
+      <tr><th>Producto</th><th>Lote</th><th>Caducidad del lote</th><th>Apertura</th><th>Fecha límite de uso</th><th>Plazo</th><th class="no-imprimir"></th></tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+      <tr class="fila-caducidad">
+        <td class="tabla__principal">{{ f.producto }}</td>
+        <td>{{ f.lote }}</td>
+        <td>{{ f.caducidad | fecha }}</td>
+        <td>{{ f.apertura | fecha if f.apertura else "—" }}</td>
+        <td>{{ f.limite | fecha }}</td>
+        <td>{{ etiqueta_estado(f.estado.texto, f.tono) }}</td>
+        <td class="no-imprimir">
+          {% if f.caducado %}<a class="enlace enlace--peligro" href="/productos/{{ f.producto_id }}?retirar={{ f.envase }}">Retirar</a>
+          {% else %}<a class="enlace" href="/productos/{{ f.producto_id }}">Ver ficha</a>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Ningún envase cumple el filtro.</p>
+  {% endif %}
+</section>
+
+<p class="nota no-imprimir">La fecha límite de uso es la más próxima entre la caducidad del lote y la fecha de apertura más el periodo de validez tras la apertura. Retirar un envase lo marca como fuera de stock con el motivo «caducado».</p>
+{% endblock %}

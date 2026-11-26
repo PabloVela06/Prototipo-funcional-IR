@@ -109,3 +109,8 @@ def registrar_retirada(sesion: Session, envase: Envase, datos: DatosRetirada) ->
     envase.fecha_retirada = datos.fecha
     envase.motivo_retirada = datos.motivo
     sesion.commit()
+
+
+def envases_en_stock(sesion: Session) -> list[Envase]:
+    """REGN-003: todos los envases en stock (con su lote y producto cargables por relación)."""
+    return list(sesion.scalars(select(Envase).where(Envase.estado == EstadoEnvase.EN_STOCK)))

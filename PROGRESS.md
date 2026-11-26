@@ -12,19 +12,21 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01` y `env-02` cerradas)_
+_Actualizado: 2026-11-27, cierre de `cad-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02` y `cad-01` cerradas)_
 
-- **En curso:** nada a medias. 12/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (376 tests) y `e2e` en verde (18 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 13/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (386 tests) y `e2e` en verde (19 tests). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
-  ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»);
-  las otras 4 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
+  ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido») y
+  `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión); las otras 3
+  rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `cad-01` (Caducidades). Pistas del informe de
-  `env-02`: `cad-01` puede enlazar «Retirar» a `/productos/{id}?retirar={envase_id}` (el diálogo ya existe en
-  `templates/producto.html`); la retirada vuelve siempre a la ficha. Reutilizables: `validar_retirada` y
-  `DatosRetirada` en `app/domain/stock.py`, y `registrar_retirada` en `app/db/stock.py`.
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `perfil-01` (perfil del usuario y correo de
+  alertas, pantalla 10). Pistas del informe de `cad-01`: `envases_en_stock` (`app/db/stock.py`) y
+  `fecha_limite_uso`/`estado_caducidad` (`app/domain/inventario.py`) ya calculan los envases caducados y
+  próximos (≤ 30 días): reutilizables por CU-005/CU-006 (alertas, fuera de `cad-01`) y por Inicio
+  (`inicio-01`). El marcador de `/caducidades` ya no existe (`app/web/routers/marcadores.py`).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   0. Usuario, para que `/autonomo N push` pueda subir sin preguntar: en `.claude/settings.json`, quitar
@@ -41,6 +43,7 @@ _Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-
   4. `ent-02` añadirá `Lote.linea_pedido_id` a una tabla existente: obligará a borrar `var/madeja.db`
      (ADR-002, sin migraciones). Si tienes una `var/madeja.db` anterior a `cat-04`, bórrala ya.
   5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
+
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
@@ -81,6 +84,10 @@ _Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-
      pero REGN-013 ya existe en requisitos. Se mostró el aviso solo cuando hay otro envase abierto y sin
      ese rótulo. ¿Se corrige la maqueta? (El Figma también muestra la capacidad en el nombre del
      producto, «Clorhexidina 2 % 250 ml»; el modelo no la tiene y se usa «nombre marca».)
+  12. Afecta a `cad-01` (ya cerrada) y a la pantalla 05 (`3:508`): ¿las pestañas deben contar los envases
+     tras aplicar la búsqueda? Se dejó sin afectar (los contadores cuentan todo el stock).
+  13. Afecta a `cad-01` (ya cerrada) y a la pantalla 05: el Figma solo muestra envases a ≤ 30 días en la
+     primera pestaña. Se asumió el umbral de 30 días de ADR-005. ¿Es correcto?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -228,6 +235,12 @@ _Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-
   `confirmar=1` oculto respeta el motivo que el podólogo envíe. (c) Sin motivo preseleccionado en el selector.
   (d) Estilos de peligro: `.boton--peligro` y `.enlace--peligro` (tokens `estado-rojo-*`); `.enlace--peligro`
   debe ir después de `.enlace` en el CSS.
+- Caducidades (`cad-01`): «próximos» = límite a ≤ 30 días (`DIAS_PROXIMO`, ADR-005) o ya caducado; plazo restante
+  = `estado_caducidad` (con «Correcto» para > 30 días, también en «Todos en stock»); contadores de las pestañas
+  independientes de la búsqueda; `?vista=` y `?q=` por GET; búsqueda sin tildes ni mayúsculas con `clave_nombre`
+  sobre producto y número de lote; «Retirar» → `/productos/{id}?retirar={envase}` y «Ver ficha» →
+  `/productos/{id}`; impresión con `.no-imprimir` y `@media print` en `static/css/layout.css`, imprime la pestaña
+  activa; orden por (fecha límite, producto, lote, id).
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -290,12 +303,15 @@ _Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-
   caducados; se cubre en integración (`test_env_02_paso3_*`).
 
 ## Historial
-### 2026-11-27 · sesión 4 · env-02 cerrada
-- [modo autónomo] Hecho: retirada de un envase desde la ficha (CU-004, REGN-004, REGN-005, REGN-010): botón
-  «Retirar» por envase en stock, diálogo `105:1040` con motivo (agotado, caducado, deterioro) y fecha (hoy por
-  defecto), aviso y propuesta de «caducado» si el límite ya pasó, cancelar sin escribir, y 409 si ya está fuera
-  de stock. Validación en `app/domain/stock.py` (`validar_retirada`), acceso en `app/db/stock.py`
-  (`registrar_retirada`), rutas en `app/web/routers/productos.py`. 23 tests nuevos; `check` (376) y `e2e` (18) en
-  verde. Captura en `var/capturas/env-02-retirar.png`. Plan: `docs/plans/auto/2026-11-27-env-02.md`.
-- Descubierto: no hay que cambiar el esquema (`Envase.fecha_retirada` ya existía desde `inv-02`). Cad-01 podrá
-  reutilizar el diálogo.
+### 2026-11-27 · sesión 5 · cad-01 cerrada
+- [modo autónomo] Hecho: registro de control de caducidades, pantalla 05 `/caducidades` (CU-004 inicio, REGN-003,
+  REGN-001, REGN-004, RQF-009): envases en stock ordenados por fecha límite de uso, pestañas «Caducados y próximos»,
+  «Solo caducados» y «Todos en stock» con contadores, búsqueda por producto o lote, «Retirar» (diálogo CU-004 de la
+  ficha) y «Ver ficha», y estilos de impresión. Código en `app/web/routers/caducidades.py`, `app/domain/inventario.py`
+  (`VistaCaducidad`, `en_vista`), `app/db/stock.py` (`envases_en_stock`) y `templates/caducidades.html`. 12 tests
+  nuevos; `check` (386) y `e2e` (19) en verde. Captura en `var/capturas/cad-01.png`. Plan:
+  `docs/plans/auto/2026-11-27-cad-01.md`.
+- Descubierto: el marcador de `/caducidades` estaba en `app/web/routers/marcadores.py` y ya no existe. Los
+  lotes ya caducados no pueden darse de entrada (CU-001): los tests los insertan por BD. Preguntas nuevas 12 y 13
+  en «Preguntas para el equipo». Diferencias con el Figma: la búsqueda va en la misma fila que las pestañas y el
+  nombre del producto no amplía la marca; no hay captura de impresión en el Figma.

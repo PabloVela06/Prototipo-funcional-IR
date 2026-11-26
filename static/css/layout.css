@@ -103,3 +103,11 @@
 .cabecera h1 { font: 500 22px/28px var(--fuente); margin: 0; }
 .cabecera__contexto { margin: 2px 0 0; font: 400 14px/20px var(--fuente); color: var(--texto-secundario); }
 .cabecera__acciones { display: flex; align-items: center; gap: 8px; }
+
+/* --- Impresión (cad-01): el registro sale completo y sin menú lateral ni controles --- */
+@media print {
+  .menu-lateral, .no-imprimir { display: none; }
+  .aplicacion, .contenido { display: block; min-height: 0; padding: 0; overflow: visible; }
+  .tarjeta { border: 0; padding: 0; }
+  .tabla tr { break-inside: avoid; }
+}

@@ -162,7 +162,7 @@
       "Los envases caducados ofrecen 'Retirar', que abre el diálogo de retirada (CU-004), y el resto 'Ver ficha'",
       "Al imprimir la pantalla, la tabla sale completa y sin el menú lateral"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "perfil-01",

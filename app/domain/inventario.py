@@ -85,3 +85,28 @@ def coincide(
     if marca_filtro is not None and marca_id != marca_filtro:
         return False
     return estado is None or categoria == estado
+
+
+class VistaCaducidad(Enum):
+    """Pestañas de la pantalla de caducidades (RQF-009)."""
+
+    PROXIMOS = "proximos"  # caducados y próximos (≤ DIAS_PROXIMO)
+    CADUCADOS = "caducados"
+    TODOS = "todos"
+
+
+def en_vista(categoria: CategoriaCaducidad, vista: VistaCaducidad) -> bool:
+    """¿Un envase con esa categoría de caducidad aparece en la pestaña?"""
+    if vista == VistaCaducidad.TODOS:
+        return True
+    if vista == VistaCaducidad.CADUCADOS:
+        return categoria == CategoriaCaducidad.CADUCADO
+    return categoria != CategoriaCaducidad.CORRECTO
+
+
+def coincide_envase(producto: str, lote: str, buscar: str) -> bool:
+    """La búsqueda (sin mayúsculas) está en el nombre del producto o en el número de lote."""
+    if not buscar.strip():
+        return True
+    clave = clave_nombre(buscar)
+    return clave in clave_nombre(producto) or clave in clave_nombre(lote)

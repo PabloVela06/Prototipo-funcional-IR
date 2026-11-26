@@ -5,6 +5,16 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 4 · env-02 cerrada
+- [modo autónomo] Hecho: retirada de un envase desde la ficha (CU-004, REGN-004, REGN-005, REGN-010): botón
+  «Retirar» por envase en stock, diálogo `105:1040` con motivo (agotado, caducado, deterioro) y fecha (hoy por
+  defecto), aviso y propuesta de «caducado» si el límite ya pasó, cancelar sin escribir, y 409 si ya está fuera
+  de stock. Validación en `app/domain/stock.py` (`validar_retirada`), acceso en `app/db/stock.py`
+  (`registrar_retirada`), rutas en `app/web/routers/productos.py`. 23 tests nuevos; `check` (376) y `e2e` (18) en
+  verde. Captura en `var/capturas/env-02-retirar.png`. Plan: `docs/plans/auto/2026-11-27-env-02.md`.
+- Descubierto: no hay que cambiar el esquema (`Envase.fecha_retirada` ya existía desde `inv-02`). Cad-01 podrá
+  reutilizar el diálogo.
+
 ### 2026-11-27 · sesión 3 · medidas de ahorro de contexto
 - Hecho: hook de inicio recortado; `scripts/archivar_historial.py` (+ exigencia en `check_progress.py`) y
   `docs/historial.md`; `scripts/dividir_requisitos.py` y `docs/req/` (99 archivos, derivados);

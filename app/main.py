@@ -11,6 +11,7 @@ from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
 from app.web.plantillas import crear_plantillas, plantillas_de
 from app.web.routers import (
+    caducidades,
     catalogo,
     entradas,
     grupos,
@@ -34,6 +35,7 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
 
     app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
     app.state.plantillas = crear_plantillas(RAIZ)
+    app.include_router(caducidades.router)
     app.include_router(catalogo.router)
     app.include_router(entradas.router)
     app.include_router(grupos.router)
