@@ -111,3 +111,20 @@ class Envase(Base):
     fecha_retirada: Mapped[date | None] = mapped_column(default=None)  # la rellenará CU-004
 
     lote: Mapped[Lote] = relationship(back_populates="envases")
+
+
+class Alerta(Base):
+    """Aviso de proximidad de caducidad de un envase (CU-005). `fecha_envio` vacía = el correo aún
+    no ha salido: la alerta sigue en el panel y se reenvía en la siguiente revisión."""
+
+    __tablename__ = "alertas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    envase_id: Mapped[int] = mapped_column(ForeignKey("envases.id"))
+    umbral: Mapped[int]  # 30, 15 o 3 días
+    producto: Mapped[str]
+    lote: Mapped[str]
+    fecha_limite: Mapped[date]
+    dias_restantes: Mapped[int]
+    fecha_creacion: Mapped[date]
+    fecha_envio: Mapped[date | None] = mapped_column(default=None)

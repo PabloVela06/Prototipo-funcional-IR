@@ -12,19 +12,22 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01` y `perfil-01` cerradas)_
+_Actualizado: 2026-11-27, cierre de `alert-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01` y `alert-01` cerradas)_
 
-- **En curso:** nada a medias. 14/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (400 tests) y `e2e` en verde (20 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 15/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`).
+- **Estado del repo:** `check` en verde (426 tests). `e2e` no se ejecutó en `alert-01` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-01` (revisión diaria de avisos de
-  caducidad, CU-005). Pistas del informe de `perfil-01`: el destinatario de los avisos es `Perfil.correo` vía
-  `app/db/perfil.py::obtener`; la comparación de plazos 30/15/3/0 con `fecha_limite_uso` está en
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-02` (detección de envases caducados,
+  CU-006). Pistas del informe de `alert-01`: reutilizar `app/domain/alertas.py` (`EnvaseRevisable`,
+  `umbral_alcanzado`) y `app/jobs/revision_diaria.py::revisar`; el umbral 0 queda reservado a CU-006. Las
+  alertas pendientes se leen con `app/db/alertas.py::pendientes_de_envio`; `inicio-01` necesitará además una
+  consulta de todas las alertas vigentes. Pistas del informe de `perfil-01`: el destinatario de los avisos es
+  `Perfil.correo` vía `app/db/perfil.py::obtener`; la comparación de plazos 30/15/3/0 con `fecha_limite_uso` está en
   `app/domain/inventario.py`. Pistas del informe de `cad-01`: `envases_en_stock` (`app/db/stock.py`) y
   `fecha_limite_uso`/`estado_caducidad` (`app/domain/inventario.py`) ya calculan los envases caducados y
   próximos (≤ 30 días): reutilizables por CU-005/CU-006 (alertas, fuera de `cad-01`) y por Inicio
@@ -46,6 +49,8 @@ _Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `c
      (ADR-002, sin migraciones). Si tienes una `var/madeja.db` anterior a `cat-04`, bórrala ya.
   5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
   6. `perfil-01`: tabla `perfil` nueva (la crea `create_all`); no hay nada que aplicar.
+  7. `alert-01`: tabla `alertas` nueva (la crea `create_all`); no hay nada que aplicar. Para alert-04, el
+     planificador debe llamar a `app.jobs.revision_diaria.ejecutar(cfg, reloj.hoy())`.
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -96,6 +101,10 @@ _Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `c
   15. Afecta a `perfil-01` y al menú lateral: ¿el nombre/rol guardado debe verse en el menú? Hoy el menú
      sigue leyendo `config.USUARIO`.
   16. Afecta a `perfil-01`: ¿el código postal debe tener formato de 5 dígitos? Hoy es texto libre.
+  17. Afecta a `alert-01`: si no hay correo en el perfil, ¿debe impedirse la revisión o basta con dejar las
+     alertas pendientes? Hoy se generan y quedan pendientes.
+  18. Afecta a `alert-01` y CU-005: ¿el reintento sin umbrales nuevos contradice «no se envía ningún correo» de
+     la excepción de CU-005? Hoy, si hay pendientes de un fallo, se reenvían.
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -254,6 +263,14 @@ _Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `c
   la tabla de proveedores (no encaja) o guardar en `.env` (no es dato de negocio). Motivo: lo más pequeño.
 - Perfil: solo el correo es obligatorio; `correo_valido` (`domain/proveedores.py`) se comparte con proveedores;
   el menú lateral sigue leyendo `config.USUARIO`; el código postal es texto libre.
+- Revisión diaria (alert-01): modelo `Alerta` (tabla nueva, `create_all`) con envase_id, umbral, producto, lote,
+  fecha_limite, dias_restantes, fecha_creacion y fecha_envio (nula = pendiente); producto y lote se copian al
+  generarse. Solo se avisa de un umbral menor que el menor ya avisado del envase (cubre repetición, saltos y
+  arranque tras apagado). El reintento envía todas las pendientes de envases en stock en un único correo, aunque
+  no haya umbrales nuevos. Sin perfil o sin correo: se generan alertas, no se envía y quedan pendientes.
+  Correo: `app/integrations/email.py` con `EnviadorArchivo` (`.eml` en `OUTBOX_DIR`) y `EnviadorSmtp` (sin probar
+  contra servidor real), elegidos con `EMAIL_BACKEND`. La revisión (`app/jobs/revision_diaria.py`) se lanza a mano
+  con CLI `--fecha`; su ejecución automática es de alert-04. Umbral 0 (caducado) queda fuera: lo trata CU-006.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -316,11 +333,13 @@ _Actualizado: 2026-11-27, cierre de `perfil-01` en modo autónomo (`base-01`, `c
   caducados; se cubre en integración (`test_env_02_paso3_*`).
 
 ## Historial
-### 2026-11-27 · sesión 6 · perfil-01 cerrada
-- [modo autónomo] Hecho: pantalla 10 `/perfil` (RQF-012, REST-008, RINT-001, ACT-001): formulario con nombre,
-  correo, teléfono, código postal y dirección, persistidos en la tabla `perfil` (fila única); el correo se valida
-  con la regla de proveedores y, si no es válido, se rechaza y se marca el campo; recuadro con las alertas a
-  30, 15 y 3 días y el día de la fecha límite. Código en `app/domain/perfil.py`, `app/db/perfil.py`,
-  `app/web/routers/perfil.py`, `templates/perfil.html`. Captura en `var/capturas/perfil-01-perfil.png`.
-  Descubierto: el recuadro no lleva el icono de correo del Figma; el envío de alertas al correo guardado queda
-  para CU-005/006/007. Detalle en `docs/plans/auto/2026-11-27-perfil-01.md`.
+### 2026-11-27 · sesión 7 · alert-01 cerrada
+- [modo autónomo] Hecho: revisión diaria de avisos escalonados de caducidad (CU-005, RQF-012, RQNF-001; también
+  REST-008, RINT-001, RQNF-004): alertas a 30, 15 y 3 días (3 con prioridad alta) sin repetir umbrales, un único
+  correo al correo del perfil con las alertas nuevas y pendientes, reintento en la siguiente revisión si el correo
+  falla, sin alertas para envases fuera de stock. Código en `app/domain/alertas.py`, `app/db/alertas.py`,
+  `app/db/models.py` (`Alerta`), `app/integrations/email.py`, `app/jobs/revision_diaria.py`. 26 tests nuevos
+  (`tests/unit/test_alertas.py`, `tests/integration/test_revision_diaria.py`); 426 en total, `check` en verde.
+  Sin UI: no hay E2E ni captura. Descubierto: el panel de Inicio (`inicio-01`) aún no existe, así que las alertas
+  pendientes solo son consultables con `db/alertas.py`; dos preguntas abiertas (ver «Preguntas para el equipo»).
+  Detalle en `docs/plans/auto/2026-11-27-alert-01.md`.

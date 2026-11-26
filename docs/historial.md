@@ -5,6 +5,15 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 6 · perfil-01 cerrada
+- [modo autónomo] Hecho: pantalla 10 `/perfil` (RQF-012, REST-008, RINT-001, ACT-001): formulario con nombre,
+  correo, teléfono, código postal y dirección, persistidos en la tabla `perfil` (fila única); el correo se valida
+  con la regla de proveedores y, si no es válido, se rechaza y se marca el campo; recuadro con las alertas a
+  30, 15 y 3 días y el día de la fecha límite. Código en `app/domain/perfil.py`, `app/db/perfil.py`,
+  `app/web/routers/perfil.py`, `templates/perfil.html`. Captura en `var/capturas/perfil-01-perfil.png`.
+  Descubierto: el recuadro no lleva el icono de correo del Figma; el envío de alertas al correo guardado queda
+  para CU-005/006/007. Detalle en `docs/plans/auto/2026-11-27-perfil-01.md`.
+
 ### 2026-11-27 · sesión 5 · cad-01 cerrada
 - [modo autónomo] Hecho: registro de control de caducidades, pantalla 05 `/caducidades` (CU-004 inicio, REGN-003,
   REGN-001, REGN-004, RQF-009): envases en stock ordenados por fecha límite de uso, pestañas «Caducados y próximos»,
