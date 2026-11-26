@@ -4,7 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from app.web.formatos import euros, fecha
+
+from app.web.formatos import euros, fecha, url_corta
 
 
 @pytest.mark.parametrize(
@@ -26,3 +27,10 @@ def test_base_01_paso4_fecha_en_formato_dd_mm_aaaa() -> None:
     """Con fecha 25/11/2026 se muestra 25/11/2026; los días y meses de una cifra llevan cero."""
     assert fecha(date(2026, 11, 25)) == "25/11/2026"
     assert fecha(date(2026, 1, 5)) == "05/01/2026"
+
+
+def test_prov_01_url_se_muestra_sin_esquema_ni_barra_final() -> None:
+    """prov-01 paso 6 (Figma 4:806): la ficha muestra «frescopodologia.es», no la URL guardada."""
+    assert url_corta("https://frescopodologia.es") == "frescopodologia.es"
+    assert url_corta("http://fresco.es/tienda/") == "fresco.es/tienda"
+    assert url_corta("fresco.es") == "fresco.es"

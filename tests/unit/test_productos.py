@@ -2,9 +2,9 @@
 
 import pytest
 
+from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreVacio
 from app.domain.productos import (
-    DatosIncorrectos,
     MarcaDuplicada,
     ProductoDuplicado,
     comprobar_producto_nuevo,

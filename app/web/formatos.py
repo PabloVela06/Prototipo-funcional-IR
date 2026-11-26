@@ -13,6 +13,12 @@ def euros(valor: Decimal | int | float | str) -> str:
     return f"{importe:.2f}".replace(".", ",") + " €"
 
 
+def url_corta(url: str) -> str:
+    """ "https://frescopodologia.es/" → "frescopodologia.es": la URL sin esquema ni barra final."""
+    sin_esquema = url.split("://", 1)[-1]
+    return sin_esquema.rstrip("/")
+
+
 def fecha(valor: date) -> str:
     """date(2026, 11, 25) → "25/11/2026"."""
     return valor.strftime("%d/%m/%Y")

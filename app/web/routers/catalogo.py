@@ -9,9 +9,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.db import grupos as repo_grupos
 from app.db import productos as repo_productos
+from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreDuplicado, NombreVacio, estado_grupo, validar_nuevo
 from app.domain.productos import (
-    DatosIncorrectos,
     MarcaDuplicada,
     ProductoDuplicado,
     comprobar_producto_nuevo,

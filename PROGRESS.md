@@ -12,27 +12,30 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01` y `cat-02` cerradas)_
+_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02` y `prov-01` cerradas)_
 
-- **En curso:** nada a medias. 3/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, todas aprobadas
-  por el `verificador`).
-- **Estado del repo:** `check` en verde (79 tests: 36 unitarios, 3 de ellos de arquitectura, y 43 de
-  integración) y `e2e` en verde (6 tests). Solo `/` y `/catalogo` tienen pantalla real; las otras 7
-  rutas del menú son páginas marcador. Modelos persistentes: `GrupoFuncional`, `Marca` y `Producto`.
-- **Siguiente paso:** `/siguiente` para abrir `prov-01` (registrar y modificar proveedores: CU-012,
-  CU-018; REST-003). Pantalla 08, nodo de Figma `4:806`, ruta `/proveedores`; diálogos «Nuevo
-  proveedor» `105:1249` y «Editar proveedor» `105:1284` (`docs/ui.md`). Archivos: añadir `Proveedor` a
-  `app/db/models.py`, reglas en `app/domain/proveedores.py` (nuevo), router
-  `app/web/routers/proveedores.py` (nuevo), `templates/proveedores.html`, y añadir `"proveedores"` a
-  `PANTALLAS_REALES` en `app/web/routers/marcadores.py`. Sin precio, pedido mínimo ni gastos de envío
-  (ADR-006). Reutilizar `templates/components/campo.html` y `static/js/dialogos.js`.
+- **En curso:** nada a medias. 4/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`, todas
+  aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (119 tests) y `e2e` en verde (8 tests). Pantallas reales: `/`
+  (solo la cabecera), `/catalogo` y `/proveedores`; las otras 6 rutas del menú son páginas marcador.
+  Modelos persistentes: `GrupoFuncional`, `Marca`, `Producto` y `Proveedor`.
+- **Siguiente paso:** `/siguiente` para abrir `ent-01` (registrar una entrada sin pedido: lotes y
+  envases; CU-001, excepción «Sin pedidos pendientes»; REGN-010, REGN-011). Pantalla 04, nodo de Figma
+  `3:309`, ruta `/entradas/nueva`; diálogo «Entrada sin pedido» `105:1014` (`docs/ui.md`). Es la primera
+  funcionalidad con lotes y envases: añadir `Lote` y `Envase` a `app/db/models.py`, reglas en
+  `app/domain/stock.py` (nuevo, p. ej. `existencias`, REGN-010), router `app/web/routers/entradas.py`
+  (nuevo), `templates/entradas.html`, y `"entradas"` en `PANTALLAS_REALES`
+  (`app/web/routers/marcadores.py`). Al terminar, sustituir el 0 provisional de existencias en
+  `app/web/routers/catalogo.py` (`_pagina`) por el cálculo real, y dar datos de demostración a
+  `app/db/seed.py` (hoy solo informa). Es probable que convenga un plan en `docs/plans/` (varios
+  módulos, primera entidad con fechas): decídelo en `/siguiente`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` de los commits de `base-01`, `cat-01` y `cat-02`.
+  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02` y `prov-01`.
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
      noviembre de 2026») y el análisis exige `dd/mm/aaaa`. ¿Se corrige la maqueta?
@@ -116,6 +119,16 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01` y `cat-02`
 - Macros de formulario en `templates/components/campo.html` (`campo_texto`, `campo_selector`):
   usarlas en los diálogos nuevos. Cada diálogo es un `<dialog>` con `data-abierto` para reabrirse con
   errores.
+- Proveedores: `Proveedor` (clave única por nombre). La URL se acepta con o sin `https://`, se guarda
+  con esquema y la ficha la muestra sin él; es válida con dominio con punto, sin espacios. Correo
+  opcional con forma `a@b.c`; teléfono libre. `app/domain/errores.py` aloja `DatosIncorrectos`,
+  compartido por productos y proveedores. Motivo: dudas 1 y 2 de `prov-01`; CU-012 «Datos incorrectos».
+- La ficha de proveedor no incluye todavía «Pedidos» ni «Productos comprados» (Figma `4:806`): llegan
+  con `ped-01`/`ent-02`. Sin URL, la ficha muestra un recuadro ámbar y el alta un aviso. Motivo: esos
+  datos no existen aún; el paso 6 de `prov-01` solo pide correo, teléfono y URL.
+- Un diálogo de edición se rellena con los datos guardados y, si falla, con lo escrito, dejando la
+  ficha con los datos anteriores (CU-018 «Nombre en uso»). El diálogo de edición muestra la URL
+  completa (con `https://`), no sin esquema como el Figma. Motivo: no perder un `http://` al guardar.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -146,8 +159,24 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01` y `cat-02`
   exige CU-010 («Marca no registrada») y el paso 3 de `cat-02`. Se usa `<input list>`.
 - Crear grupos desde el diálogo de producto (CU-010, «Grupo funcional inexistente»): contradice la
   precondición (≥ 1 grupo) y el paso 4 de `cat-02` (sin grupo = campo incorrecto).
+- Exigir la URL con esquema (`https://`): el Figma de la ficha y de la edición la muestra sin esquema
+  y el alta pone `https://` solo como ejemplo. Se acepta con o sin esquema.
+- Mostrar en la ficha las tablas de pedidos y productos comprados con datos inventados: no existen
+  pedidos hasta `ped-01`; se omiten.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `prov-01` cerrada
+- Hecho: proveedores (CU-012, CU-018, RQF-014, REST-003): `app/domain/proveedores.py`,
+  `app/domain/errores.py`, `app/db/proveedores.py`, `Proveedor` en `app/db/models.py`,
+  `app/web/routers/proveedores.py`, `templates/proveedores.html`, estilos de lista y ficha en
+  `static/css/componentes.css` y el filtro `url_corta`. `check` (119 tests) y `e2e` (8) en verde;
+  `verificador` aprobó los 7 pasos. Capturas comparadas a mano con `4:806`, `105:1249` y `105:1284`:
+  coinciden salvo las tablas omitidas, la URL del diálogo de edición y la fuente.
+- Descubierto: con `aria-labelledby` y `aria-label` a la vez en la ficha, la región tomaba el nombre del
+  proveedor y no «Ficha del proveedor» (lo detectó el E2E); se dejó solo `aria-label`. mypy estricto no
+  admite reexportar `DatosIncorrectos` desde `productos.py`: se importa de `errores.py`.
+- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
+
 ### 2026-11-26 · sesión 3 · `cat-02` cerrada
 - Hecho: marcas (CU-019), alta de producto (CU-010, RQF-021) y productos por marca (RQF-019):
   `app/domain/productos.py`, `app/db/productos.py`, `Marca` y `Producto` en `app/db/models.py`,

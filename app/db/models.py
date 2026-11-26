@@ -25,6 +25,17 @@ class Marca(Base):
     clave: Mapped[str] = mapped_column(unique=True)  # como GrupoFuncional.clave (CU-019 paso 4)
 
 
+class Proveedor(Base):
+    __tablename__ = "proveedores"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str]
+    clave: Mapped[str] = mapped_column(unique=True)  # como GrupoFuncional.clave (CU-012 paso 4)
+    correo: Mapped[str | None] = mapped_column(default=None)
+    telefono: Mapped[str | None] = mapped_column(default=None)
+    url: Mapped[str | None] = mapped_column(default=None)  # su web: de ella se leen los precios
+
+
 class Producto(Base):
     __tablename__ = "productos"
     # No hay dos productos con el mismo nombre y la misma marca (CU-010 paso 4).

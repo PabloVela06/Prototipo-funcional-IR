@@ -49,7 +49,7 @@
       "Al seleccionar un proveedor se muestra su ficha: correo, teléfono y URL de su página web",
       "Editar el teléfono de un proveedor → la ficha muestra el nuevo teléfono; darle el nombre de otro proveedor existente → se rechaza y se mantienen los datos anteriores (CU-018)"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "ent-01",

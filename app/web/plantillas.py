@@ -20,6 +20,7 @@ def crear_plantillas(raiz: Path) -> Jinja2Templates:
     plantillas = Jinja2Templates(directory=raiz / "templates")
     plantillas.env.filters["euros"] = formatos.euros
     plantillas.env.filters["fecha"] = formatos.fecha
+    plantillas.env.filters["url_corta"] = formatos.url_corta
     plantillas.env.globals["menu"] = MENU
     plantillas.env.globals["clinica"] = config.CLINICA
     plantillas.env.globals["usuario"] = config.USUARIO

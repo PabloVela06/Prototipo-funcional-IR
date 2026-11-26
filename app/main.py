@@ -10,7 +10,7 @@ from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
 from app.web.plantillas import crear_plantillas, plantillas_de
-from app.web.routers import catalogo, marcadores
+from app.web.routers import catalogo, marcadores, proveedores
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -27,6 +27,7 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
     app.state.plantillas = crear_plantillas(RAIZ)
     app.include_router(catalogo.router)
+    app.include_router(proveedores.router)
     app.include_router(marcadores.router)
 
     @app.get("/salud")

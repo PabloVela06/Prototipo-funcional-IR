@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "components/campo.html" import campo_texto %}
+{% block titulo %}Proveedores{% endblock %}
+
+{# Los cuatro campos de contacto, iguales en el alta y en la edición. `p` = prefijo de los ids. #}
+{% macro campos_proveedor(p, valores, errores) %}
+  {{ campo_texto(p ~ "-nombre", "nombre", "Nombre", valores.nombre, errores.nombre, "Ej.: Fresco Podología") }}
+  <div class="campo-fila">
+    {{ campo_texto(p ~ "-correo", "correo", "Correo", valores.correo, errores.correo, "pedidos@proveedor.es") }}
+    {{ campo_texto(p ~ "-telefono", "telefono", "Teléfono", valores.telefono, None, "000 000 000") }}
+  </div>
+  {{ campo_texto(p ~ "-url", "url", "URL", valores.url, errores.url, "https://") }}
+  <p class="nota-ambar">El pedido mínimo, los gastos de envío y los precios no se piden: se leen de la página web del proveedor (REST-003).</p>
+{% endmacro %}
+
+{% block contenido %}
+{% call cabecera("Proveedores", (recuento ~ " proveedor" ~ ("" if recuento == 1 else "es")) if recuento else "Sin proveedores") %}
+  <button type="button" class="boton boton--primario" data-abrir="dialogo-nuevo-proveedor">Nuevo proveedor</button>
+{% endcall %}
+
+{% if aviso %}
+<div class="aviso" role="status">{{ aviso }}</div>
+{% endif %}
+
+{% if actual %}
+<div class="columnas">
+  <nav class="lista-proveedores" aria-label="Proveedores">
+    {% for id, nombre in lista %}
+    <a class="proveedor{% if actual.id == id %} proveedor--activo{% endif %}"
+       href="/proveedores?proveedor={{ id }}"{% if actual.id == id %} aria-current="true"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="tarjeta tarjeta--ancha" aria-label="Ficha del proveedor">
+    <div class="ficha__fila">
+      <h2 id="titulo-ficha" class="tarjeta__titulo" data-campo="nombre">{{ ficha.nombre }}</h2>
+      <button type="button" class="boton boton--secundario" data-abrir="dialogo-editar-proveedor">Editar</button>
+    </div>
+    <dl class="datos">
+      <div class="dato"><dt>Correo</dt><dd data-campo="correo">{{ ficha.correo or "—" }}</dd></div>
+      <div class="dato"><dt>Teléfono</dt><dd data-campo="telefono">{{ ficha.telefono or "—" }}</dd></div>
+      <div class="dato"><dt>URL</dt>
+        <dd data-campo="url">{% if ficha.url %}<a class="enlace" href="{{ ficha.url }}" rel="noopener" target="_blank">{{ ficha.url | url_corta }}</a>{% else %}—{% endif %}</dd>
+      </div>
+    </dl>
+    {% if not ficha.url %}
+    <p class="nota-ambar">Este proveedor no tiene URL: no podrá incluirse en las compras sugeridas, porque sus precios, su pedido mínimo y sus gastos de envío se leen de su página web.</p>
+    {% endif %}
+    <p class="nota">Los precios actuales, el pedido mínimo y los gastos de envío no se registran: se leen de la página web del proveedor al generar una compra sugerida (REST-003, RINT-004).</p>
+  </section>
+</div>
+{% else %}
+<section class="tarjeta">
+  <p class="vacio">Todavía no hay proveedores. Registra el primero con «Nuevo proveedor».</p>
+  <p class="nota">Los precios actuales, el pedido mínimo y los gastos de envío no se registran: se leen de la página web del proveedor al generar una compra sugerida (REST-003, RINT-004).</p>
+</section>
+{% endif %}
+
+<dialog id="dialogo-nuevo-proveedor" class="dialogo" aria-labelledby="titulo-nuevo-proveedor"{% if abrir == "alta" %} data-abierto="true"{% endif %}>
+  <form method="post" action="/proveedores" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-nuevo-proveedor">Nuevo proveedor</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">{{ campos_proveedor("proveedor", alta, errores_alta) }}</div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Crear proveedor</button>
+    </div>
+  </form>
+</dialog>
+
+{% if actual %}
+<dialog id="dialogo-editar-proveedor" class="dialogo" aria-labelledby="titulo-editar-proveedor"{% if abrir == "edicion" %} data-abierto="true"{% endif %}>
+  <form method="post" action="/proveedores/{{ actual.id }}" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-editar-proveedor">Editar proveedor</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">{{ campos_proveedor("editar-proveedor", edicion, errores_edicion) }}</div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

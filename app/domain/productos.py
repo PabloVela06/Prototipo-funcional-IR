@@ -9,6 +9,7 @@ import re
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
+from app.domain.errores import DatosIncorrectos
 from app.domain.grupos import NombreVacio, clave_nombre, normalizar_nombre
 
 
@@ -18,14 +19,6 @@ class MarcaDuplicada(ValueError):
 
 class ProductoDuplicado(ValueError):
     """CU-010 paso 4: ya existe un producto con el mismo nombre y la misma marca."""
-
-
-class DatosIncorrectos(ValueError):
-    """CU-010 paso 4: faltan datos obligatorios o alguno no es válido. `campos` los nombra."""
-
-    def __init__(self, campos: list[str]) -> None:
-        super().__init__(", ".join(campos))
-        self.campos = campos
 
 
 @dataclass(frozen=True)
