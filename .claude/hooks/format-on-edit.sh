@@ -3,9 +3,13 @@
 # Retroalimentación inmediata: formatea el .py que el agente acaba de editar y le devuelve los
 # errores de lint que queden (exit 2 = el mensaje de stderr llega al agente).
 cd "$CLAUDE_PROJECT_DIR" || exit 0
-archivo=$(python -c 'import json,sys
-try: print(json.load(sys.stdin).get("tool_input",{}).get("file_path",""))
-except Exception: print("")' 2>/dev/null)
+# Solo archivos .py dentro del proyecto (no el scratchpad ni otros repos).
+archivo=$(python -c 'import json,os,sys
+try: f=json.load(sys.stdin).get("tool_input",{}).get("file_path","")
+except Exception: f=""
+norm=lambda p: os.path.normcase(os.path.realpath(p))
+raiz=norm(os.environ.get("CLAUDE_PROJECT_DIR","."))
+print(f if f and norm(f).startswith(raiz+os.sep) else "")' 2>/dev/null)
 case "$archivo" in
   *.py) ;;
   *) exit 0 ;;
