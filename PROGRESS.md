@@ -148,16 +148,15 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
 - `app/domain/valores.py` (`entero`) es el parseo compartido de enteros de formularios.
 - Los datos de demostración (`app/db/seed.py`) se aplazan hasta `inicio-01`, cuando también haya
   pedidos. Motivo: decisión del usuario; no estaban en los pasos de `ent-01`.
-- Modo autónomo (opt-in): `uv run python scripts/autonomo.py N` implementa las N siguientes
-  funcionalidades sin intervención; una sesión `claude -p` por funcionalidad con
-  `.claude/commands/siguiente-auto.md`; el agente decide las dudas (opción mínima y conservadora,
-  requisitos y ADR por encima del Figma) y deja el plan y las decisiones en `docs/plans/auto/`.
-  El script verifica (bloqueos, `passes` solo de su funcionalidad, `check`, mensaje de commit), hace él
-  el commit con el hook `pre-commit` y comprueba `check-handoff.sh`; reintenta una vez; si falla se
-  detiene sin tocar nada. Trabaja en una rama `autonomo/AAAA-MM-DD-HHMM`. Motivo: decisión del usuario;
-  el agente no puede hacer commit sin interfaz porque `git add`/`git commit` están en «preguntar» en
-  `.claude/settings.json` y esa regla gana a `--allowedTools` (comprobado), y no se salta con
-  `--dangerously-skip-permissions`.
+- Modo autónomo (opt-in): `/autonomo N` es un comando de Claude (como `/siguiente` y `/handoff`) que
+  implementa las N siguientes funcionalidades sin intervención. Un orquestador lanza, por cada una, un
+  subagente `implementador` (contexto limpio; decide las dudas con la opción mínima y conservadora,
+  requisitos y ADR por encima del Figma, y deja plan y decisiones en `docs/plans/auto/`), después el
+  `verificador`, y él comprueba (solo `passes` de esa funcionalidad, `check`, bloqueos) y hace el
+  commit con el hook `pre-commit` y `check-handoff.sh`. Trabaja en una rama `autonomo/AAAA-MM-DD-HHMM` y
+  se detiene ante un bloqueo, 3 rechazos del verificador o un fallo que persiste. Motivo: decisión del
+  usuario (debe ser un comando de Claude, no un script externo). El `implementador` no hace commit ni
+  lanza al verificador (un subagente no puede lanzar otro): lo hace el orquestador.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -201,8 +200,23 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
   «denegar» del usuario. Se prefirió que el commit lo haga el script.
 - Que el agente haga `git commit` en modo autónomo con `--allowedTools "Bash(git commit*)"`: probado en
   una carpeta temporal, la regla «preguntar» de `settings.json` gana y el comando se deniega.
+- Script externo `scripts/autonomo.py` que lanzaba `claude -p` por funcionalidad (commit `998fb4a`):
+  sustituido por el comando `/autonomo` por decisión del usuario. Seguía en el historial de git. Su
+  hallazgo sigue valiendo: sin interfaz, las reglas «preguntar» de `settings.json` no se pueden contestar.
 
 ## Historial
+### 2026-11-26 · sesión 3 · modo autónomo como comando de Claude
+- Hecho: `.claude/commands/autonomo.md` (orquestador), `.claude/agents/implementador.md`
+  (subagente con las reglas de decisión, fases A «implementar», B «cerrar» y corrección),
+  `tests/unit/test_harness.py` (reglas de seguridad del comando y del agente) y la sección «Modo
+  autónomo» de CLAUDE.md. Retirados `scripts/autonomo.py`, `siguiente-auto.md` y sus 25 tests.
+- Descubierto: un lanzamiento real del script anterior (`autonomo.py 2`) se detuvo a petición del
+  usuario tras leer `PROGRESS.md` en `cat-03`; no dejó cambios y se borró su rama vacía.
+- No verificado: el comando `/autonomo` completo con un agente real. Los subagentes nuevos
+  (`implementador`) pueden no aparecer hasta recargar la sesión; el comando usa `general-purpose` con
+  `implementador.md` como alternativa. Los `git add`/`git commit` del orquestador piden permiso si tu
+  `settings.json` los tiene en «preguntar», igual que con `/handoff`.
+
 ### 2026-11-26 · sesión 3 · modo autónomo (harness)
 - Hecho: `scripts/autonomo.py` (orquestador), `.claude/commands/siguiente-auto.md` (reglas del agente),
   `tests/unit/test_autonomo.py` (25 tests con un entorno simulado: cola, rama, reintento, bloqueo,

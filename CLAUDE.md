@@ -22,7 +22,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 | `make run` | App en http://127.0.0.1:8000 |
 | `make seed` | Reinicia la base de datos con los datos de demostración |
 | `uv run python scripts/exportar_proteus.py` | Regenera `docs/requisitos.md` y `docs/analisis.md` desde PROTEUS |
-| `uv run python scripts/autonomo.py N` | **Modo autónomo**: implementa las N siguientes funcionalidades sin intervención (ver su sección) |
+| `/autonomo N` (comando de Claude) | **Modo autónomo**: implementa las N siguientes funcionalidades sin intervención (ver su sección) |
 
 ## Dónde está cada cosa (lee solo lo que necesite la tarea)
 - `docs/requisitos.md`: casos de uso, reglas (REGN), RQF, RNF y glosario. **Es la especificación.**
@@ -80,18 +80,19 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 - El commit de una funcionalidad incluye los cambios en PROGRESS.md y feature_list.json.
 
 ## Modo autónomo (solo si lo lanza el usuario)
-`uv run python scripts/autonomo.py N` implementa las N siguientes funcionalidades sin intervención
-(`--dry-run` enseña el plan; `--comprobar` hace una prueba barata de `claude -p`). Abre una sesión por
-funcionalidad con `.claude/commands/siguiente-auto.md`. **Estás en modo autónomo solo si el mensaje
-empieza por `FUNCIONALIDAD: <id>`**; en cualquier otro caso, pregunta como siempre.
+`/autonomo N` implementa las N siguientes funcionalidades sin intervención, como `/siguiente` y
+`/handoff` pero de principio a fin. Un orquestador (`.claude/commands/autonomo.md`) lanza por cada
+funcionalidad un subagente `implementador` (`.claude/agents/implementador.md`, contexto limpio), después
+el `verificador`, y él mismo comprueba y hace el commit. **Estás en modo autónomo solo si ejecutas
+`/autonomo` o tu mensaje empieza por `MODO AUTÓNOMO ·`**; en cualquier otro caso, pregunta como siempre.
 
 En ese modo, y solo ahí, el usuario ha delegado las decisiones: lo que propones se da por aprobado.
 No preguntes ni esperes OK (restricción 1; pasos 4-6 de `/siguiente`). Decide con las reglas de
-`siguiente-auto.md` (la opción más pequeña y conservadora; requisitos y ADR por encima del Figma) y
-deja cada decisión por escrito en `docs/plans/auto/` y en PROGRESS.md.
+`implementador.md` (la opción más pequeña y conservadora; requisitos y ADR por encima del Figma) y deja
+cada decisión por escrito en `docs/plans/auto/` y en PROGRESS.md.
 
-No cambia nada más: Definition of Done, subagente `verificador`, contrato (`passes` solo con su visto
-bueno), sin dependencias nuevas, sin `git push` ni `--no-verify`. **El agente tampoco hace `git add`
-ni `git commit`**: deja el mensaje en `var/autonomo/commit-msg.txt` y el script confirma tras
-comprobar `check`, el contrato y `check-handoff.sh`. Ante un bloqueo real, escríbelo en "Bloqueos" y
-termina: el script se detiene.
+No cambia nada más: Definition of Done, subagente `verificador` (lo lanza el orquestador; `passes` solo
+con su visto bueno), contrato, sin dependencias nuevas, sin `git push` ni `--no-verify`. El
+`implementador` no hace `git add` ni `git commit`: deja el mensaje en `var/autonomo/commit-msg.txt` y
+el orquestador confirma tras comprobar `check`, el contrato y `check-handoff.sh`. Ante un bloqueo real,
+escríbelo en «Bloqueos» y termina: el orquestador se detiene.

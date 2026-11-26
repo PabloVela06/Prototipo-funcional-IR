@@ -1,0 +1,53 @@
+"""Reglas de seguridad del modo autónomo (`/autonomo`): son texto, así que se comprueban aquí."""
+
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+COMANDO = RAIZ / ".claude" / "commands" / "autonomo.md"
+AGENTE = RAIZ / ".claude" / "agents" / "implementador.md"
+
+
+def _cabecera(ruta: Path) -> dict[str, str]:
+    """Las líneas `clave: valor` entre los dos `---` iniciales."""
+    texto = ruta.read_text(encoding="utf-8").replace("\r\n", "\n")
+    cabecera = texto.split("---\n")[1]
+    pares = (linea.split(": ", 1) for linea in cabecera.splitlines() if ": " in linea)
+    return {clave: valor for clave, valor in pares}
+
+
+def test_autonomo_no_puede_hacer_push_ni_reset_ni_anadir_dependencias() -> None:
+    """Las herramientas que /autonomo declara no incluyen git push, reset, uv add ni rm."""
+    permitido = _cabecera(COMANDO)["allowed-tools"]
+    for peligro in ["git push", "git reset", "uv add", "uv remove", "--no-verify", "rm "]:
+        assert peligro not in permitido, peligro
+
+
+def test_autonomo_declara_lo_que_necesita_para_orquestar_y_confirmar() -> None:
+    """Lanza subagentes y los reanuda, y es el único que puede hacer add y commit."""
+    permitido = _cabecera(COMANDO)["allowed-tools"]
+    for necesario in ["Agent", "SendMessage", "Bash(git add*)", "Bash(git commit*)"]:
+        assert necesario in permitido, necesario
+
+
+def test_autonomo_nunca_se_salta_el_hook_ni_hace_push() -> None:
+    """El texto del comando prohíbe --no-verify y git push, y exige el verificador."""
+    texto = COMANDO.read_text(encoding="utf-8")
+    assert "**Nunca** `--no-verify`" in texto and "`git push`" in texto
+    assert "verificador" in texto and "3 rondas" in texto
+
+
+def test_el_implementador_existe_y_no_puede_confirmar_ni_lanzar_al_verificador() -> None:
+    """El subagente se llama implementador, no hace git add/commit y deja el verificador al
+    orquestador (un subagente no puede lanzar a otro)."""
+    assert _cabecera(AGENTE)["name"] == "implementador"
+    texto = AGENTE.read_text(encoding="utf-8")
+    assert "No ejecutes `git add` ni `git commit`" in texto
+    assert "**No lances el verificador**" in texto
+    assert "`passes: true` solo para esta funcionalidad" in texto
+
+
+def test_claude_md_define_cuando_se_esta_en_modo_autonomo() -> None:
+    """Sin el marcador del modo autónomo, el agente sigue preguntando (restricción 1)."""
+    texto = (RAIZ / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "`/autonomo`" in texto and "MODO AUTÓNOMO ·" in texto
+    assert "en cualquier otro caso, pregunta como siempre" in texto
