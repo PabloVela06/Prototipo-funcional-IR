@@ -1,18 +1,20 @@
 ---
 description: Modo autónomo: implementa las N siguientes funcionalidades sin pedir OK; todo lo que propongan los subagentes se da por válido
-allowed-tools: Read, Grep, Glob, Edit, Write, Agent, SendMessage, ToolSearch, Skill, Bash(uv run *), Bash(make *), Bash(bash scripts/*), Bash(git status*), Bash(git diff*), Bash(git log*), Bash(git show*), Bash(git branch*), Bash(git switch -c autonomo/*), Bash(git add*), Bash(git commit*), Bash(ls*), Bash(mkdir -p *), Bash(curl -sS -f -L -o static/*), mcp__claude_ai_Figma
+allowed-tools: Read, Grep, Glob, Edit, Write, Agent, SendMessage, ToolSearch, Skill, Bash(uv run *), Bash(make *), Bash(bash scripts/*), Bash(git status*), Bash(git diff*), Bash(git log*), Bash(git show*), Bash(git branch*), Bash(git switch -c autonomo/*), Bash(git add*), Bash(git commit*), Bash(ls*), Bash(mkdir -p *), Bash(curl -sS -f -L -o static/*), Bash(git remote -v), Bash(git push -u origin autonomo/*), mcp__claude_ai_Figma
 ---
-Implementa las **$ARGUMENTS** siguientes funcionalidades de `feature_list.json` (pareja de `/siguiente`
-y `/handoff`) **sin ninguna intervención del usuario**. Lo que propongan los subagentes se da por
+Implementa las siguientes funcionalidades de `feature_list.json` que indiquen los argumentos
+(`$ARGUMENTS`; pareja de `/siguiente` y `/handoff`) **sin ninguna intervención del usuario**. Lo que propongan los subagentes se da por
 válido: no se pregunta ni se espera un OK en ningún paso.
 
 Tú eres el **orquestador**: coordinas, compruebas y haces los commits. El trabajo pesado lo hace, por
 cada funcionalidad, un subagente `implementador` con contexto limpio (así tu contexto no crece con
 cada una). Sigue `CLAUDE.md` en todo lo que este comando no cambia.
 
-## 0. Argumento
-`N` = `$ARGUMENTS` debe ser un entero ≥ 1. Si falta o no lo es, no hagas nada y explica el uso
-(`/autonomo 2`). Es lo único por lo que puedes parar a preguntar.
+## 0. Argumentos
+- `N`, el primer argumento, debe ser un entero ≥ 1: cuántas funcionalidades implementar.
+- `push`, el segundo (opcional), es la **autorización expresa del usuario para subir los commits** al terminar (apartado 5). Sin él, no subes nada. Cualquier otra palabra no es válida.
+
+Si `N` falta o no es válido, o hay un segundo argumento que no es `push`, no hagas nada y explica el uso (`/autonomo 2` o `/autonomo 2 push`). Es lo único por lo que puedes parar a preguntar.
 
 ## 1. Preparación
 1. `git status` limpio y `uv run python scripts/tasks.py check` en verde. Si no, para y explica.
@@ -49,7 +51,7 @@ Si algo falla, devuélveselo al implementador (una sola vez); si persiste, paso 
 
 **e. Commit.** Crea `var/autonomo/commit-final.txt` con el mensaje del implementador, una línea en
 blanco y la línea `Co-Authored-By` que indique tu configuración de atribución. Ejecuta `git add -A` y
-`git commit -F var/autonomo/commit-final.txt`. **Nunca** `--no-verify`, `-n` ni `git push`. Si falla el
+`git commit -F var/autonomo/commit-final.txt`. **Nunca** `--no-verify`, `-n` ni `git push` (el único push permitido es el del apartado 5). Si falla el
 hook `pre-commit`, devuelve el error al implementador (una vez) y repite.
 
 **f. Cierre.** `bash scripts/check-handoff.sh` debe decir «Cierre completo»; si no, arréglalo con el
@@ -64,9 +66,24 @@ deshagas nada (deja el árbol como esté para que se inspeccione) y no empieces 
 Una tabla breve: funcionalidad · resultado · commit. Si te detuviste, di en qué funcionalidad y por qué.
 Después, qué debe revisar el usuario: las decisiones sin confirmar en `docs/plans/auto/`, «Preguntas
 para el equipo» y «Decisiones vigentes» de PROGRESS.md, y `git log` y `git diff main...HEAD` de la rama.
-Recuérdale que el `git push` y la fusión los hace él.
+Recuérdale que la fusión con `main` la hace él, y el `git push` también si no usó `push`.
+
+## 5. Subir los commits (solo si el segundo argumento es `push`)
+El usuario autoriza **solo** subir la rama de trabajo, **una vez, al final**, tanto si terminaste toda la
+cola como si te detuviste en el apartado 3 (cada commit hecho ya pasó `check`; lo que quede sin confirmar
+no se sube).
+1. Comprueba que existe el remoto `origin` (`git remote -v`) y que la rama actual empieza por `autonomo/`.
+2. `git push -u origin <rama>`: la rama `autonomo/...` y nada más.
+3. **Nunca** `--force` (ni `-f`, ni `--force-with-lease`), nunca otra rama (`main` incluida), nunca
+   `--no-verify`, y no reintentes con otras opciones si falla.
+4. Si no hay remoto, la autenticación falla o el remoto rechaza el push, no insistas ni lo rodees: di
+   exactamente qué pasó y que la subida queda para el usuario. Si una regla de permisos te impide
+   ejecutarlo, es la decisión del usuario: no la esquives.
+5. Añade al resumen final la rama subida y la URL del remoto. Recuerda que subir la rama sube también
+   cualquier commit anterior de `main` que aún no estuviera en el remoto, y que la fusión con `main` es
+   del usuario.
 
 ## Lo que este modo no cambia
 Definition of Done, subagente `verificador` (obligatorio antes de `passes: true`), contrato (solo
-`passes`), cero dependencias nuevas, ningún `git push` ni `--no-verify`, y no escribir en PROTEUS ni
-Figma. Los subagentes solo hacen commit a través de ti.
+`passes`), cero dependencias nuevas, ningún `--no-verify`, ningún `git push` salvo el del apartado 5 (y solo
+con el argumento `push`), y no escribir en PROTEUS ni Figma. Los subagentes solo hacen commit a través de ti.

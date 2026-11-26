@@ -28,6 +28,9 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   a datos en `app/db/stock.py`; rellena `Envase.fecha_retirada`, `motivo_retirada` y `estado`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
+  0. Usuario, para que `/autonomo N push` pueda subir sin preguntar: en `.claude/settings.json`, quitar
+     `Bash(git push*)` de `deny` y añadir `Bash(git push -u origin autonomo/*)` a `allow` (el resto de
+     pushes seguirán pidiendo permiso). La regla `deny` gana siempre y no la toca el agente.
   0. Usuario: `Envase.fecha_retirada` (nueva en `inv-02`) obliga a borrar `var/madeja.db` si es anterior
      (ADR-002, sin migraciones); luego `make seed`.
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
@@ -179,6 +182,10 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   se detiene ante un bloqueo, 3 rechazos del verificador o un fallo que persiste. Motivo: decisión del
   usuario (debe ser un comando de Claude, no un script externo). El `implementador` no hace commit ni
   lanza al verificador (un subagente no puede lanzar otro): lo hace el orquestador.
+  Argumento opcional `push` (`/autonomo N push`): autorización expresa del usuario para que el
+  orquestador ejecute, una vez y al final, `git push -u origin <rama autonomo/...>` (nunca `--force`,
+  `main` ni otra rama; si falla, informa sin insistir). Motivo: decisión del usuario, para no
+  intervenir en la subida. Sin `push`, el `git push` sigue siendo del humano (restricción 10).
 - Stock mínimo (CU-011): se edita en la pantalla del grupo (formulario con «Guardar cambios» y enlace
   «Cancelar» que descarta) y en la fila del Catálogo (`data-autoenvio`: se guarda con Enter o al
   salir del campo). Es un entero ≥ 0; el vacío, los negativos, los decimales (coma o punto) y el
@@ -257,6 +264,14 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `/autonomo N push`
+- Hecho: segundo argumento `push` en `.claude/commands/autonomo.md` (apartado 5: un único
+  `git push -u origin autonomo/...` al final, con comprobaciones y sin `--force`), restricción 10 y
+  sección «Modo autónomo» de CLAUDE.md, y un test de seguridad nuevo en `tests/unit/test_harness.py`
+  (el único push permitido es el de la rama `autonomo/*`).
+- No verificado: el push real. Con la regla `deny` actual de `settings.json` el orquestador no podrá
+  ejecutarlo y lo informará; hay que aplicar el cambio de permisos de «Pendiente de aplicar» (0).
+
 ### 2026-11-26 · sesión 5 · `env-01` cerrada
 - [modo autónomo] Hecho: apertura de un envase (CU-003, REGN-001, REGN-013): enlace «Abrir» por envase
   en stock y sin abrir, diálogo `105:1063` por `?abrir={id}`, `POST /productos/{id}/envases/{eid}/abrir`,

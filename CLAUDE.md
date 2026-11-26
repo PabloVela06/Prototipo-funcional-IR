@@ -51,7 +51,8 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
    CU-016 y CU-017. No los implementes. Los datos de proveedores salen del catálogo de prueba
    (ADR-006): nunca se piden a mano.
 9. No escribas en PROTEUS ni en Figma salvo que te lo pidan expresamente.
-10. No hagas `git push` ni `git commit --no-verify`: los hace el humano. El hook `pre-commit`
+10. No hagas `git push` ni `git commit --no-verify`: los hace el humano. Única excepción: `/autonomo N push`
+    (ver «Modo autónomo»), donde el usuario autoriza subir la rama `autonomo/...`. El hook `pre-commit`
     (`.githooks/`) valida cada commit; `--no-verify` es solo para cambios de contrato aprobados.
 11. Una funcionalidad a la vez (WIP = 1). No empieces otra sin cerrar la anterior.
 12. Si `docs/requisitos.md` y un ADR discrepan, avisa: PROTEUS se alineó con ADR-005/006 el 26/11/2026.
@@ -92,7 +93,12 @@ No preguntes ni esperes OK (restricción 1; pasos 4-6 de `/siguiente`). Decide c
 cada decisión por escrito en `docs/plans/auto/` y en PROGRESS.md.
 
 No cambia nada más: Definition of Done, subagente `verificador` (lo lanza el orquestador; `passes` solo
-con su visto bueno), contrato, sin dependencias nuevas, sin `git push` ni `--no-verify`. El
+con su visto bueno), contrato, sin dependencias nuevas, sin `--no-verify` y sin `git push` salvo lo de abajo. El
 `implementador` no hace `git add` ni `git commit`: deja el mensaje en `var/autonomo/commit-msg.txt` y
 el orquestador confirma tras comprobar `check`, el contrato y `check-handoff.sh`. Ante un bloqueo real,
 escríbelo en «Bloqueos» y termina: el orquestador se detiene.
+
+**Subir los commits.** `/autonomo N push` es la autorización expresa del usuario para que el orquestador
+ejecute, una vez y al final, `git push -u origin <rama>` con la rama `autonomo/...` y nada más: nunca
+`--force`, nunca `main`, nunca otra rama. Si falla o una regla de permisos lo impide, no lo esquives:
+informa. Sin el argumento `push`, el `git push` sigue siendo siempre del humano.

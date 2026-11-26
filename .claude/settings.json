@@ -18,7 +18,8 @@
       "mcp__proteus__list_creatable",
       "mcp__proteus__get_traces",
       "mcp__proteus__list_trace_targets",
-      "mcp__proteus__get_backlinks"
+      "mcp__proteus__get_backlinks",
+      "Bash(git push -u origin autonomo/*)"
     ],
     "ask": [
       "Bash(git commit*)",
@@ -34,7 +35,6 @@
       "mcp__proteus__focus_object"
     ],
     "deny": [
-      "Bash(git push*)",
       "Bash(git reset --hard*)",
       "Bash(rm -rf *)",
       "Read(./.env)",
