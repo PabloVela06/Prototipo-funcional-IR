@@ -17,18 +17,14 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` y `make e2e` en verde.
   Harness completo; hooks de inicio verificados en una sesión nueva (otro modelo recibió entorno,
   estado y contrato sin historial).
-- **Siguiente paso:** aplicar al contrato las decisiones de la sesión 2 (lista en "Pendiente de
-  aplicar"), con permiso del usuario. Después, terminar la prueba de arranque en frío
-  en una sesión nueva (qué es el sistema, cómo se ejecuta, cómo se verifica) y, si pasa, empezar
-  `base-01`: menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en
+- **Siguiente paso:** corregir en Figma el pedido mínimo de la pantalla 08 y los diálogos de
+  proveedor (ADR-006). Después, terminar la prueba de arranque en frío en una sesión nueva y empezar
+  `base-01`: menú lateral y cabecera desde los nodos `1:682` y `2:4` (`docs/ui.md`), en
   `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
-- **Pendiente de aplicar (decidido, falta ejecutar):**
-  1. Contrato (`feature_list.json`, cambio humano): `prov-01` sin pedido mínimo; `compra-01`/`compra-02`
-     con precios, pedido mínimo y gastos de envío del catálogo de prueba (ADR-006); `alert-04` con
-     "solo el umbral más próximo" (ADR-005 §7); umbral 0 = caducado.
-  2. Figma: la pantalla 08 y los diálogos Nuevo/Editar proveedor aún muestran el pedido mínimo;
-     el equipo debe quitarlo del diseño (ADR-006). No bloquea hasta `prov-01`.
+- **Pendiente de aplicar:** en PROTEUS, la excepción «Producto sin precio» de CU-009 sigue pidiendo
+  al podólogo proveedor y precio, lo que choca con REST-003; el contrato (`compra-02`) ya dice que solo
+  se indica. Confirmar con el usuario y alinear CU-009.
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -65,7 +61,7 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   pantallas 01 y 10), solo el umbral más próximo (CU-005), REST-003/008/009 reescritas, pedido mínimo
   fuera del registro de proveedores (RQF-014, CU-012, pantalla 08, diálogos), CU-018 y CU-019 nuevos,
   183 citas antiguas en 36 artefactos sustituidas por códigos actuales. `docs/` regenerado.
-  Pendiente: contrato.
+  Contrato actualizado (prov-01, cat-02, compra-01/02, alert-01/02/04, perfil-01, inicio-01).
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 

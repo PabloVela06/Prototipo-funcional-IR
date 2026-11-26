@@ -24,9 +24,9 @@
   },
   {
     "id": "cat-02",
-    "description": "Dar de alta un producto, registrar marcas y consultar productos por marca (CU-010, diálogo 'Nueva marca', RQF-019)",
+    "description": "Dar de alta un producto, registrar marcas y consultar productos por marca (CU-010, CU-019, RQF-019)",
     "steps": [
-      "Registrar la marca 'Swann-Morton' desde el Catálogo → aparece en la fila de marcas",
+      "Registrar la marca 'Swann-Morton' desde el Catálogo → aparece en la fila de marcas; con nombre vacío o el de una marca existente → se rechaza y no se registra (CU-019)",
       "Alta de 'Hoja de bisturí nº 15', marca Swann-Morton, grupo 'Hojas de bisturí nº 15', 100 unidades por envase, sin validez tras apertura ni temperatura → queda registrado en su grupo con 0 existencias y sin ser el preferido",
       "Alta indicando una marca no registrada → el sistema registra la marca y da de alta el producto",
       "Alta sin nombre, sin marca, sin grupo o con unidades por envase 0, negativas o no enteras → el sistema indica los campos incorrectos y no registra nada",
@@ -39,14 +39,15 @@
   },
   {
     "id": "prov-01",
-    "description": "Registrar y editar proveedores (CU-012, diálogo 'Editar proveedor')",
+    "description": "Registrar y modificar proveedores (CU-012, CU-018; REST-003)",
     "steps": [
-      "Alta de 'Fresco S.L.' con correo, teléfono, URL y pedido mínimo 60,00 € → aparece en la lista de Proveedores con su pedido mínimo",
-      "Alta sin correo, teléfono ni pedido mínimo → se registra con esos datos en blanco y se considera que no tiene pedido mínimo",
+      "Alta de 'Fresco S.L.' con correo, teléfono y URL → aparece en la lista de Proveedores (RQF-014)",
+      "Alta sin correo ni teléfono → se registra con esos datos en blanco; sin URL → se registra y se avisa de que no podrá incluirse en las compras sugeridas",
+      "Ni el alta ni la edición piden pedido mínimo, gastos de envío ni precios: esos datos salen de la web del proveedor (REST-003)",
       "Alta sin nombre, o con un correo o una URL sin formato válido → el sistema indica los campos incorrectos y no registra nada",
       "Alta con el nombre de un proveedor existente → el sistema informa de que ya existe y no lo duplica",
-      "Al seleccionar un proveedor se muestra su ficha: correo, teléfono, URL y pedido mínimo",
-      "Editar el pedido mínimo de un proveedor de 60,00 € a 80,00 € → la ficha muestra 80,00 €"
+      "Al seleccionar un proveedor se muestra su ficha: correo, teléfono y URL de su página web",
+      "Editar el teléfono de un proveedor → la ficha muestra el nuevo teléfono; darle el nombre de otro proveedor existente → se rechaza y se mantienen los datos anteriores (CU-018)"
     ],
     "passes": false
   },
@@ -169,7 +170,7 @@
     "steps": [
       "Se muestran y se pueden guardar el nombre, el correo, el teléfono, el código postal y la dirección",
       "Un correo sin formato válido se rechaza y se marca el campo",
-      "Un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso"
+      "Un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso y el día en que se alcanza"
     ],
     "passes": false
   },
@@ -180,6 +181,7 @@
       "Hoy 25/11/2026, envase con fecha límite 25/12/2026 (30 días) → se genera una alerta del umbral de 30 días con producto, lote, fecha límite y días restantes",
       "Se repite la revisión el mismo día o al día siguiente → no se genera una alerta nueva del mismo umbral para ese envase ni se envía correo",
       "El mismo envase con 15 días restantes → alerta del umbral de 15 días; con 3 días → alerta del umbral de 3 días con prioridad alta",
+      "Un envase que desde la última revisión ha pasado de más de 30 días a menos de 15 → solo se genera la alerta del umbral de 15 días, el más próximo (CU-005, REST-007)",
       "Ningún envase alcanza un umbral nuevo → no se envía ningún correo",
       "Con alertas nuevas → se envía un único correo al correo del perfil con todas ellas",
       "Si el correo falla → las alertas siguen en el panel de Inicio y el envío se reintenta en la siguiente revisión",
@@ -191,7 +193,7 @@
     "id": "alert-02",
     "description": "Revisión diaria: detección de envases caducados (CU-006, RQF-006, REGN-005)",
     "steps": [
-      "Hoy 25/11/2026, envase en stock con fecha límite 24/11/2026 → se marca como caducado y se incluye en un correo para que se retire",
+      "Hoy 25/11/2026, envase en stock con fecha límite 24/11/2026 (umbral de 0 días alcanzado) → se marca como caducado y se incluye en un correo para que se retire",
       "El envase caducado sigue en stock y en existencias hasta que se registra su retirada",
       "Sin envases caducados nuevos → no se envía correo",
       "Si el correo falla → el aviso sigue en el panel y se reintenta en la siguiente revisión"
@@ -215,7 +217,7 @@
     "description": "La revisión diaria se ejecuta sola (actor Tiempo, RQNF-004, REST-004)",
     "steps": [
       "Con la aplicación en marcha, la revisión de alert-01, alert-02 y alert-03 se ejecuta una vez al día a la hora configurada, sin intervención del usuario",
-      "Si el equipo estuvo apagado, la siguiente revisión avisa de los envases que han alcanzado un umbral en ese tiempo, de los que todavía no había avisado (CU-005, paso 3)",
+      "Si el equipo estuvo apagado, la siguiente revisión avisa de los envases que han alcanzado un umbral en ese tiempo y de los que no había avisado, solo del umbral más próximo de cada uno (CU-005)",
       "La revisión de una fecha concreta puede lanzarse a mano para pruebas y demostraciones"
     ],
     "passes": false
@@ -228,7 +230,7 @@
       "Lista de alertas con etiqueta de estado, producto o grupo, lote y fecha límite de uso, o unidades frente al mínimo",
       "Cada alerta de envase caducado ofrece 'Retirar envase', que abre el diálogo de retirada (CU-004), y cada alerta de caducidad o de stock bajo ofrece 'Sugerir compra'",
       "Lista de pedidos pendientes con proveedor, fecha de realización, número de líneas e importe; cada uno ofrece 'Registrar entrada'",
-      "Bloque 'Avisos por correo' con la dirección del perfil, los plazos 30, 15 y 3 días y la hora del último envío"
+      "Bloque 'Avisos por correo' con la dirección del perfil, los plazos 30, 15, 3 y 0 días y la hora del último envío"
     ],
     "passes": false
   },
@@ -239,7 +241,7 @@
       "Sin grupos con stock bajo ni envases próximos a caducar → el sistema informa de que no hay nada que reponer",
       "Grupo con stock bajo y producto preferido → la sugerencia incluye ese producto aunque otro del grupo sea más barato (REGN-006)",
       "Producto con algún envase en stock que ha alcanzado un umbral de aviso de caducidad (CU-005) → entra en la sugerencia aunque su grupo no tenga stock bajo (REGN-012)",
-      "Grupo sin preferido → se elige el producto con menor último precio conocido",
+      "Grupo sin preferido → se elige el producto más económico según el catálogo de los proveedores (ADR-006)",
       "La cantidad sugerida es el número de envases necesario para que el grupo supere su stock mínimo",
       "Iniciada desde una alerta → la sugerencia parte de los productos de esa alerta",
       "Generar la sugerencia no registra ningún pedido (REGN-008)"
@@ -248,13 +250,14 @@
   },
   {
     "id": "compra-02",
-    "description": "Compra sugerida (2/2): reparto por proveedor, pedido mínimo y gastos de envío (CU-009 pasos 4-6; REGN-007; simplificado sin catálogos web, ADR-004)",
+    "description": "Compra sugerida (2/2): datos del catálogo de proveedores, reparto, pedido mínimo y gastos de envío (CU-009 pasos 3-6; RINT-004, REST-003, REGN-007; catálogo de prueba, ADR-006)",
     "steps": [
-      "Cada producto sugerido se asigna al proveedor de su último precio pagado, con ese precio por envase",
-      "Un producto sin precio conocido aparece sin proveedor y el sistema pide elegir proveedor e indicar el precio",
+      "Se consulta el catálogo de cada proveedor registrado con URL: precio y disponibilidad de cada producto, pedido mínimo y gastos de envío; ninguno de esos datos se pide a mano (REST-003)",
+      "Un proveedor cuyo catálogo no está disponible se omite y se indica en la sugerencia; un producto no disponible en un proveedor no se le asigna",
+      "Un producto sin precio en ningún proveedor aparece sin proveedor asignado y el sistema lo indica (CU-009, excepción 'Producto sin precio')",
+      "Los productos se reparten entre proveedores buscando el menor precio total y el menor número de proveedores, intentando alcanzar el pedido mínimo de cada uno",
       "Se muestra un bloque por proveedor con sus líneas (producto, motivo, envases, precio por envase, subtotal), importe, gastos de envío e importe total, y al pie el número de pedidos y el total de la compra",
-      "Proveedor con pedido mínimo 60,00 € y pedido de 45,00 € → barra ámbar y se indica que faltan 15,00 € y que se cobrarán gastos de envío (REGN-007); con 60,00 € o más → barra verde y gastos de envío 0,00 €",
-      "Un proveedor sin pedido mínimo no muestra barra ni importe que falta",
+      "Proveedor con pedido mínimo 60,00 € y pedido de 45,00 € → barra ámbar, se indica que faltan 15,00 € y se suman sus gastos de envío (REGN-007); con 60,00 € o más → barra verde y gastos de envío 0,00 €",
       "Mostrar el reparto no registra ningún pedido (REGN-008)"
     ],
     "passes": false
