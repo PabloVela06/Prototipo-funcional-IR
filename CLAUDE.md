@@ -17,7 +17,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 | `make setup` | Entorno desde cero (idempotente) |
 | `make doctor` | Comprobar el entorno (también se ejecuta al iniciar la sesión) |
 | `make test` | Tests unitarios y de integración, mientras desarrollas |
-| `make check` | **Lo que exige la CI**: ruff, formato, mypy, pytest y el validador de `feature_list.json` |
+| `make check` | **Lo que exige la CI**: ruff, formato, mypy, pytest y los validadores de `feature_list.json` y `PROGRESS.md` |
 | `make e2e` | Tests de navegador (Playwright) |
 | `make run` | App en http://127.0.0.1:8000 |
 | `make seed` | Reinicia la base de datos con los datos de demostración |

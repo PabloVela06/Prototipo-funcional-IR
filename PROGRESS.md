@@ -6,7 +6,12 @@ Cómo escribir en este archivo (apuntes de Harness Engineering):
 - Sin duplicar el diff: el qué está en git; aquí, el porqué y lo que queda.
 Reglas: "Estado actual" se reescribe entero en cada cierre (/handoff). Nunca se borran entradas de
 "Decisiones vigentes" ni de "Descartado". El historial va de la más reciente a la más antigua, una
-entrada por sesión. Los hooks dependen de los títulos "## Estado actual
+entrada por sesión. Los hooks dependen de los títulos de sección «Estado actual» e «Historial»:
+no los cambies (scripts/check_progress.py lo comprueba en make check).
+-->
+# Progreso
+
+## Estado actual
 _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y alineado)_
 
 - **En curso:** nada a medias. Ninguna funcionalidad iniciada (0/24 con `passes: true`).
@@ -18,7 +23,8 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
   `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
-  1. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
+  1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
+     clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -35,6 +41,8 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 - El contrato (`feature_list.json`) solo lo cambia un humano: se valida con
   `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio.
 - Finales de línea LF en todo el repo (`.gitattributes`): bash falla con scripts CRLF.
+- `make check` valida también la estructura de PROGRESS.md (`scripts/check_progress.py`). Motivo: un
+  título roto deja a las sesiones nuevas sin estado sin que nada falle (pasó el 26/11).
 - Un pedido puede recibirse en varios envíos; queda pendiente hasta completarse o cerrarse como
   incompleto (ADR-007). Motivo: decisión del usuario sobre la duda abierta de CU-001.
 - Solo temperatura máxima (REST-009), marca preferente sin proveedor preferente (REST-010) y stock
@@ -57,6 +65,17 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
   bloquea, y es correcto. El agente prepara la propuesta; la aplica el humano.
 
 ## Historial
+### 2026-11-26 · sesión 2 (cierre) · auditoría del harness
+- Descubierto: el cierre anterior rompió PROGRESS.md (buscó «## Estado actual» y encontró ese texto
+  dentro del comentario de cabecera): el hook dejó de inyectar el estado. Corregido.
+- Descubierto: la caché de navegadores de Playwright desapareció y `make e2e` fallaba; `doctor` no lo
+  detectaba. Reinstalado; `doctor` ahora lo comprueba.
+- Hecho: `scripts/check_progress.py` en `make check` (probado provocando el fallo); `make seed`
+  informa en vez de fallar hasta `ent-01`; `docs/plans/README.md` (la carpeta no estaba en git);
+  `deny` para `check_feature_list.py --permitir-cambios`.
+- Verificado: `make check`, `make e2e` (1 passed), `doctor`, hooks de inicio, guardián del contrato,
+  paridad `Makefile`/`tasks.py`/`CLAUDE.md`.
+
 ### 2026-11-26 · sesión 2 (cierre, ampliación) · imágenes de pantallas
 - Hecho: OBJN-003 con marca preferente; exportador sin secciones duplicadas; `docs/` regenerado.
 - Hecho: Figma, pantalla 06 con columna «Quitar» (CU-014) y etiqueta «Sustituye al preferido»

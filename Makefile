@@ -10,12 +10,13 @@ doctor:  ## Comprueba el entorno (rápido, pocos segundos)
 test:    ## Tests unitarios y de integración (rápido)
 	uv run pytest
 
-check:   ## Todo lo que pasa la CI: lint, formato, tipos, tests y validador de feature_list.json
+check:   ## Todo lo que pasa la CI: lint, formato, tipos, tests y validadores de feature_list.json y PROGRESS.md
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy
 	uv run pytest
 	uv run python scripts/check_feature_list.py
+	uv run python scripts/check_progress.py
 
 e2e:     ## Tests end-to-end con Playwright (levanta la app con datos de seed y fecha fija)
 	uv run pytest -m e2e -p no:cacheprovider

@@ -20,6 +20,12 @@ if uv sync --frozen --check >/dev/null 2>&1; then ok "dependencias sincronizadas
 if [ -f .env ]; then ok ".env presente"; else fallo "falta .env: copia .env.example a .env (o make setup)"; fi
 if [ -f var/madeja.db ]; then ok "base de datos var/madeja.db"; else aviso "no existe var/madeja.db (se crea al arrancar o con make seed)"; fi
 
+# Navegador de los E2E (Playwright/Chromium): si falta, make e2e falla al arrancar
+if uv run --no-sync python -c 'import os,sys
+from playwright.sync_api import sync_playwright
+p=sync_playwright().start(); ok=os.path.exists(p.chromium.executable_path); p.stop(); sys.exit(0 if ok else 1)' >/dev/null 2>&1; then ok "navegador de Playwright (Chromium)"
+else aviso "falta el navegador de los E2E: uv run playwright install chromium (o make setup)"; fi
+
 # Herramientas
 command -v make >/dev/null && ok "make" || aviso "no hay make: usa 'uv run python scripts/tasks.py <tarea>' o winget install ezwinports.make"
 

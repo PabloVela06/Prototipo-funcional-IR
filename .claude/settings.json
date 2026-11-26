@@ -38,7 +38,8 @@
       "Bash(git reset --hard*)",
       "Bash(rm -rf *)",
       "Read(./.env)",
-      "mcp__proteus__delete_artifact"
+      "mcp__proteus__delete_artifact",
+      "Bash(uv run python scripts/check_feature_list.py --permitir-cambios*)"
     ]
   },
   "hooks": {
@@ -46,15 +47,24 @@
       {
         "matcher": "startup|clear|compact",
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/env-context.sh\"" },
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/progress-context.sh\"" }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/env-context.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/progress-context.sh\""
+          }
         ]
       }
     ],
     "SessionEnd": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-guard.sh\"" }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-guard.sh\""
+          }
         ]
       }
     ]
