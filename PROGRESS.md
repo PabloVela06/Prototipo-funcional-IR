@@ -186,6 +186,17 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   orquestador ejecute, una vez y al final, `git push -u origin <rama autonomo/...>` (nunca `--force`,
   `main` ni otra rama; si falla, informa sin insistir). Motivo: decisión del usuario, para no
   intervenir en la subida. Sin `push`, el `git push` sigue siendo del humano (restricción 10).
+- Ahorro de contexto (2026-11-27): el hook de inicio ya no inyecta «Decisiones vigentes» ni
+  «Descartado» (se consultan con Grep cuando hacen falta); PROGRESS.md conserva una sola entrada de
+  Historial y el resto va a `docs/historial.md` (`scripts/archivar_historial.py`, que exige
+  `check_progress.py`); los requisitos se leen de `docs/req/<código>.md` (`scripts/dividir_requisitos.py`,
+  derivado de `docs/requisitos.md`; un test comprueba que está al día) y no del documento entero; del
+  Figma se pide `get_metadata` y solo el frame `Contenido`; el implementador ejecuta tests dirigidos y
+  `check`/`e2e` una sola vez; el cierre lo hace un subagente `cerrador` nuevo y barato (`model: haiku`)
+  que solo lee el plan, en vez de reanudar al implementador; el orquestador comprueba con
+  `check-handoff.sh --quick` para no repetir `check`; el verificador declara `model: sonnet`. Motivo:
+  el coste por funcionalidad se disparó (3-4 sesiones por funcionalidad, PROGRESS.md de 43 KB,
+  requisitos de 67 KB, la barra lateral del Figma en cada pantalla, tests repetidos en cada fase).
 - Stock mínimo (CU-011): se edita en la pantalla del grupo (formulario con «Guardar cambios» y enlace
   «Cancelar» que descarta) y en la fila del Catálogo (`data-autoenvio`: se guarda con Enter o al
   salir del campo). Es un entero ≥ 0; el vacío, los negativos, los decimales (coma o punto) y el
@@ -214,6 +225,13 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   que pinta el aviso con la fecha límite.
 
 ## Descartado
+- Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
+  que se invoca (más que todo lo que inyecta ya el hook de inicio, ~2.100); el código se extrae sin LLM
+  pero los documentos y las imágenes sí gastan tokens; el repo es pequeño y el mapa de «dónde está cada
+  cosa» ya cabe en `docs/arquitectura.md` (~1.100 tokens) más Grep; el grafo hay que mantenerlo al día
+  tras cada funcionalidad; y la instrucción global de CLAUDE.md («si existe graphify-out/, trata toda
+  pregunta como una consulta al grafo») redirigiría a los agentes al grafo en cada duda. Se retoma si el
+  repo supera ~200 archivos o si las transcripciones muestran que las sesiones gastan mucho en explorar.
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
   (RINT-005, RQNF-005). No aporta nada.
 - React / Tailwind: requieren Node y un segundo `make check` (ADR-001).
@@ -264,239 +282,17 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
-### 2026-11-26 · sesión 3 · `/autonomo N push`
-- Hecho: segundo argumento `push` en `.claude/commands/autonomo.md` (apartado 5: un único
-  `git push -u origin autonomo/...` al final, con comprobaciones y sin `--force`), restricción 10 y
-  sección «Modo autónomo» de CLAUDE.md, y un test de seguridad nuevo en `tests/unit/test_harness.py`
-  (el único push permitido es el de la rama `autonomo/*`).
-- No verificado: el push real. Con la regla `deny` actual de `settings.json` el orquestador no podrá
-  ejecutarlo y lo informará; hay que aplicar el cambio de permisos de «Pendiente de aplicar» (0).
-
-### 2026-11-26 · sesión 5 · `env-01` cerrada
-- [modo autónomo] Hecho: apertura de un envase (CU-003, REGN-001, REGN-013): enlace «Abrir» por envase
-  en stock y sin abrir, diálogo `105:1063` por `?abrir={id}`, `POST /productos/{id}/envases/{eid}/abrir`,
-  `validar_apertura` en `app/domain/stock.py`, aviso con la nueva fecha límite. `check` (341) y `e2e` (17)
-  en verde; `verificador` aprobó. Plan: `docs/plans/auto/2026-11-26-env-01.md`.
-- Descubierto: `fecha_limite_uso` (inv-02) ya cubría los pasos 1-3. REGN-013 avisa pero no prohíbe: el
-  botón del diálogo con aviso envía `confirmar=1`; un POST sin confirmar no abre. Los heredocs de la consola
-  fallaron con comillas; se editó con las herramientas de archivo. Ver pregunta 11.
-
-### 2026-11-26 · sesión 5 · `inv-02` cerrada
-- [modo autónomo] Hecho: ficha de producto (CU-002 paso 4): datos, un bloque por lote y envases con estado,
-  apertura, fecha límite (REGN-001) y retirada; miga «Inventario › grupo». `app/web/routers/productos.py`,
-  `templates/producto.html`, `app/domain/inventario.py`. `check` (321) y `e2e` (16) en verde; `verificador`
-  aprobó. Plan: `docs/plans/auto/2026-11-26-inv-02.md`.
-- Descubierto: el modelo no tenía fecha de retirada; se añadió `Envase.fecha_retirada` (ver pregunta 10).
-  Editar, Abrir, Retirar, pedidos y REGN-013 de la pantalla 03 quedan para otras funcionalidades.
-
-### 2026-11-26 · sesión 4 · `inv-01` cerrada
-- [modo autónomo] Hecho: pantalla Inventario (CU-002): grupos con existencias/mínimo y estado, productos con
-  marca, «N uds (M env.)», próxima fecha límite y estado, «Preferido», temperatura y filtros por nombre,
-  marca y estado. `app/domain/inventario.py`, `app/web/routers/inventario.py`, `templates/inventario.html`.
-  `check` (310) y `e2e` (15) en verde; `verificador` aprobó los 6 pasos. Plan: `docs/plans/auto/2026-11-26-inv-01.md`.
-- Descubierto: el Figma muestra estados por proximidad de caducidad y el paso solo dice «estado»; se
-  aplicaron los umbrales de ADR-005. La ficha enlazada (`/productos/{id}`) aún no existe (`inv-02`).
-### 2026-11-26 · sesión 3 · `cat-05` cerrada
-- [modo autónomo] Hecho: renombrar, trasladar productos (añadir/quitar con destino) y eliminar grupos
-  (CU-015, RQF-022, REGN-006): `app/domain/grupos.py`, `app/db/grupos.py`, `app/web/routers/grupos.py`,
-  `templates/grupo.html`. Trasladar el preferido vacía la preferencia del origen. `check` (280) y `e2e`
-  (14) en verde; `verificador` aprobó los 6 pasos. Plan: `docs/plans/auto/2026-11-26-cat-05.md`.
-- Descubierto: los formularios con `form=` obligan a ajustar los tests de cat-03 que miraban los campos
-  del formulario; las existencias se calculan por grupo, así que trasladar las «recalcula» sin más.
-### 2026-11-26 · sesión 3 · `cat-04` cerrada
-- [modo autónomo] Hecho: producto preferido de un grupo (CU-008, REGN-006): columna
-  `producto_preferido_id`, `validar_preferido` en `app/domain/grupos.py`, `POST /grupos/{id}/preferido`,
-  selector y etiqueta «Preferido» en `templates/grupo.html`, columna del Catálogo con «Producto · Marca».
-  `check` (251 tests) y `e2e` (13) en verde; `verificador` aprobó los 4 pasos. Plan y decisiones sin
-  confirmar en `docs/plans/auto/2026-11-26-cat-04.md`.
-- **Borré `var/madeja.db`** (ADR-002, nueva columna en una tabla existente); `make seed` o arrancar la app
-  la regenera. Cualquier BD local anterior queda inválida.
-- Descubierto: `Producto.grupo` necesitó `foreign_keys=[grupo_id]` al haber dos FK entre las tablas.
-  `campo_selector` marca ahora `selected` la opción vacía. Duda del botón extra: «Preguntas» 6.
-
-### 2026-11-26 · sesión 3 · `cat-03` cerrada
-- Hecho: stock mínimo y pantalla del grupo (CU-011, REGN-014): `app/domain/grupos.py`,
-  `app/db/grupos.py`, `app/web/routers/grupos.py`, `app/web/textos.py`, `templates/grupo.html`, celda
-  editable del Catálogo, `static/js/formularios.js`, barra de progreso y tokens de estado. `check` (233
-  tests) y `e2e` (12) en verde; `verificador` aprobó los 6 pasos. Capturas comparadas a mano con
-  `15:1147` y `5:756`: coinciden salvo la fecha límite y las acciones omitidas y la fuente.
-- Descubierto: el Figma sí define el gris de estado (pregunta 4 cerrada) y corrige el punto de
-  «Sin existencias» de `cat-01`. Los lectores de tabla de los tests de `cat-01` y `cat-02` pasaron a
-  contar el valor del campo editable; sin cambiar ninguna aserción. Un script de edición mío falló por
-  comillas en la consola antes de aplicar nada y se rehízo desde un archivo.
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
-
-### 2026-11-26 · sesión 3 · modo autónomo como comando de Claude
-- Hecho: `.claude/commands/autonomo.md` (orquestador), `.claude/agents/implementador.md`
-  (subagente con las reglas de decisión, fases A «implementar», B «cerrar» y corrección),
-  `tests/unit/test_harness.py` (reglas de seguridad del comando y del agente) y la sección «Modo
-  autónomo» de CLAUDE.md. Retirados `scripts/autonomo.py`, `siguiente-auto.md` y sus 25 tests.
-- Descubierto: un lanzamiento real del script anterior (`autonomo.py 2`) se detuvo a petición del
-  usuario tras leer `PROGRESS.md` en `cat-03`; no dejó cambios y se borró su rama vacía.
-- No verificado: el comando `/autonomo` completo con un agente real. Los subagentes nuevos
-  (`implementador`) pueden no aparecer hasta recargar la sesión; el comando usa `general-purpose` con
-  `implementador.md` como alternativa. Los `git add`/`git commit` del orquestador piden permiso si tu
-  `settings.json` los tiene en «preguntar», igual que con `/handoff`.
-
-### 2026-11-26 · sesión 3 · modo autónomo (harness)
-- Hecho: `scripts/autonomo.py` (orquestador), `.claude/commands/siguiente-auto.md` (reglas del agente),
-  `tests/unit/test_autonomo.py` (25 tests con un entorno simulado: cola, rama, reintento, bloqueo,
-  tiempo agotado, árbol sucio, `--dry-run`, y que el agente nunca recibe permisos de git) y la sección
-  «Modo autónomo» de CLAUDE.md (restricción 1 con excepción). `check` (211 tests) en verde.
-- Verificado: `--dry-run` y `--comprobar` (prueba real de `claude -p` con haiku en este repo: ejecuta
-  `uv run`, sin permisos denegados, 0,035 USD).
-- No verificado: una funcionalidad completa de principio a fin con el agente real. La primera tanda
-  real es la prueba; se recomienda `autonomo.py 1`.
-- Descubierto: el modo sin interfaz no puede contestar las reglas «preguntar» (ver «Descartado»);
-  una carpeta sin confianza ignora las reglas `allow` de su `settings.json`.
-
-### 2026-11-26 · sesión 3 · `ent-01` cerrada
-- Hecho: entrada sin pedido (CU-001, REGN-009, REGN-010, REGN-011): `app/domain/stock.py`,
-  `app/domain/valores.py`, `app/db/stock.py`, `Lote` y `Envase` en `app/db/models.py`,
-  `app/web/routers/entradas.py`, `templates/entradas.html` y estilos de resumen y notas. El Catálogo
-  usa las existencias reales. Plan en `docs/plans/2026-11-26-lotes-y-envases.md` (cerrado).
-  `check` (186 tests) y `e2e` (10) en verde; `verificador` aprobó los 6 pasos. Capturas comparadas a
-  mano con `105:1014` y `3:309`: coinciden salvo el selector de proveedor añadido, el botón
-  «Continuar», el paso de resumen y la fuente.
-- Descubierto: al reformatear, el hook de formato cambia las firmas y rompe los scripts de edición por
-  texto exacto (un ajuste mío se abortó sin aplicar nada: se releyó el archivo antes de repetirlo).
-  El `verificador` señaló que «Descartar lote» dependía del texto del error; ahora se compara con la
-  constante `CADUCADO`. Diálogo de entrada: Figma sin proveedor ni resumen (ver «Preguntas» 6).
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
-
-### 2026-11-26 · sesión 3 · `prov-01` cerrada
-- Hecho: proveedores (CU-012, CU-018, RQF-014, REST-003): `app/domain/proveedores.py`,
-  `app/domain/errores.py`, `app/db/proveedores.py`, `Proveedor` en `app/db/models.py`,
-  `app/web/routers/proveedores.py`, `templates/proveedores.html`, estilos de lista y ficha en
-  `static/css/componentes.css` y el filtro `url_corta`. `check` (119 tests) y `e2e` (8) en verde;
-  `verificador` aprobó los 7 pasos. Capturas comparadas a mano con `4:806`, `105:1249` y `105:1284`:
-  coinciden salvo las tablas omitidas, la URL del diálogo de edición y la fuente.
-- Descubierto: con `aria-labelledby` y `aria-label` a la vez en la ficha, la región tomaba el nombre del
-  proveedor y no «Ficha del proveedor» (lo detectó el E2E); se dejó solo `aria-label`. mypy estricto no
-  admite reexportar `DatosIncorrectos` desde `productos.py`: se importa de `errores.py`.
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
-
-### 2026-11-26 · sesión 3 · `cat-02` cerrada
-- Hecho: marcas (CU-019), alta de producto (CU-010, RQF-021) y productos por marca (RQF-019):
-  `app/domain/productos.py`, `app/db/productos.py`, `Marca` y `Producto` en `app/db/models.py`,
-  rutas en `app/web/routers/catalogo.py`, `templates/catalogo.html`, `templates/components/campo.html`
-  y estilos en `static/css/componentes.css`. `check` (79 tests) y `e2e` (6) en verde; `verificador`
-  aprobó los 8 pasos. Capturas comparadas a mano con `105:1160`, `105:1214` y `5:756`: coinciden salvo
-  la flecha nativa del selector, el botón añadido y la fuente.
-- Descubierto: el Figma no encaja con CU-010 en el diálogo (marca como selector) ni en la pantalla 09
-  (sin botón «Nuevo producto»); ver «Preguntas para el equipo» 5. La tabla de diálogos del análisis
-  dice que «Nuevo grupo» pide stock mínimo, otra discrepancia con CU-015 (pregunta 3).
-- Corrección: el recuento de tests del cierre de `cat-01` («20 de integración, 23 unitarios») estaba
-  mal repartido; el total (46) era correcto.
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
-  Las existencias siguen en 0 provisional hasta `ent-01`.
-
-### 2026-11-26 · sesión 3 · `cat-01` cerrada
-- Hecho: grupos funcionales (CU-015, RQF-022, REGN-014): `app/domain/grupos.py`, `app/db/models.py`,
-  `app/db/grupos.py`, `app/web/routers/catalogo.py`, `templates/catalogo.html`, diálogo «Nuevo grupo»,
-  `static/css/componentes.css`, `static/js/dialogos.js`. `check` (46 tests) y `e2e` (4) en verde;
-  `verificador` aprobó los 4 pasos. Capturas del Catálogo y del diálogo comparadas a mano con `5:756`
-  y `105:1199`: coinciden salvo la fuente (Inter no se carga).
-- Descubierto: el Figma trae en el diálogo campos que CU-015 no admite y ningún token gris de estado
-  (ver «Preguntas para el equipo» 3 y 4). `python-multipart` ya estaba en las dependencias.
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal).
-  Productos y existencias del Catálogo son 0 provisionales hasta `cat-02`.
-
-### 2026-11-26 · sesión 3 · `base-01` cerrada
-- Hecho: menú lateral, cabecera, formatos y páginas marcador (`app/web/`, `templates/components/`,
-  `static/css/layout.css`, `static/icons/`). Tests escritos en rojo antes del código; `check` (23) y
-  `e2e` (2) en verde; `verificador` aprobó los 5 pasos. Captura de Inicio comparada a mano con `1:79`
-  y `2:4`: coincide salvo la tipografía (Inter no se carga).
-- Hecho: `/siguiente` exige ahora una columna «qué comprobará» por test en el plan.
-- Descubierto: el hook de formato lanza avisos intermedios al encadenar ediciones (los de imports que
-  se añaden en un segundo Edit); desaparecen al terminar. El test E2E medía el `<nav>` (207 px) y no el
-  `<aside>` (240 px); corregido.
-- No verificado por el `verificador`: la comparación visual con Figma (la hizo el agente principal) ni
-  la ausencia de reglas de negocio en plantillas (solo patrones prohibidos).
-
-### 2026-11-26 · sesión 2 (cierre final) · documentación del harness
-- Hecho: apuntes de Google Docs ampliados con las seis herramientas nuevas en su subsistema (Capa de
-  Instrucciones, Capa de Ejecución y nueva Capa de Retroalimentación y Verificación), verificado
-  releyendo el documento.
-- Hecho: `informes/guia-crear-harness.md`, guía reutilizable para montar harness en otros proyectos
-  (sin nada específico de este dominio ni de PROTEUS).
-- Hecho: el hook PostToolUse solo actúa sobre `.py` del proyecto (antes se ejecutaba sobre archivos
-  temporales de fuera). Probado dentro y fuera del proyecto.
-
-### 2026-11-26 · sesión 2 (cierre) · herramientas nuevas del harness
-- Hecho: `tests/unit/test_arquitectura.py`, `scripts/check_trazabilidad.py`, deriva de PROTEUS en
-  `doctor`, `.githooks/pre-commit` (activado por `make setup`), hook PostToolUse
-  `.claude/hooks/format-on-edit.sh` y comando `/siguiente` (regla en CLAUDE.md).
-- Verificado provocando cada fallo: 3/3 restricciones detectadas, cita a un código inexistente, `.db`
-  en el commit, error de lint devuelto al agente (exit 2). `make check` en verde.
-- Pendiente del usuario: revisar y hacer commit de `.claude/settings.json` (registra el hook
-  PostToolUse y prohíbe al agente `git commit --no-verify`); el control de permisos no deja al agente
-  hacer commit de sus propios permisos.
-
-### 2026-11-26 · sesión 2 (cierre) · auditoría del harness
-- Descubierto: el cierre anterior rompió PROGRESS.md (buscó «## Estado actual» y encontró ese texto
-  dentro del comentario de cabecera): el hook dejó de inyectar el estado. Corregido.
-- Descubierto: la caché de navegadores de Playwright desapareció y `make e2e` fallaba; `doctor` no lo
-  detectaba. Reinstalado; `doctor` ahora lo comprueba.
-- Hecho: `scripts/check_progress.py` en `make check` (probado provocando el fallo); `make seed`
-  informa en vez de fallar hasta `ent-01`; `docs/plans/README.md` (la carpeta no estaba en git);
-  `deny` para `check_feature_list.py --permitir-cambios`.
-- Verificado: `make check`, `make e2e` (1 passed), `doctor`, hooks de inicio, guardián del contrato,
-  paridad `Makefile`/`tasks.py`/`CLAUDE.md`.
-
-### 2026-11-26 · sesión 2 (cierre, ampliación) · imágenes de pantallas
-- Hecho: OBJN-003 con marca preferente; exportador sin secciones duplicadas; `docs/` regenerado.
-- Hecho: Figma, pantalla 06 con columna «Quitar» (CU-014) y etiqueta «Sustituye al preferido»
-  (REGN-006, REGN-018); pantalla 07 con un pedido «Recibido parcialmente» (3 de 5) y otro «Cerrado
-  incompleto» (REGN-015, ADR-007) y filas «Compra del…» de altura normal.
-- Hecho: imágenes de las maquetas MOCK-001…011 sustituidas en `assets/` del proyecto PROTEUS (ZIP del
-  usuario y exportación de 06 y 07). Los `pantalla_0X_*.svg` sin uso se dejan (decisión del usuario).
-- Pendiente del usuario: guardar en PROTEUS, reabrir el proyecto y hacer commit y push en el repo del equipo.
-
-### 2026-11-26 · sesión 2 (cierre)
-- Hecho: propuesta de contrato legible (`docs/propuestas/contrato-2026-11-26.md`) y regla en
-  `CLAUDE.md`. El usuario la aplicó (`78a597a`: alert-01, ent-02, ped-01). PROTEUS guardado y subido por el usuario (`f2157c8`). `make check` en verde.
-- Descubierto: comprobar si un cambio está aplicado mirando `git diff` falla si ya está en un commit;
-  hay que mirar `git log` o el contenido. Pasó con la propuesta de contrato.
-- Descubierto: el control de permisos también bloquea ejecutar el script del contrato sobre una copia;
-  la propuesta se escribió a mano a partir del script.
-
-### 2026-11-26 · sesión 2 (tarde) · fusión de PROTEUS
-- Descubierto: PROTEUS tenía abierta la rama `LRH6979` del 20/11, 10 commits por detrás de `main`. El
-  usuario fusionó `main` resolviendo conflictos (su versión gana donde ambos tocaron). El equipo
-  renumeró restricciones (REST-006→007, 007→008, 008→009, 009→010) y añadió RQG-001…005, RQI-001…006 y MOCK-001…011.
-- Hecho: reaplicado lo que la fusión revirtió y resueltas las contradicciones nuevas con decisiones del
-  usuario: REST-009 solo temperatura, REST-010 marca preferente, RQG-003/SUBS-003 30/15/3/0, stock
-  mínimo por grupo (RQI-002, RQI-007 y RQI-008 nuevos), recepción en varios envíos (ADR-007), CU-006,
-  RQF-004, RQF-019, RQF-022 nuevo, REGN-015 sin pago. Contraseña (RQI-001) se mantiene en PROTEUS y
-  queda fuera del MVP. Exportador con requisitos generales. Figma: pantallas 01, 04, 07 y 10.
-
-### 2026-11-26 · sesión 2 · revisión del harness
-- Hecho: hooks de inicio verificados en una sesión nueva con otro modelo.
-- Hecho: `PROGRESS.md` reestructurado (reglas de escritura en comentario, bloqueos separados de
-  preguntas, estado sin inventario).
-- Hecho: el usuario resolvió las 4 preguntas abiertas y las 6 inconsistencias (ADR-005 aceptada,
-  ADR-006 nueva). Aplicado en PROTEUS: umbrales 30/15/3/0 (RQNF-001, REST-007, RQF-012, RINT-001,
-  pantallas 01 y 10), solo el umbral más próximo (CU-005), REST-003/008/009 reescritas, pedido mínimo
-  fuera del registro de proveedores (RQF-014, CU-012, pantalla 08, diálogos), CU-018 y CU-019 nuevos,
-  183 citas antiguas en 36 artefactos sustituidas por códigos actuales. `docs/` regenerado.
-  Contrato actualizado (prov-01, cat-02, compra-01/02, alert-01/02/04, perfil-01, inicio-01).
-  Figma: pedido mínimo quitado de la pantalla 08 (lista, ficha y nota) y de los componentes de
-  diálogo Nuevo/Editar proveedor (`105:1249`, `105:1284`); notas reescritas según REST-003.
-- Hecho: REGN-018 «Producto no disponible para la compra» creada en PROTEUS; REGN-006 matizada
-  (preferido solo si está disponible); CU-009 paso 4 con excepciones «Producto no disponible para la
-  compra» y «Nada disponible para comprar»; CU-014 y pantalla 06 sin precios ni portes editables.
-  Contrato `compra-01/02/03` actualizado por el usuario según REGN-018. Figma, pantalla 06 (`3:688`):
-  precio por envase y gastos de envío pasan a texto no editable, «Mover esta línea» usa el precio de
-  la web y se añade el bloque «No disponibles para la compra» (`2028:1403`).
-- Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
-  otra; en una sesión nueva sí llega.
-
-### 2026-11-25/26 · sesión 1 · construcción del harness
-- Hecho: repo git, uv (Python 3.12), esqueleto FastAPI, Makefile + `scripts/tasks.py`, setup, doctor,
-  permisos, hooks, `/handoff`, verificador, CI, `CLAUDE.md`, `docs/` exportadas de PROTEUS,
-  ADR-001…005. Harness probado de punta a punta (setup ×2, test roto hace fallar `check`, guardián
-  del contrato, aviso de cierre incompleto, E2E con Chromium).
-- Hecho: `feature_list.json` revisado con el usuario: 9 correcciones, 23 → 24 funcionalidades (7b54ef6).
-- Descubierto: en Windows no hay `make` ni `jq`. Los textos de PROTEUS citan reglas con numeración
-  antigua (RN-xx); tabla de equivalencias en `docs/requisitos.md`.
+### 2026-11-27 · sesión 3 · medidas de ahorro de contexto
+- Hecho: hook de inicio recortado; `scripts/archivar_historial.py` (+ exigencia en `check_progress.py`) y
+  `docs/historial.md`; `scripts/dividir_requisitos.py` y `docs/req/` (99 archivos, derivados);
+  subagente `cerrador` (haiku) y cierre sin reanudar al implementador; `--quick` en el cierre del
+  orquestador; Figma por `get_metadata` y frame `Contenido`; tests dirigidos en el implementador;
+  `model: sonnet` en el verificador; `/siguiente`, `/handoff`, `docs/ui.md` y CLAUDE.md al día;
+  `tests/unit/test_ahorro_contexto.py` (+ ampliado `test_harness.py`): 353 tests en verde.
+- Medido: el hook inyectaba ~5.700 tokens de estado; toda su salida ronda ahora ~2.200 tokens;
+  PROGRESS.md 43 KB → 27 KB;
+  `docs/req/CU-011.md` 2,3 KB frente a los 67 KB de `docs/requisitos.md`. Corrección: el diagnóstico
+  previo decía que el hook cargaba el Historial, pero cargaba «Decisiones vigentes» y «Descartado».
+- No verificado: el ahorro real por funcionalidad en una tanda real; medir con `/usage` antes y después.
+  El tipo `cerrador` puede no existir hasta recargar la sesión (el comando usa `general-purpose` con
+  `model: haiku` y `cerrador.md` como alternativa).

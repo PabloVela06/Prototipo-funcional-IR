@@ -26,6 +26,9 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 
 ## Dónde está cada cosa (lee solo lo que necesite la tarea)
 - `docs/requisitos.md`: casos de uso, reglas (REGN), RQF, RNF y glosario. **Es la especificación.**
+  No lo leas entero (~17.000 tokens): `docs/req/INDICE.md` y `docs/req/<código>.md` tienen un archivo
+  por código (derivados: `scripts/dividir_requisitos.py`, un test comprueba que están al día).
+- `docs/historial.md`: sesiones antiguas (PROGRESS.md solo guarda la última; no se carga al iniciar).
 - `docs/analisis.md`: modelo de clases, diagramas de estado y descripción de cada pantalla.
 - `docs/arquitectura.md`: capas, carpetas, modelo de datos y compra sugerida.
 - `docs/ui.md`: pantalla → nodo de Figma → ruta → casos de uso, y los tokens.

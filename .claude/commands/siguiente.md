@@ -11,9 +11,10 @@ Abre la siguiente funcionalidad de `feature_list.json` (pareja de `/handoff`). N
    - Si hay una funcionalidad **En curso**, retómala en lugar de empezar otra (WIP = 1).
 2. **Elige** la funcionalidad del "Siguiente paso" o, si no hay, la primera con `"passes": false`.
    Muestra su id, descripción y pasos.
-3. **Contexto justo.** Lee solo lo que cita: sus CU/REGN/RQF en `docs/requisitos.md`, los ADR que le
-   afecten y, si toca la interfaz, su pantalla en `docs/analisis.md` y su nodo de Figma en
-   `docs/ui.md` (con la skill `figma-design-to-code`, solo ese nodo).
+3. **Contexto justo.** Lee solo lo que cita: sus CU/REGN/RQF en `docs/req/<código>.md` (índice en
+   `docs/req/INDICE.md`; no el `docs/requisitos.md` entero), los ADR que le afecten y, si toca la
+   interfaz, su pantalla en `docs/analisis.md` y su nodo de Figma en `docs/ui.md` (con la skill
+   `figma-design-to-code`: `get_metadata` y después `get_design_context` solo del frame `Contenido`).
 4. **Dudas.** Si un paso es ambiguo o choca con `docs/` o un ADR, pregunta (restricción 1). No supongas.
 5. **Plan de tests.** Presenta una tabla: paso → nombre del test (con el id de la funcionalidad y el
    código de PROTEUS) → **qué comprobará** → archivo de test → archivos de `app/` que tocará. Si la toca

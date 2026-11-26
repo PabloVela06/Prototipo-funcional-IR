@@ -6,6 +6,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 COMANDO = RAIZ / ".claude" / "commands" / "autonomo.md"
 AGENTE = RAIZ / ".claude" / "agents" / "implementador.md"
+CERRADOR = RAIZ / ".claude" / "agents" / "cerrador.md"
+VERIFICADOR = RAIZ / ".claude" / "agents" / "verificador.md"
 
 
 def _cabecera(ruta: Path) -> dict[str, str]:
@@ -55,9 +57,30 @@ def test_el_implementador_existe_y_no_puede_confirmar_ni_lanzar_al_verificador()
     orquestador (un subagente no puede lanzar a otro)."""
     assert _cabecera(AGENTE)["name"] == "implementador"
     texto = AGENTE.read_text(encoding="utf-8")
-    assert "No ejecutes `git add` ni `git commit`" in texto
+    assert "**Nunca**" in texto and "`git add`" in texto and "`git commit`" in texto
     assert "**No lances el verificador**" in texto
-    assert "`passes: true` solo para esta funcionalidad" in texto
+    assert "ni siquiera `passes`: lo hace el cerrador" in texto
+    assert "docs/req/INDICE.md" in texto and "frame `Contenido`" in texto  # ahorro de contexto
+
+
+def test_el_cerrador_es_barato_y_no_puede_confirmar_ni_ejecutar_tests() -> None:
+    """El cerrador usa un modelo pequeño, solo toca `passes` de su funcionalidad y la documentación,
+    no hace commit ni ejecuta `check` completo (lo hace el orquestador una vez)."""
+    cabecera = _cabecera(CERRADOR)
+    assert cabecera["name"] == "cerrador" and cabecera["model"] == "haiku"
+    texto = CERRADOR.read_text(encoding="utf-8")
+    assert "## Nunca" in texto and "`git commit`" in texto and "`git push`" in texto
+    assert "ejecutar `check` completo o `e2e`" in texto
+    assert "scripts/archivar_historial.py" in texto and "`passes`" in texto
+
+
+def test_el_orquestador_cierra_con_el_cerrador_y_no_repite_los_tests() -> None:
+    """Medidas de ahorro: el cierre lo hace un cerrador nuevo (no se reanuda al implementador, que
+    reprocesaría todo su historial) y la comprobación final es `--quick` (sin repetir `check`)."""
+    texto = COMANDO.read_text(encoding="utf-8")
+    assert "subagente `cerrador` **nuevo**" in texto
+    assert "check-handoff.sh --quick" in texto
+    assert _cabecera(VERIFICADOR)["model"] == "sonnet"
 
 
 def test_claude_md_define_cuando_se_esta_en_modo_autonomo() -> None:

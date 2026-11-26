@@ -6,8 +6,11 @@ Figma: **"Clínica Velázquez · Control de caducidades · Iteración 1"**, file
 
 ## Cómo maquetar una pantalla
 
-1. Cargar la skill `figma-design-to-code`, crear sesión de Figma y pedir `get_design_context` **solo del
-   nodo de esa pantalla** (tabla de abajo). No pedir la página entera: ocupa >150.000 caracteres.
+1. Cargar la skill `figma-design-to-code`, crear sesión de Figma y pedir primero `get_metadata` del nodo
+   de esa pantalla (tabla de abajo): devuelve un árbol corto con los ids. Después `get_design_context`
+   **solo del frame `Contenido`**: el menú lateral ya está hecho (`base-01`) y se repite en todas las
+   pantallas, casi la mitad del volumen. Los diálogos ya son pequeños: su nodo directamente. No pedir
+   la página entera: ocupa >150.000 caracteres.
 2. Colores y tipografía **solo** desde `static/css/tokens.css`. Si falta un token: `get_variable_defs`
    sobre el nodo y añadirlo allí, nunca un color suelto en una plantilla.
 3. Reutilizar las macros de `templates/components/` (botón, etiqueta de estado, campo, menú lateral).

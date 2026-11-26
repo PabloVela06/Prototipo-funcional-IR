@@ -7,8 +7,11 @@ Implementa las siguientes funcionalidades de `feature_list.json` que indiquen lo
 válido: no se pregunta ni se espera un OK en ningún paso.
 
 Tú eres el **orquestador**: coordinas, compruebas y haces los commits. El trabajo pesado lo hace, por
-cada funcionalidad, un subagente `implementador` con contexto limpio (así tu contexto no crece con
-cada una). Sigue `CLAUDE.md` en todo lo que este comando no cambia.
+cada funcionalidad, un subagente `implementador` con contexto limpio, y un `cerrador` barato (modelo
+pequeño) para la documentación: así tu contexto no crece con cada una. **Gasta poco tú también:** no
+leas código ni documentos que no necesites, no repitas los informes y no ejecutes tests que ya ejecutó
+el verificador, salvo `check` una vez antes de cada commit. Sigue `CLAUDE.md` en todo lo que este
+comando no cambia.
 
 ## 0. Argumentos
 - `N`, el primer argumento, debe ser un entero ≥ 1: cuántas funcionalidades implementar.
@@ -30,32 +33,39 @@ Si `N` falta o no es válido, o hay un segundo argumento que no es `push`, no ha
 **a. Implementar.** Lanza un subagente (`subagent_type: implementador`; si ese tipo no existe en esta
 sesión, usa `general-purpose` y dile que lea y siga `.claude/agents/implementador.md`) con este
 mensaje: `MODO AUTÓNOMO · FUNCIONALIDAD: <id> · FASE A`. No le pases más contexto: lo reúne él. Guarda
-su identificador para reanudarlo.
+su identificador (solo para una `CORRECCIÓN`) y la ruta del plan que te devuelve.
 - Si su informe empieza por `BLOQUEO:` → ve al paso 3 (detener).
 
-**b. Verificar.** Lanza el subagente `verificador` con el id de la funcionalidad y el resumen del
-informe (decisiones, capturas, diferencias con el Figma). Debes lanzarlo tú: el implementador no puede.
+**b. Verificar.** Lanza el subagente `verificador` con el id de la funcionalidad y la ruta del
+plan (su «Informe de la fase A» tiene las decisiones y las capturas). Debes lanzarlo tú: el implementador
+no puede.
 - Si rechaza, reanuda al implementador (`SendMessage` a su identificador; si no está disponible, lanza
   otro `implementador` con el informe del verificador y el estado del repo) con
   `CORRECCIÓN` y el informe, y vuelve a lanzar al verificador. Hasta **3 rondas**; si sigue rechazando,
   paso 3 (detener).
 
-**c. Cerrar.** Reanuda al implementador con `FASE B` (el verificador aprobó). Te devuelve `CERRADA`.
+**c. Cerrar.** Lanza un subagente `cerrador` **nuevo** (no reanudes al implementador: reprocesaría todo
+su historial, que es lo más caro) con `MODO AUTÓNOMO · FUNCIONALIDAD: <id> · CIERRE · plan: <ruta>`.
+Solo lee el plan; marca `passes`, reescribe PROGRESS.md, archiva el Historial y deja el mensaje de
+commit. Te devuelve `CERRADA`. (Si el tipo `cerrador` no existe en esta sesión, usa `general-purpose` con
+`model: haiku` y dile que siga `.claude/agents/cerrador.md`.)
 
 **d. Comprobar por tu cuenta** (no te fíes del informe):
 1. `git diff -U0 feature_list.json` cambia **solo** `"passes": false` → `true` de esta funcionalidad
    (y `scripts/check_feature_list.py` pasa con `check`).
 2. `uv run python scripts/tasks.py check` en verde.
 3. PROGRESS.md no declara bloqueos y `var/autonomo/commit-msg.txt` existe y no está vacío.
-Si algo falla, devuélveselo al implementador (una sola vez); si persiste, paso 3.
+Si algo falla, devuélveselo (una sola vez) al `cerrador` si es documentación o contrato, o al
+`implementador` (reanudándolo) si falla `check` por el código; si persiste, paso 3.
 
-**e. Commit.** Crea `var/autonomo/commit-final.txt` con el mensaje del implementador, una línea en
+**e. Commit.** Crea `var/autonomo/commit-final.txt` con el mensaje que dejó el cerrador, una línea en
 blanco y la línea `Co-Authored-By` que indique tu configuración de atribución. Ejecuta `git add -A` y
 `git commit -F var/autonomo/commit-final.txt`. **Nunca** `--no-verify`, `-n` ni `git push` (el único push permitido es el del apartado 5). Si falla el
-hook `pre-commit`, devuelve el error al implementador (una vez) y repite.
+hook `pre-commit`, devuelve el error al cerrador o al implementador, según sea documentación o código (una
+vez), y repite.
 
-**f. Cierre.** `bash scripts/check-handoff.sh` debe decir «Cierre completo»; si no, arréglalo con el
-implementador (una vez). Escribe una línea de progreso: `✔ <id> · <n> tests · commit <hash>`.
+**f. Cierre.** `bash scripts/check-handoff.sh --quick` debe decir «Cierre completo» (sin `--quick`
+volvería a ejecutar todos los tests, que ya pasaron en el paso d); si no, arréglalo (una vez). Escribe una línea de progreso: `✔ <id> · <n> tests · commit <hash>`.
 
 ## 3. Detenerse
 Para en cuanto una funcionalidad no se pueda cerrar: bloqueo declarado, verificador que rechaza 3

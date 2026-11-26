@@ -25,7 +25,11 @@ fi
 
 # 3. Estado del trabajo
 if [ -f PROGRESS.md ]; then
-  awk '/^## Historial/{exit} /^## Estado actual/{p=1} p' PROGRESS.md
+  # Solo «Estado actual»: «Decisiones vigentes» y «Descartado» son largos y no se cargan aquí.
+  awk '/^## Decisiones vigentes/{exit} /^## Estado actual/{p=1} p' PROGRESS.md
+  echo "## Decisiones vigentes y Descartado: no se cargan al iniciar (ahorro de contexto)."
+  echo "Consúltalos en PROGRESS.md con Grep o Read cuando los necesites y, antes de probar un"
+  echo "enfoque, comprueba que no está en «Descartado». Historial antiguo: docs/historial.md."
   echo
   echo "## Última sesión"
   awk '/^## Historial/{h=1; next} h && /^### /{n++} h && n==1' PROGRESS.md

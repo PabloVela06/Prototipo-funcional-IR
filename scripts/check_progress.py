@@ -38,8 +38,15 @@ def main() -> int:
             lineas[lineas.index("## Estado actual") : lineas.index("## Decisiones vigentes")]
         )
         errores += [f"'Estado actual' sin el campo {c}" for c in CAMPOS if c not in bloque]
-    if not re.search(r"^### \d{4}-\d{2}-\d{2}", texto, re.M):
+    entradas = re.findall(r"^### \d{4}-\d{2}-\d{2}", texto, re.M)
+    if not entradas:
         errores.append("el historial no tiene ninguna entrada '### AAAA-MM-DD …'")
+    elif len(entradas) > 1:
+        errores.append(
+            f"el Historial tiene {len(entradas)} entradas y debe tener solo la última: "
+            "ejecuta uv run python scripts/archivar_historial.py "
+            "(mueve las demás a docs/historial.md)"
+        )
     if errores:
         print("ERROR PROGRESS.md:")
         for e in errores:
