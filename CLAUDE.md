@@ -62,6 +62,8 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 - `feature_list.json`: solo puedes cambiar `passes` a true, y solo cuando todos sus `steps` estén
   cubiertos por tests que pasan. No añadas, borres ni reescribas funcionalidades; si crees que falta o
   sobra alguna, dilo en el chat. `scripts/check_feature_list.py` lo comprueba en `make check`.
+- Si propones un cambio del contrato, escríbelo en `docs/propuestas/contrato-AAAA-MM-DD.md` con cada
+  paso **antes → después** (❌ / ✅) y el motivo. Lo aprueba y aplica un humano.
 - Cuando una funcionalidad pase a `passes: true`, o antes de terminar la sesión, sigue los pasos de
   `.claude/commands/handoff.md` (`/handoff`). No empieces otra funcionalidad sin haber cerrado la
   anterior.

@@ -22,7 +22,8 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
-  1. Contrato (cambio humano): `uv run python var/contrato_fusion.py`, validar con
+  1. Contrato (cambio humano; propuesta legible en `docs/propuestas/contrato-2026-11-26.md`):
+     `uv run python var/contrato_fusion.py`, validar con
      `uv run python scripts/check_feature_list.py --permitir-cambios` y commit propio (alert-01 por la
      renumeración REST-007→008; ent-02 y ped-01 por los varios envíos, ADR-007).
   2. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
