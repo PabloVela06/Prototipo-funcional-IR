@@ -5,6 +5,21 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 3 · medidas de ahorro de contexto
+- Hecho: hook de inicio recortado; `scripts/archivar_historial.py` (+ exigencia en `check_progress.py`) y
+  `docs/historial.md`; `scripts/dividir_requisitos.py` y `docs/req/` (99 archivos, derivados);
+  subagente `cerrador` (haiku) y cierre sin reanudar al implementador; `--quick` en el cierre del
+  orquestador; Figma por `get_metadata` y frame `Contenido`; tests dirigidos en el implementador;
+  `model: sonnet` en el verificador; `/siguiente`, `/handoff`, `docs/ui.md` y CLAUDE.md al día;
+  `tests/unit/test_ahorro_contexto.py` (+ ampliado `test_harness.py`): 353 tests en verde.
+- Medido: el hook inyectaba ~5.700 tokens de estado; toda su salida ronda ahora ~2.200 tokens;
+  PROGRESS.md 43 KB → 27 KB;
+  `docs/req/CU-011.md` 2,3 KB frente a los 67 KB de `docs/requisitos.md`. Corrección: el diagnóstico
+  previo decía que el hook cargaba el Historial, pero cargaba «Decisiones vigentes» y «Descartado».
+- No verificado: el ahorro real por funcionalidad en una tanda real; medir con `/usage` antes y después.
+  El tipo `cerrador` puede no existir hasta recargar la sesión (el comando usa `general-purpose` con
+  `model: haiku` y `cerrador.md` como alternativa).
+
 ### 2026-11-26 · sesión 3 · `/autonomo N push`
 - Hecho: segundo argumento `push` en `.claude/commands/autonomo.md` (apartado 5: un único
   `git push -u origin autonomo/...` al final, con comprobaciones y sin `--force`), restricción 10 y

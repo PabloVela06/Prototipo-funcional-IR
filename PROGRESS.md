@@ -12,20 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02` y `env-01` cerradas)_
+_Actualizado: 2026-11-27, cierre de `env-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01` y `env-02` cerradas)_
 
-- **En curso:** nada a medias. 11/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (341 tests) y `e2e` en verde (17 tests). Pantallas reales: `/`
-  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» envase; sin editar, retirar ni pedidos),
-  `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»); las otras 4
-  rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`), `Marca`,
-  `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `env-02` (retirada de un envase, CU-004,
-  REGN-004, REGN-005, REGN-010): añade la acción «Retirar» junto a «Abrir» en `templates/producto.html`
-  y un POST en `app/web/routers/productos.py` (mismo patrón: `?retirar={envase_id}` abre el diálogo
-  `105:...` de `docs/ui.md`); validación en `app/domain/stock.py` (junto a `validar_apertura`) y acceso
-  a datos en `app/db/stock.py`; rellena `Envase.fecha_retirada`, `motivo_retirada` y `estado`.
+- **En curso:** nada a medias. 12/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (376 tests) y `e2e` en verde (18 tests). Pantallas reales: `/`
+  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
+  ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»);
+  las otras 4 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
+  `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `cad-01` (Caducidades). Pistas del informe de
+  `env-02`: `cad-01` puede enlazar «Retirar» a `/productos/{id}?retirar={envase_id}` (el diálogo ya existe en
+  `templates/producto.html`); la retirada vuelve siempre a la ficha. Reutilizables: `validar_retirada` y
+  `DatosRetirada` en `app/domain/stock.py`, y `registrar_retirada` en `app/db/stock.py`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   0. Usuario, para que `/autonomo N push` pueda subir sin preguntar: en `.claude/settings.json`, quitar
@@ -223,6 +222,12 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   `fecha_apertura` (`hay_otro_envase_abierto`). La fecha de apertura no puede ser futura (hoy vale); sin
   validación contra la recepción del lote (ningún documento la pide). Éxito → redirección con `?abierto=`
   que pinta el aviso con la fecha límite.
+- Retirada de envase (`env-02`): (a) el diálogo «Retirar envase» sigue el patrón de apertura: `GET ?retirar=id`
+  pinta el diálogo, `POST /productos/{id}/envases/{envase_id}/retirar`, 303 a `?retirado=id` con aviso.
+  (b) «Caducado» se evalúa contra hoy (límite < hoy), igual que `estado_caducidad`; tras el aviso de CU-004 el
+  `confirmar=1` oculto respeta el motivo que el podólogo envíe. (c) Sin motivo preseleccionado en el selector.
+  (d) Estilos de peligro: `.boton--peligro` y `.enlace--peligro` (tokens `estado-rojo-*`); `.enlace--peligro`
+  debe ir después de `.enlace` en el CSS.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -280,19 +285,17 @@ _Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-
   Enter o al salir del campo.
 - «Cancelar» como `type="reset"` en la pantalla del grupo: tras un error el campo lleva lo escrito y el
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
+- Rechazar con 422 el motivo distinto de caducado cuando el envase ha caducado (el CU-004 dice que el caso de
+  uso continúa tras advertir). E2E de la advertencia de caducado: imposible porque la entrada no admite lotes
+  caducados; se cubre en integración (`test_env_02_paso3_*`).
 
 ## Historial
-### 2026-11-27 · sesión 3 · medidas de ahorro de contexto
-- Hecho: hook de inicio recortado; `scripts/archivar_historial.py` (+ exigencia en `check_progress.py`) y
-  `docs/historial.md`; `scripts/dividir_requisitos.py` y `docs/req/` (99 archivos, derivados);
-  subagente `cerrador` (haiku) y cierre sin reanudar al implementador; `--quick` en el cierre del
-  orquestador; Figma por `get_metadata` y frame `Contenido`; tests dirigidos en el implementador;
-  `model: sonnet` en el verificador; `/siguiente`, `/handoff`, `docs/ui.md` y CLAUDE.md al día;
-  `tests/unit/test_ahorro_contexto.py` (+ ampliado `test_harness.py`): 353 tests en verde.
-- Medido: el hook inyectaba ~5.700 tokens de estado; toda su salida ronda ahora ~2.200 tokens;
-  PROGRESS.md 43 KB → 27 KB;
-  `docs/req/CU-011.md` 2,3 KB frente a los 67 KB de `docs/requisitos.md`. Corrección: el diagnóstico
-  previo decía que el hook cargaba el Historial, pero cargaba «Decisiones vigentes» y «Descartado».
-- No verificado: el ahorro real por funcionalidad en una tanda real; medir con `/usage` antes y después.
-  El tipo `cerrador` puede no existir hasta recargar la sesión (el comando usa `general-purpose` con
-  `model: haiku` y `cerrador.md` como alternativa).
+### 2026-11-27 · sesión 4 · env-02 cerrada
+- [modo autónomo] Hecho: retirada de un envase desde la ficha (CU-004, REGN-004, REGN-005, REGN-010): botón
+  «Retirar» por envase en stock, diálogo `105:1040` con motivo (agotado, caducado, deterioro) y fecha (hoy por
+  defecto), aviso y propuesta de «caducado» si el límite ya pasó, cancelar sin escribir, y 409 si ya está fuera
+  de stock. Validación en `app/domain/stock.py` (`validar_retirada`), acceso en `app/db/stock.py`
+  (`registrar_retirada`), rutas en `app/web/routers/productos.py`. 23 tests nuevos; `check` (376) y `e2e` (18) en
+  verde. Captura en `var/capturas/env-02-retirar.png`. Plan: `docs/plans/auto/2026-11-27-env-02.md`.
+- Descubierto: no hay que cambiar el esquema (`Envase.fecha_retirada` ya existía desde `inv-02`). Cad-01 podrá
+  reutilizar el diálogo.

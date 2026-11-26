@@ -14,6 +14,12 @@
 .boton--primario { background: var(--acento-base); color: var(--acento-sobre); }
 .boton--secundario { background: var(--fondo-superficie); color: var(--texto-primario); border-color: var(--borde-base); }
 
+.boton--peligro {
+  background: var(--fondo-superficie);
+  color: var(--estado-rojo-texto);
+  border-color: var(--estado-rojo-borde);
+}
+
 /* --- Etiqueta de estado (1:71) --- */
 .etiqueta {
   display: inline-flex;
@@ -154,6 +160,7 @@
 .dato dt { font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
 .dato dd { margin: 0; font: 500 14px/20px var(--fuente); color: var(--texto-primario); overflow-wrap: anywhere; }
 .enlace { color: var(--acento-base); text-decoration: none; }
+.enlace--peligro { color: var(--estado-rojo-texto); }
 .nota-ambar {
   margin: 0;
   padding: 12px 14px;

@@ -44,6 +44,21 @@ class OtroEnvaseAbierto(ValueError):
     """CU-003 «Otro envase abierto» (REGN-013): hay otro envase abierto del mismo producto."""
 
 
+class RetiradaFutura(ValueError):
+    """CU-004: la fecha de retirada es posterior a la fecha actual."""
+
+
+class MotivoNoCaducado(ValueError):
+    """CU-004 «Motivo distinto de caducado»: el envase ha superado su fecha límite de uso (REGN-005)
+    y el motivo elegido no es «caducado»; el sistema propone «caducado»."""
+
+
+@dataclass(frozen=True)
+class DatosRetirada:
+    motivo: MotivoRetirada
+    fecha: date
+
+
 @dataclass(frozen=True)
 class DatosEntrada:
     producto_id: int
@@ -148,3 +163,32 @@ def validar_apertura(texto: str, hoy: date, *, otro_abierto: bool, confirmado: b
     if otro_abierto and not confirmado:
         raise OtroEnvaseAbierto
     return fecha
+
+
+def validar_retirada(
+    motivo: str, texto_fecha: str, hoy: date, limite: date, *, confirmado: bool
+) -> DatosRetirada:
+    """Valida la retirada de un envase (CU-004 pasos 3-5, REGN-004, REGN-005).
+
+    Lanza DatosIncorrectos con «motivo» y/o «retirada», RetiradaFutura si la fecha es posterior a
+    `hoy` (hoy es válido) y MotivoNoCaducado si el envase ha caducado (`limite` < `hoy`), el motivo
+    no es «caducado» y no se ha confirmado (el CU continúa tras el aviso).
+    """
+    try:
+        elegido: MotivoRetirada | None = MotivoRetirada(motivo)
+    except ValueError:
+        elegido = None
+    fecha = parse_fecha(texto_fecha)
+    incorrectos = []
+    if elegido is None:
+        incorrectos.append("motivo")
+    if fecha is None:
+        incorrectos.append("retirada")
+    if incorrectos:
+        raise DatosIncorrectos(incorrectos)
+    assert elegido is not None and fecha is not None
+    if fecha > hoy:
+        raise RetiradaFutura
+    if limite < hoy and elegido != MotivoRetirada.CADUCADO and not confirmado:
+        raise MotivoNoCaducado
+    return DatosRetirada(elegido, fecha)

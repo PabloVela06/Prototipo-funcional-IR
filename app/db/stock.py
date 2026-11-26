@@ -6,7 +6,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Envase, Lote, Producto
-from app.domain.stock import DatosEntrada, EstadoEnvase, existencias, existencias_de_grupo
+from app.domain.stock import (
+    DatosEntrada,
+    DatosRetirada,
+    EstadoEnvase,
+    existencias,
+    existencias_de_grupo,
+)
 
 
 def registrar_entrada(sesion: Session, datos: DatosEntrada) -> Lote:
@@ -94,4 +100,12 @@ def hay_otro_envase_abierto(sesion: Session, producto_id: int, excepto_id: int) 
 def registrar_apertura(sesion: Session, envase: Envase, apertura: date) -> None:
     """CU-003 paso 4: guarda la fecha de apertura del envase."""
     envase.fecha_apertura = apertura
+    sesion.commit()
+
+
+def registrar_retirada(sesion: Session, envase: Envase, datos: DatosRetirada) -> None:
+    """CU-004 paso 6: el envase pasa a «fuera de stock» con la fecha y el motivo de la retirada."""
+    envase.estado = EstadoEnvase.FUERA_DE_STOCK
+    envase.fecha_retirada = datos.fecha
+    envase.motivo_retirada = datos.motivo
     sesion.commit()

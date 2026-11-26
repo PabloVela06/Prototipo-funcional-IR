@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/etiqueta_estado.html" import etiqueta_estado %}
-{% from "components/campo.html" import campo_texto %}
+{% from "components/campo.html" import campo_texto, campo_selector %}
 {% block titulo %}{{ producto.nombre }}{% endblock %}
 {% block contenido %}
 <header class="cabecera">
@@ -48,7 +48,7 @@
           <td>{{ e.apertura | fecha if e.apertura else "—" }}</td>
           <td>{{ e.limite | fecha }}{% if e.estado %} {{ etiqueta_estado(e.estado.texto, tonos[e.estado.categoria.value]) }}{% endif %}</td>
           <td>{{ e.retirada or "—" }}</td>
-          <td>{% if e.abrible %}<a class="enlace" href="/productos/{{ producto.id }}?abrir={{ e.id }}">Abrir</a>{% endif %}</td>
+          <td>{% if e.abrible %}<a class="enlace" href="/productos/{{ producto.id }}?abrir={{ e.id }}">Abrir</a>{% endif %}{% if e.abrible and e.retirable %} {% endif %}{% if e.retirable %}<a class="enlace enlace--peligro" href="/productos/{{ producto.id }}?retirar={{ e.id }}">Retirar</a>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -79,6 +79,34 @@
     <div class="dialogo__acciones">
       <a class="boton boton--secundario" href="/productos/{{ producto.id }}">Cancelar</a>
       <button type="submit" class="boton boton--primario">Abrir envase</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{% if retiro %}
+<dialog id="dialogo-retirar-envase" class="dialogo" aria-labelledby="titulo-retirar-envase" data-abierto="true">
+  <form method="post" action="/productos/{{ producto.id }}/envases/{{ retiro.envase }}/retirar" novalidate>
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-retirar-envase">Retirar envase</h2>
+      <a class="dialogo__cerrar" href="/productos/{{ producto.id }}" aria-label="Cerrar">×</a>
+    </div>
+    <div class="dialogo__contenido">
+      <div class="resumen">
+        <p><strong>{{ retiro.producto }}</strong></p>
+        <p class="nota">{{ retiro.detalle }}</p>
+      </div>
+      {{ campo_selector("retirada-motivo", "motivo", "Motivo de retirada", motivos, retiro.motivo, retiro.errores.motivo, "Selecciona el motivo") }}
+      {{ campo_texto("retirada-fecha", "retirada", "Fecha de retirada", retiro.fecha, retiro.errores.retirada, "dd/mm/aaaa") }}
+      {% if retiro.caducado %}
+      <p class="nota-ambar">Aviso: este envase ha caducado (fecha límite de uso {{ retiro.limite }}). Se propone el motivo «caducado»; puedes confirmarlo o elegir otro.</p>
+      <input type="hidden" name="confirmar" value="1">
+      {% endif %}
+      <p class="nota-sutil">El envase pasará a «fuera de stock» y dejará de contar en las existencias.</p>
+    </div>
+    <div class="dialogo__acciones">
+      <a class="boton boton--secundario" href="/productos/{{ producto.id }}">Cancelar</a>
+      <button type="submit" class="boton boton--peligro">Retirar envase</button>
     </div>
   </form>
 </dialog>

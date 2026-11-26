@@ -149,7 +149,7 @@
       "Un envase fuera de stock ya no ofrece 'Retirar' ni cuenta en las existencias",
       "La retirada se inicia desde la ficha del producto, con la acción 'Retirar' de cada envase en stock"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "cad-01",
