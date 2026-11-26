@@ -6,28 +6,26 @@ Cómo escribir en este archivo (apuntes de Harness Engineering):
 - Sin duplicar el diff: el qué está en git; aquí, el porqué y lo que queda.
 Reglas: "Estado actual" se reescribe entero en cada cierre (/handoff). Nunca se borran entradas de
 "Decisiones vigentes" ni de "Descartado". El historial va de la más reciente a la más antigua, una
-entrada por sesión. Los hooks dependen de los títulos "## Estado actual" y "## Historial": no los cambies.
--->
-# Progreso
+entrada por sesión. Los hooks dependen de los títulos "## Estado actual
+_Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y alineado)_
 
-## Estado actual
-_Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
-
-- **En curso:** revisión del harness con el usuario. Ninguna funcionalidad iniciada (0/24).
-- **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` y `make e2e` en verde.
-  Harness completo; hooks de inicio verificados en una sesión nueva (otro modelo recibió entorno,
-  estado y contrato sin historial).
-- **Siguiente paso:** terminar la prueba de arranque en frío en una sesión nueva (qué es el sistema,
-  cómo se ejecuta, cómo se verifica) y, si pasa, empezar `base-01`: menú lateral y cabecera desde los
-  nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
-- **Bloqueos:** ninguno.
+- **En curso:** nada a medias. Ninguna funcionalidad iniciada (0/24 con `passes: true`).
+- **Estado del repo:** esqueleto FastAPI con reloj inyectable; `make check` en verde (2 tests,
+  contrato 0/24). `docs/` exportado de la versión fusionada de PROTEUS (rama `LRH6979` del repo del
+  equipo, commit `f2157c8`, ya subido). Harness completo; hooks verificados en una sesión nueva.
+- **Siguiente paso:** el usuario revisa `docs/propuestas/contrato-2026-11-26.md` y, si la aprueba,
+  ejecuta `uv run python var/contrato_fusion.py` y
+  `uv run python scripts/check_feature_list.py --permitir-cambios` y hace un commit propio. Después,
+  en una sesión nueva: prueba de arranque en frío (qué es el sistema, cómo se ejecuta, cómo se
+  verifica) y empezar `base-01`: menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4`
+  (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
+- **Bloqueos:** ninguno. (La propuesta de contrato solo afecta a `alert-01`, `ent-02` y `ped-01`, que
+  van después de `base-01`.)
 - **Pendiente de aplicar:**
-  1. Contrato (cambio humano; propuesta legible en `docs/propuestas/contrato-2026-11-26.md`):
-     `uv run python var/contrato_fusion.py`, validar con
-     `uv run python scripts/check_feature_list.py --permitir-cambios` y commit propio (alert-01 por la
-     renumeración REST-007→008; ent-02 y ped-01 por los varios envíos, ADR-007).
+  1. Contrato: propuesta en `docs/propuestas/contrato-2026-11-26.md` (script `var/contrato_fusion.py`,
+     no versionado). Motivo: renumeración REST-007→REST-008 (`alert-01`) y varios envíos (ADR-007).
   2. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
-  3. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (no se tocaron).
+  3. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (ya estaban así).
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -44,6 +42,13 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - El contrato (`feature_list.json`) solo lo cambia un humano: se valida con
   `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio.
 - Finales de línea LF en todo el repo (`.gitattributes`): bash falla con scripts CRLF.
+- Un pedido puede recibirse en varios envíos; queda pendiente hasta completarse o cerrarse como
+  incompleto (ADR-007). Motivo: decisión del usuario sobre la duda abierta de CU-001.
+- Solo temperatura máxima (REST-009), marca preferente sin proveedor preferente (REST-010) y stock
+  mínimo por grupo funcional (RQI-002/RQI-007), reaplicados tras la fusión. Motivo: decisiones del usuario.
+- Contraseña del usuario (RQI-001): se mantiene en PROTEUS para el producto final; fuera del MVP (ADR-004).
+- Las propuestas de cambio del contrato se escriben en `docs/propuestas/` con antes → después. Motivo:
+  el usuario no podía revisar la propuesta en el código de un script.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -52,9 +57,19 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - `jq` en los hooks: no está instalado en Windows; se usa Python, que ya es obligatorio.
 - Precios y pedido mínimo introducidos a mano (REST-003): los datos de los proveedores cambian; el
   usuario confirma que REST-003 es un error (ADR-006).
-- Proveedor preferente por producto (REST-009): la preferencia es de marca, no de proveedor (ADR-005).
+- Proveedor preferente por producto (REST-010): la preferencia es de marca, no de proveedor (ADR-005).
+- Trabajar sobre la rama local de PROTEUS sin comprobar que está al día con `main`: se editó una
+  versión 10 commits por detrás. Comprobar `git status -sb` del repo de PROTEUS antes de escribir en él.
+- Que el agente aplique cambios del contrato con `--permitir-cambios`: el control de permisos lo
+  bloquea, y es correcto. El agente prepara la propuesta; la aplica el humano.
 
 ## Historial
+### 2026-11-26 · sesión 2 (cierre)
+- Hecho: propuesta de contrato legible (`docs/propuestas/contrato-2026-11-26.md`) y regla en
+  `CLAUDE.md`. PROTEUS guardado y subido por el usuario (`f2157c8`). `make check` en verde.
+- Descubierto: el control de permisos también bloquea ejecutar el script del contrato sobre una copia;
+  la propuesta se escribió a mano a partir del script.
+
 ### 2026-11-26 · sesión 2 (tarde) · fusión de PROTEUS
 - Descubierto: PROTEUS tenía abierta la rama `LRH6979` del 20/11, 10 commits por detrás de `main`. El
   usuario fusionó `main` resolviendo conflictos (su versión gana donde ambos tocaron). El equipo
