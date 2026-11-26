@@ -48,7 +48,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 9. No escribas en PROTEUS ni en Figma salvo que te lo pidan expresamente.
 10. No hagas `git push`: lo hace el humano.
 11. Una funcionalidad a la vez (WIP = 1). No empieces otra sin cerrar la anterior.
-12. ADR-005 y ADR-006 mandan sobre `docs/requisitos.md` mientras PROTEUS no se actualice.
+12. Si `docs/requisitos.md` y un ADR discrepan, avisa: PROTEUS se alineó con ADR-005/006 el 26/11/2026.
 
 ## Definition of Done de una funcionalidad
 1. Cada `step` de la funcionalidad tiene un test que lo cubre y nombra su id (p. ej. `env-01`).

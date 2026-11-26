@@ -29,7 +29,7 @@ DOC_ANALISIS = "MwM7Buw8DVdi"
 
 # Casos de uso fuera del alcance del MVP (ver docs/decisiones/ADR-004-alcance.md)
 CU_FUERA = {"CU-016", "CU-017"}
-REQ_FUERA = {"RQF-002", "RINT-002", "RINT-003", "RINT-004"}
+REQ_FUERA = {"RQF-002", "RINT-002", "RINT-003"}  # RINT-004: con catálogo de prueba (ADR-006)
 
 
 # --------------------------------------------------------------------------- cliente MCP mínimo
@@ -223,26 +223,8 @@ def requisitos_md(ers: Nodo) -> str:
         "> MADEJA IR. **No editar a mano**: cambiar en PROTEUS y volver a exportar.",
         "> Los IDs (CU-xxx, REGN-xxx…) son los de PROTEUS; citarlos en tests y commits.",
         "",
-        "## Equivalencia de códigos",
-        "",
-        "Los textos (sobre todo el Documento de Análisis y las dependencias de los CU) citan las",
-        "reglas con una numeración antigua **RN-xx** y los requisitos como **RF-xx**. En código,",
-        "tests y commits se usan **siempre los códigos de PROTEUS** (REGN-0xx, RQF-0xx).",
-        "",
-        "| Antiguo | PROTEUS | | Antiguo | PROTEUS |",
-        "|---|---|---|---|---|",
-        "| RN-01 | REGN-001 Fecha límite de uso | | RN-11 | REGN-010 Existencias en unidades |",
-        "| RN-02 | REGN-002 Caducidad por envase | | RN-12 | REGN-011 Trazabilidad por lote |",
-        "| RN-03 | REGN-003 Registro de control | | RN-13 | REGN-012 Compra sugerida |",
-        "| RN-04 | REGN-004 Estado de los envases | | RN-14 | REGN-013 Envase abierto |",
-        "| RN-05 | REGN-005 Prohibición de uso | | RN-15 | REGN-014 Stock mínimo por grupo |",
-        "| RN-07 | REGN-006 Producto preferido | | RN-16 | REGN-015 Registro de pedidos |",
-        "| RN-08 | REGN-007 Pedido mínimo | | RN-17 | REGN-016 Coherencia lote-línea |",
-        "| RN-09 | REGN-008 Sugerencia no vinculante | | RN-18 | REGN-017 Agrupación de pedidos |",
-        "| RN-10 | REGN-009 Registro por QR | | RF-nn | RQF-0nn |",
-        "",
-        "(Deducida comparando los textos; RN-06 no aparece. Algunas citas internas de los propios",
-        "REGN usan otra numeración: ante la duda, manda el contenido de la regla.)",
+        "Todas las citas usan ya los códigos de PROTEUS (REGN, RQF, RQNF, RINT, OBJN): la",
+        "numeración antigua (RN-xx, RF-xx…) se sustituyó en PROTEUS el 26/11/2026 (ADR-005).",
         "",
         "## Alcance",
         "",

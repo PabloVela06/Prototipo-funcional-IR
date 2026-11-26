@@ -24,7 +24,7 @@ Figma: **"Clínica Velázquez · Control de caducidades · Iteración 1"**, file
 | 05 | Caducidades | `3:508` | `/caducidades` | CU-005, CU-006; inicio de CU-004 | Sí |
 | 06 | Compra sugerida | `3:688` | `/compra-sugerida` | CU-009, CU-014 | Sí (simplificada) |
 | 07 | Pedidos | `4:584` | `/pedidos` | CU-013 | Sí |
-| 08 | Proveedores | `4:806` | `/proveedores` | CU-012 | Sí |
+| 08 | Proveedores | `4:806` | `/proveedores` | CU-012, CU-018 | Sí (sin pedido mínimo: ADR-006) |
 | 09 | Catálogo | `5:756` | `/catalogo` | CU-008, CU-011, CU-015 | Sí |
 | 10 | Perfil | `5:1015` | `/perfil` | apoyo a CU-005/CU-007 | Sí |
 | 11 | Grupo funcional | `15:1147` | `/grupos/{id}` | CU-008, CU-011, CU-015 | Sí |
@@ -41,9 +41,9 @@ Figma: **"Clínica Velázquez · Control de caducidades · Iteración 1"**, file
 | Escanear QR | `105:975` | 04 | CU-001 | No (botón deshabilitado) |
 | Entrada sin pedido | `105:1014` | 04 | CU-001 | Sí |
 | Nuevo proveedor | `105:1249` | 08 | CU-012 | Sí |
-| Editar proveedor | `105:1284` | 08 | — | Sí (ADR-005) |
+| Editar proveedor | `105:1284` | 08 | CU-018 | Sí |
 | Nuevo grupo | `105:1199` | 09 | CU-015 | Sí |
-| Nueva marca | `105:1214` | 09 | — | Sí (ADR-005) |
+| Nueva marca | `105:1214` | 09 | CU-019 | Sí |
 | Eliminar grupo | `105:1172` | 11 | CU-015 | Sí |
 
 ## Componentes (página "Componentes", `1:29`)

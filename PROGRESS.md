@@ -17,8 +17,8 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` y `make e2e` en verde.
   Harness completo; hooks de inicio verificados en una sesión nueva (otro modelo recibió entorno,
   estado y contrato sin historial).
-- **Siguiente paso:** aplicar al contrato y a PROTEUS las decisiones de la sesión 2 (lista en
-  "Pendiente de aplicar"), con permiso del usuario. Después, terminar la prueba de arranque en frío
+- **Siguiente paso:** aplicar al contrato las decisiones de la sesión 2 (lista en "Pendiente de
+  aplicar"), con permiso del usuario. Después, terminar la prueba de arranque en frío
   en una sesión nueva (qué es el sistema, cómo se ejecuta, cómo se verifica) y, si pasa, empezar
   `base-01`: menú lateral y cabecera desde los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en
   `templates/base.html` y `templates/components/`.
@@ -27,8 +27,8 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   1. Contrato (`feature_list.json`, cambio humano): `prov-01` sin pedido mínimo; `compra-01`/`compra-02`
      con precios, pedido mínimo y gastos de envío del catálogo de prueba (ADR-006); `alert-04` con
      "solo el umbral más próximo" (ADR-005 §7); umbral 0 = caducado.
-  2. PROTEUS (lo pide el usuario; cada escritura con confirmación): ver ADR-005, columna "Cambio en
-     PROTEUS". Después, regenerar `docs/` con `uv run python scripts/exportar_proteus.py`.
+  2. Figma: la pantalla 08 y los diálogos Nuevo/Editar proveedor aún muestran el pedido mínimo;
+     el equipo debe quitarlo del diseño (ADR-006). No bloquea hasta `prov-01`.
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -61,7 +61,11 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - Hecho: `PROGRESS.md` reestructurado (reglas de escritura en comentario, bloqueos separados de
   preguntas, estado sin inventario).
 - Hecho: el usuario resolvió las 4 preguntas abiertas y las 6 inconsistencias (ADR-005 aceptada,
-  ADR-006 nueva). Quedan por aplicar al contrato y a PROTEUS.
+  ADR-006 nueva). Aplicado en PROTEUS: umbrales 30/15/3/0 (RQNF-001, REST-007, RQF-012, RINT-001,
+  pantallas 01 y 10), solo el umbral más próximo (CU-005), REST-003/008/009 reescritas, pedido mínimo
+  fuera del registro de proveedores (RQF-014, CU-012, pantalla 08, diálogos), CU-018 y CU-019 nuevos,
+  183 citas antiguas en 36 artefactos sustituidas por códigos actuales. `docs/` regenerado.
+  Pendiente: contrato.
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 

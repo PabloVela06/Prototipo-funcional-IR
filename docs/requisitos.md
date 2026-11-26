@@ -1,33 +1,15 @@
 # Requisitos del MVP (instantánea de PROTEUS)
 
-> Generado por `scripts/exportar_proteus.py` el 25/11/2026 desde el ERS de
+> Generado por `scripts/exportar_proteus.py` el 26/11/2026 desde el ERS de
 > MADEJA IR. **No editar a mano**: cambiar en PROTEUS y volver a exportar.
 > Los IDs (CU-xxx, REGN-xxx…) son los de PROTEUS; citarlos en tests y commits.
 
-## Equivalencia de códigos
-
-Los textos (sobre todo el Documento de Análisis y las dependencias de los CU) citan las
-reglas con una numeración antigua **RN-xx** y los requisitos como **RF-xx**. En código,
-tests y commits se usan **siempre los códigos de PROTEUS** (REGN-0xx, RQF-0xx).
-
-| Antiguo | PROTEUS | | Antiguo | PROTEUS |
-|---|---|---|---|---|
-| RN-01 | REGN-001 Fecha límite de uso | | RN-11 | REGN-010 Existencias en unidades |
-| RN-02 | REGN-002 Caducidad por envase | | RN-12 | REGN-011 Trazabilidad por lote |
-| RN-03 | REGN-003 Registro de control | | RN-13 | REGN-012 Compra sugerida |
-| RN-04 | REGN-004 Estado de los envases | | RN-14 | REGN-013 Envase abierto |
-| RN-05 | REGN-005 Prohibición de uso | | RN-15 | REGN-014 Stock mínimo por grupo |
-| RN-07 | REGN-006 Producto preferido | | RN-16 | REGN-015 Registro de pedidos |
-| RN-08 | REGN-007 Pedido mínimo | | RN-17 | REGN-016 Coherencia lote-línea |
-| RN-09 | REGN-008 Sugerencia no vinculante | | RN-18 | REGN-017 Agrupación de pedidos |
-| RN-10 | REGN-009 Registro por QR | | RF-nn | RQF-0nn |
-
-(Deducida comparando los textos; RN-06 no aparece. Algunas citas internas de los propios
-REGN usan otra numeración: ante la duda, manda el contenido de la regla.)
+Todas las citas usan ya los códigos de PROTEUS (REGN, RQF, RQNF, RINT, OBJN): la
+numeración antigua (RN-xx, RF-xx…) se sustituyó en PROTEUS el 26/11/2026 (ADR-005).
 
 ## Alcance
 
-Fuera del MVP (ver `docs/decisiones/ADR-004-alcance.md`): CU-016, CU-017, RINT-002, RINT-003, RINT-004, RQF-002.
+Fuera del MVP (ver `docs/decisiones/ADR-004-alcance.md`): CU-016, CU-017, RINT-002, RINT-003, RQF-002.
 
 ## Objetivos de negocio
 
@@ -40,7 +22,7 @@ Fuera del MVP (ver `docs/decisiones/ADR-004-alcance.md`): CU-016, CU-017, RINT-0
 ## Actores del sistema
 
 - **ACT-001 · Podólogo**: Usuario único del sistema (Rafael Velázquez). Da de alta, modifica y elimina productos, registra proveedores, organiza los grupos funcionales, registra entradas, aperturas y retiradas, consulta el inventario, establece sus preferencias y su stock mínimo, y revisa y acepta las compras sugeridas.
-- **ACT-002 · Tiempo**: Representa la revisión periódica y automática del inventario que el sistema realiza sin intervención del usuario (RNF.02, REST-004).
+- **ACT-002 · Tiempo**: Representa la revisión periódica y automática del inventario que el sistema realiza sin intervención del usuario (RQNF-001, REST-004).
 
 ## Casos de uso
 
@@ -56,7 +38,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, OBJ-02, RF-02, RF-03, RF-10, RN.02, RN-10, RN-11, RN-12, RN-16, RN-17, RI-02
+**Dependencias:** OBJN-001, OBJN-002, RQF-002, RQF-003, RQF-010, REGN-002, REGN-009, REGN-010, REGN-011, REGN-015, REGN-016, RINT-002
 
 **Precondición:** Existe al menos un pedido sin fecha de entrega (pendiente de recibir).
 
@@ -94,7 +76,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: El código QR es una vía opcional (RN-10). Falta confirmar con Rafael si un mismo pedido puede llegar en varios envíos.
+> Comentario del equipo: El código QR es una vía opcional (REGN-009). Falta confirmar con Rafael si un mismo pedido puede llegar en varios envíos.
 
 ### CU-002 · Consultar el inventario
 
@@ -108,7 +90,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, OBJ-02, RF-08, RF-09, RF-21, RN.03, RNF.07
+**Dependencias:** OBJN-001, OBJN-002, RQF-008, RQF-009, RQF-021, REGN-003, RQNF-008
 
 **Precondición:** Ninguna.
 
@@ -129,7 +111,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: Incluye el listado de próximas caducidades (RF-09), que es el registro exigible en una inspección (RN.03).
+> Comentario del equipo: Incluye el listado de próximas caducidades (RQF-009), que es el registro exigible en una inspección (REGN-003).
 
 ### CU-003 · Registrar la apertura de un envase
 
@@ -143,7 +125,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, RF-04, RF-05, RN.01, RN-14
+**Dependencias:** OBJN-001, RQF-004, RQF-005, REGN-001, REGN-013
 
 **Precondición:** El producto tiene al menos un envase en stock sin fecha de apertura.
 
@@ -168,7 +150,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: RF-04 habla de registrar el periodo de validez al abrir, pero el modelo conceptual lo guarda en el producto, por lo que aquí solo se registra la fecha de apertura.
+> Comentario del equipo: RQF-004 habla de registrar el periodo de validez al abrir, pero el modelo conceptual lo guarda en el producto, por lo que aquí solo se registra la fecha de apertura.
 
 ### CU-004 · Registrar la retirada de un envase
 
@@ -182,7 +164,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, OBJ-02, RF-07, RF-10, RN.04, RN-05, RN-11
+**Dependencias:** OBJN-001, OBJN-002, RQF-007, RQF-010, REGN-004, REGN-005, REGN-010
 
 **Precondición:** El producto tiene al menos un envase en stock.
 
@@ -206,7 +188,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: El consumo completo es una retirada con motivo «agotado» (RN.04), y el mismo caso de uso cubre la retirada de envases caducados o deteriorados.
+> Comentario del equipo: El consumo completo es una retirada con motivo «agotado» (REGN-004), y el mismo caso de uso cubre la retirada de envases caducados o deteriorados.
 
 ### CU-005 · Avisar de la proximidad de caducidad
 
@@ -220,7 +202,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, RF-05, RF-12, RF-18, RN.01, RNF.02, RNF.06, RI-01, REST-007
+**Dependencias:** OBJN-001, RQF-005, RQF-012, RQF-018, REGN-001, RQNF-001, RQNF-004, RINT-001, REST-007
 
 **Precondición:** El usuario tiene un correo electrónico registrado.
 
@@ -228,7 +210,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 1. **Tiempo** inicia la revisión diaria del inventario.
 2. **El sistema** calcula la fecha límite de uso de cada envase en stock.
-3. **El sistema** selecciona los envases que han alcanzado un umbral de 30, 15 o 3 días hasta su fecha límite de uso y de cuyo umbral todavía no ha avisado.
+3. **El sistema** selecciona los envases que han alcanzado un umbral de 30, 15 o 3 días hasta su fecha límite de uso y de cuyo umbral todavía no ha avisado. Si un envase ha alcanzado varios umbrales desde la última revisión, solo se considera el más próximo a la fecha límite de uso. El umbral de 0 días (envase caducado) lo trata CU-006.
    - *Excepción «Sin umbrales nuevos»*: si ningún envase ha alcanzado un umbral nuevo:
      - **El sistema** no envía ningún correo.
      - …y termina.
@@ -243,7 +225,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: Quien inicia el caso de uso es el sistema por tiempo, no el podólogo. El paso 3 dice «ha alcanzado un umbral» y no «faltan exactamente 30 días», para que un aviso no se pierda si el equipo estuvo apagado (RNF.06).
+> Comentario del equipo: Quien inicia el caso de uso es el sistema por tiempo, no el podólogo. El paso 3 dice «ha alcanzado un umbral» y no «faltan exactamente 30 días», para que un aviso no se pierda si el equipo estuvo apagado (RQNF-004).
 
 ### CU-006 · Detectar envases caducados
 
@@ -257,7 +239,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-01, RF-06, RN.04, RN-05, RNF.02, RI-01
+**Dependencias:** OBJN-001, RQF-006, REGN-004, REGN-005, RQNF-001, RINT-001
 
 **Precondición:** El usuario tiene un correo electrónico registrado.
 
@@ -279,7 +261,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: La caducidad se controla por envase (RN.02), no por producto. El sistema no retira el envase por sí mismo, porque la retirada física la hace el podólogo.
+> Comentario del equipo: La caducidad se controla por envase (REGN-002), no por producto. El sistema no retira el envase por sí mismo, porque la retirada física la hace el podólogo.
 
 ### CU-007 · Avisar de stock bajo
 
@@ -293,7 +275,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-02, RF-11, RF-13, RF-18, RN-15, RNF.02, RI-01
+**Dependencias:** OBJN-002, RQF-011, RQF-013, RQF-018, REGN-014, RQNF-001, RINT-001
 
 **Precondición:** El usuario tiene un correo electrónico registrado y al menos un grupo funcional tiene stock mínimo.
 
@@ -316,7 +298,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: El stock mínimo es del grupo funcional, no del producto (RN-15). El podólogo lo establece en CU-011 (RF-11).
+> Comentario del equipo: El stock mínimo es del grupo funcional, no del producto (REGN-014). El podólogo lo establece en CU-011 (RQF-011).
 
 ### CU-008 · Establecer el producto preferido de un grupo funcional
 
@@ -330,7 +312,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-03, RF-15, RN-07
+**Dependencias:** OBJN-003, RQF-015, REGN-006
 
 **Precondición:** Existe al menos un grupo funcional con productos.
 
@@ -351,7 +333,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: high · Urgencia: low*
 
-> Comentario del equipo: Rafael confirmó que su preferencia es de marca y no de proveedor; como cada producto pertenece a una marca, elegir el producto preferido fija también la marca. Solo puede elegirse un producto del propio grupo (RN-07).
+> Comentario del equipo: Rafael confirmó que su preferencia es de marca y no de proveedor; como cada producto pertenece a una marca, elegir el producto preferido fija también la marca. Solo puede elegirse un producto del propio grupo (REGN-006).
 
 ### CU-009 · Generar una compra sugerida
 
@@ -365,7 +347,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
 
-**Dependencias:** OBJ-03, OBJ-04, RF-14, RF-16, RF-18, RN-07, RN-08, RN-09, RN-13, RNF 05, RI-05, REST-002
+**Dependencias:** OBJN-003, OBJN-004, RQF-014, RQF-016, RQF-018, REGN-006, REGN-007, REGN-008, REGN-012, RQNF-006, RINT-004, REST-002
 
 **Precondición:** Hay al menos un proveedor registrado con la URL de su página web.
 
@@ -401,7 +383,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: medium*
 
-> Comentario del equipo: Sustituye a «Cliente solicita el diseño de un pedido personalizado». El sistema nunca compra por sí mismo (RN-09, REST-002). Los precios no se guardan por proveedor: el sistema los lee de la página web de cada proveedor, a partir de la URL registrada en CU-012, cada vez que genera una sugerencia (RI-05), y solo los conserva en las líneas del pedido que se registra en CU-014. REST-003 dice que los precios se introducen a mano y habría que corregirla. Queda por decidir cómo se obtienen los gastos de envío de cada proveedor y si sus páginas permiten leer los precios de forma automática. La revisión, la modificación y la aceptación de la sugerencia se describen en CU-014.
+> Comentario del equipo: Sustituye a «Cliente solicita el diseño de un pedido personalizado». El sistema nunca compra por sí mismo (REGN-008, REST-002). Ningún dato del proveedor que cambie con el tiempo se guarda: el sistema lee de la página web de cada proveedor, a partir de la URL registrada en CU-012, los precios y la disponibilidad de los productos, el pedido mínimo y los gastos de envío, cada vez que genera una sugerencia (RINT-004, REST-003). Los precios solo se conservan en las líneas del pedido que se registra en CU-014. En la versión definitiva la lectura de las páginas la hará un agente de IA; el prototipo usa datos de prueba. La revisión, la modificación y la aceptación de la sugerencia se describen en CU-014.
 
 ### CU-010 · Dar de alta un producto
 
@@ -415,7 +397,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-01, OBJ-02, RF-01, RF-04, RF-21, RN-11, CU-015
+**Dependencias:** OBJN-001, OBJN-002, RQF-001, RQF-004, RQF-021, REGN-010, CU-015
 
 **Precondición:** Existe al menos un grupo funcional.
 
@@ -449,7 +431,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: Sin este caso de uso no puede registrarse ninguna entrada (CU-001). El nombre, la marca, el grupo funcional y las unidades por envase son obligatorios; el periodo de validez tras la apertura (RF-04) y la temperatura máxima (RF-21) son opcionales, porque no todos los productos los tienen (RN.01).
+> Comentario del equipo: Sin este caso de uso no puede registrarse ninguna entrada (CU-001). El nombre, la marca, el grupo funcional y las unidades por envase son obligatorios; el periodo de validez tras la apertura (RQF-004) y la temperatura máxima (RQF-021) son opcionales, porque no todos los productos los tienen (REGN-001).
 
 ### CU-011 · Establecer el stock mínimo de un grupo funcional
 
@@ -463,7 +445,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-02, RF-11, RF-13, RN-11, RN-15
+**Dependencias:** OBJN-002, RQF-011, RQF-013, REGN-010, REGN-014
 
 **Precondición:** Existe al menos un grupo funcional.
 
@@ -493,7 +475,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: medium*
 
-> Comentario del equipo: CU-007 no puede avisar de stock bajo mientras el grupo no tenga stock mínimo. La cantidad se expresa en unidades sueltas y no en envases (RN-11). También podría pedirse al crear un grupo (CU-015); se mantiene aparte porque es la configuración que activa CU-007.
+> Comentario del equipo: CU-007 no puede avisar de stock bajo mientras el grupo no tenga stock mínimo. La cantidad se expresa en unidades sueltas y no en envases (REGN-010). También podría pedirse al crear un grupo (CU-015); se mantiene aparte porque es la configuración que activa CU-007.
 
 ### CU-012 · Registrar un proveedor
 
@@ -507,7 +489,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-04, RF-14, RN-08
+**Dependencias:** OBJN-004, RQF-014, REGN-007
 
 **Precondición:** Ninguna.
 
@@ -517,10 +499,10 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
    - *Excepción «Cancelación»*: si en cualquier paso, el actor Podólogo cancela la operación:
      - **El sistema** no registra nada.
      - …y termina.
-2. **El sistema** solicita el nombre, el correo, el teléfono, la URL y el importe de pedido mínimo para no pagar gastos de envío.
+2. **El sistema** solicita el nombre, el correo, el teléfono y la URL de la página web del proveedor.
 3. **Podólogo** proporciona los datos del proveedor.
-   - *Excepción «Datos opcionales sin indicar»*: si el actor Podólogo no indica el correo, el teléfono, el importe de pedido mínimo o la URL:
-     - **El sistema** deja en blanco el correo o el teléfono, considera que el proveedor no tiene mínimo si no se indica el importe y, si falta la URL, avisa de que no podrá incluirse en las compras sugeridas (CU-009).
+   - *Excepción «Datos opcionales sin indicar»*: si el actor Podólogo no indica el correo, el teléfono o la URL:
+     - **El sistema** deja en blanco el correo o el teléfono y, si falta la URL, avisa de que no podrá incluirse en las compras sugeridas (CU-009), porque sus precios, su pedido mínimo y sus gastos de envío se leen de su página web.
      - …y continúa el caso de uso.
 4. **El sistema** comprueba que los datos son válidos y que no existe otro proveedor con el mismo nombre.
    - *Excepción «Datos incorrectos»*: si falta el nombre o el correo o la URL no tienen un formato válido:
@@ -537,7 +519,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: medium*
 
-> Comentario del equipo: CU-009 necesita al menos un proveedor registrado con URL, porque lee los precios de su página web (RI-05). El precio de los productos no se registra aquí ni se guarda por proveedor. RF-14 tampoco incluye los gastos de envío de cada proveedor, que CU-009 necesita calcular. Ningún requisito cubre modificar o eliminar un proveedor.
+> Comentario del equipo: CU-009 necesita al menos un proveedor registrado con URL, porque lee de su página web los precios y la disponibilidad de los productos, el pedido mínimo y los gastos de envío (RINT-004). Ninguno de esos datos se registra aquí (REST-003). La modificación de los datos de un proveedor se describe en CU-018. Ningún requisito cubre eliminar un proveedor.
 
 ### CU-013 · Consultar el historial de pedidos
 
@@ -551,7 +533,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-04, RF-20, RN-16, RN-18
+**Dependencias:** OBJN-004, RQF-020, REGN-015, REGN-017
 
 **Precondición:** Ninguna.
 
@@ -575,7 +557,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: high · Urgencia: low*
 
-> Comentario del equipo: Cubre el historial centralizado de RF-20. Una compra es el conjunto de pedidos con la misma fecha de realización (RN-18); el modelo conceptual no tiene una clase Compra, por lo que el sistema la obtiene agrupando pedidos. Desde aquí no se modifican ni se borran pedidos, porque su precio queda congelado al registrarlos (RN-16).
+> Comentario del equipo: Cubre el historial centralizado de RQF-020. Una compra es el conjunto de pedidos con la misma fecha de realización (REGN-017); el modelo conceptual no tiene una clase Compra, por lo que el sistema la obtiene agrupando pedidos. Desde aquí no se modifican ni se borran pedidos, porque su precio queda congelado al registrarlos (REGN-015).
 
 ### CU-014 · Aceptar o modificar una compra sugerida
 
@@ -589,7 +571,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-03, OBJ-04, RF-16, RF-17, RN-08, RN-09, RN-16, RN-18, REST-002, CU-009
+**Dependencias:** OBJN-003, OBJN-004, RQF-016, RQF-017, REGN-007, REGN-008, REGN-015, REGN-017, REST-002, CU-009
 
 **Precondición:** El sistema ha mostrado una compra sugerida (CU-009).
 
@@ -626,7 +608,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: critical · Urgencia: medium*
 
-> Comentario del equipo: Recoge la revisión y la aceptación que antes formaban parte de CU-009. La sugerencia nunca se impone (RN-09, RF-17). RN-16 habla de «aceptar y pagar»; el sistema no gestiona el pago ni realiza el pedido (REST-002), solo lo registra. La sugerencia no se guarda: si el podólogo sale sin aceptarla, se pierde y se genera de nuevo con CU-009. Si debe poder retomarse más tarde, el modelo necesitaría una clase para las sugerencias.
+> Comentario del equipo: Recoge la revisión y la aceptación que antes formaban parte de CU-009. La sugerencia nunca se impone (REGN-008, RQF-017). REGN-015 habla de «aceptar y pagar»; el sistema no gestiona el pago ni realiza el pedido (REST-002), solo lo registra. La sugerencia no se guarda: si el podólogo sale sin aceptarla, se pierde y se genera de nuevo con CU-009. Si debe poder retomarse más tarde, el modelo necesitaría una clase para las sugerencias.
 
 ### CU-015 · Gestionar los grupos funcionales
 
@@ -640,7 +622,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 **Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
 
-**Dependencias:** OBJ-02, OBJ-03, RF-11, RF-15, RN-07, RN-15, CU-008, CU-011
+**Dependencias:** OBJN-002, OBJN-003, RQF-011, RQF-015, REGN-006, REGN-014, CU-008, CU-011
 
 **Precondición:** Ninguna.
 
@@ -682,26 +664,102 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: high · Urgencia: medium*
 
-> Comentario del equipo: Ningún requisito funcional describe esta gestión: RF-11 y RF-15 dan por hecho que los grupos existen, y conviene añadir un requisito al apartado 6.3. Cada producto pertenece a un único grupo, así que quitar un producto de un grupo equivale a trasladarlo a otro. Si un producto pudiera quedar sin grupo, habría que revisar el modelo. El stock mínimo del grupo se fija con CU-011 y su producto preferido con CU-008.
+> Comentario del equipo: Ningún requisito funcional describe esta gestión: RQF-011 y RQF-015 dan por hecho que los grupos existen, y conviene añadir un requisito al apartado 6.3. Cada producto pertenece a un único grupo, así que quitar un producto de un grupo equivale a trasladarlo a otro. Si un producto pudiera quedar sin grupo, habría que revisar el modelo. El stock mínimo del grupo se fija con CU-011 y su producto preferido con CU-008.
 
 ### CU-016 · Modificar un producto *(fuera del MVP)*
 
 ### CU-017 · Eliminar un producto *(fuera del MVP)*
 
+### CU-018 · Modificar un proveedor
+
+El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera cambiar los datos de contacto de un proveedor registrado.
+
+**Rendimiento:** Paso 6: menos de 1 segundo.
+
+**Frecuencia:** Ocasional.
+
+**Realizaciones simultáneas:** 1
+
+**Dependencias:** RQF-014, REST-003, RINT-004, CU-012
+
+**Precondición:** Existe al menos un proveedor registrado.
+
+**Secuencia normal:**
+
+1. **Podólogo** solicita al sistema modificar los datos de un proveedor.
+   - *Excepción «Cancelación»*: si en cualquier paso, el actor Podólogo cancela la operación:
+     - **El sistema** no modifica nada.
+     - …y termina.
+2. **El sistema** muestra los proveedores registrados.
+3. **Podólogo** selecciona el proveedor que quiere modificar.
+4. **El sistema** muestra el nombre, el correo, el teléfono y la URL de la página web del proveedor, listos para modificarse.
+5. **Podólogo** modifica los datos del proveedor y confirma los cambios.
+6. **El sistema** comprueba que los datos son válidos y que ningún otro proveedor tiene el mismo nombre, y registra los cambios.
+   - *Excepción «Datos incorrectos»*: si falta el nombre o el correo o la URL no tienen un formato válido:
+     - **El sistema** indica los campos incorrectos.
+     - …y continúa el caso de uso.
+   - *Excepción «Nombre en uso»*: si otro proveedor registrado tiene el mismo nombre:
+     - **El sistema** informa de que ya existe otro proveedor con ese nombre y mantiene los datos anteriores.
+     - …y continúa el caso de uso.
+7. **El sistema** informa de que los datos del proveedor se han guardado correctamente.
+
+**Postcondición:** El proveedor tiene sus datos de contacto actualizados. Sus pedidos registrados no cambian.
+
+*Importancia: medium · Urgencia: low*
+
+> Comentario del equipo: Cubre el diálogo «Editar proveedor» de la pantalla 08, que no tenía caso de uso. Solo se modifican los datos de contacto: el pedido mínimo, los gastos de envío y los precios se leen de la página web del proveedor (REST-003).
+
+### CU-019 · Registrar una marca
+
+El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera registrar una marca nueva desde el catálogo.
+
+**Rendimiento:** Paso 4: menos de 1 segundo.
+
+**Frecuencia:** Ocasional (al configurar el sistema).
+
+**Realizaciones simultáneas:** 1
+
+**Dependencias:** RQF-001, RQF-019, CU-010
+
+**Precondición:** Ninguna.
+
+**Secuencia normal:**
+
+1. **Podólogo** solicita al sistema registrar una marca.
+   - *Excepción «Cancelación»*: si en cualquier paso, el actor Podólogo cancela la operación:
+     - **El sistema** no registra nada.
+     - …y termina.
+2. **El sistema** solicita el nombre de la marca.
+3. **Podólogo** indica el nombre de la marca y confirma.
+4. **El sistema** comprueba que el nombre no está vacío y que no existe otra marca con ese nombre, y registra la marca.
+   - *Excepción «Nombre vacío»*: si el actor Podólogo no indica ningún nombre:
+     - **El sistema** marca el nombre como campo obligatorio y vuelve a solicitarlo.
+     - …y continúa el caso de uso.
+   - *Excepción «Marca duplicada»*: si ya existe una marca con ese nombre:
+     - **El sistema** informa de que ya existe una marca con ese nombre y no registra una segunda.
+     - …y termina.
+5. **El sistema** informa de que la marca se ha registrado y la muestra en la fila de marcas del catálogo.
+
+**Postcondición:** La marca está registrada y puede asignarse a productos (CU-010) y consultarse en el catálogo (RQF-019).
+
+*Importancia: medium · Urgencia: low*
+
+> Comentario del equipo: Cubre el diálogo «Nueva marca» de la pantalla 09, que no tenía caso de uso. También puede registrarse una marca durante el alta de un producto (CU-010, excepción «Marca no registrada»).
+
 ## Reglas de negocio
 
 - **REGN-001 · Fecha límite uso de envase**: La fecha límite de uso de un envase es la más próxima entre la fecha de caducidad de su lote y la fecha de apertura más el periodo de validez tras la apertura. Si el envase no está abierto o el producto no tiene periodo de validez, es la fecha de caducidad.
-- **REGN-002 · Control caducidad por envase**: La caducidad se controla por envase, no por unidad. Un lote pertenece a un único producto y todos sus envases comparten fecha de caducidad. Un mismo producto puede tener envases de varios lotes. Las existencias, en cambio, se cuentan en unidades (RN-10).
+- **REGN-002 · Control caducidad por envase**: La caducidad se controla por envase, no por unidad. Un lote pertenece a un único producto y todos sus envases comparten fecha de caducidad. Un mismo producto puede tener envases de varios lotes. Las existencias, en cambio, se cuentan en unidades (REGN-010).
 - **REGN-003 · Registro de control de caducidades**: La clínica debe poder mostrar en una inspección un registro de control de caducidad actualizado de todo lo que tiene en stock.
 - **REGN-004 · Estado de los envases**: Un envase está siempre en uno de estos estados: «en stock» o «fuera de stock». Cuando sale del stock, se registra la causa en el motivo de retirada: caducado (ha superado su fecha límite de uso, ya sea por caducidad o por haber superado su validez tras la apertura), deterioro o agotado (consumo completo).
-- **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RF-06, RF-07, OBJ-01.
+- **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RQF-006, RQF-007, OBJN-001.
 - **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato. El producto preferido debe pertenecer a ese grupo funcional.
-- **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RF-14, RF-16, OBJ-03.
-- **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RF-17.
-- **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RF-01, RF-02.
+- **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RQF-014, RQF-016, OBJN-003.
+- **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RQF-017.
+- **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RQF-001, RQF-002.
 - **REGN-010 · Existencias en unidades**: Las existencias de un producto se cuentan en unidades: número de envases en stock × unidades por envase. Al entrar un lote se suman sus envases × unidades por envase; al salir un envase se restan sus unidades por envase. Nunca pueden ser negativas
-- **REGN-011 · Trazabilidad por lote**: Toda entrada se asocia a un lote con su fecha de caducidad. Un mismo producto puede tener varios lotes con fechas distintas. Relacionado con: RF-03.
-- **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (RN-14) y los productos con envases de caducidad próxima.
+- **REGN-011 · Trazabilidad por lote**: Toda entrada se asocia a un lote con su fecha de caducidad. Un mismo producto puede tener varios lotes con fechas distintas. Relacionado con: RQF-003.
+- **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (REGN-014) y los productos con envases de caducidad próxima.
 - **REGN-013 · Envase abierto**: Para un mismo multidosis, habiendo otro abierto, el sistema notifica que existe otro envase abierto, aunque no prohíbe abrir el segundo.
 - **REGN-014 · Stock mínimo por grupo**: Cada grupo funcional tiene un stock mínimo en unidades. El grupo tiene stock bajo cuando la suma de las existencias de sus productos baja de ese mínimo
 - **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
@@ -711,17 +769,17 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ## Requisitos funcionales
 
 - **REGN-001 · Fecha límite uso de envase**: La fecha límite de uso de un envase es la más próxima entre la fecha de caducidad de su lote y la fecha de apertura más el periodo de validez tras la apertura. Si el envase no está abierto o el producto no tiene periodo de validez, es la fecha de caducidad.
-- **REGN-002 · Control caducidad por envase**: La caducidad se controla por envase, no por unidad. Un lote pertenece a un único producto y todos sus envases comparten fecha de caducidad. Un mismo producto puede tener envases de varios lotes. Las existencias, en cambio, se cuentan en unidades (RN-10).
+- **REGN-002 · Control caducidad por envase**: La caducidad se controla por envase, no por unidad. Un lote pertenece a un único producto y todos sus envases comparten fecha de caducidad. Un mismo producto puede tener envases de varios lotes. Las existencias, en cambio, se cuentan en unidades (REGN-010).
 - **REGN-003 · Registro de control de caducidades**: La clínica debe poder mostrar en una inspección un registro de control de caducidad actualizado de todo lo que tiene en stock.
 - **REGN-004 · Estado de los envases**: Un envase está siempre en uno de estos estados: «en stock» o «fuera de stock». Cuando sale del stock, se registra la causa en el motivo de retirada: caducado (ha superado su fecha límite de uso, ya sea por caducidad o por haber superado su validez tras la apertura), deterioro o agotado (consumo completo).
-- **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RF-06, RF-07, OBJ-01.
+- **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RQF-006, RQF-007, OBJN-001.
 - **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato. El producto preferido debe pertenecer a ese grupo funcional.
-- **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RF-14, RF-16, OBJ-03.
-- **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RF-17.
-- **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RF-01, RF-02.
+- **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RQF-014, RQF-016, OBJN-003.
+- **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RQF-017.
+- **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RQF-001, RQF-002.
 - **REGN-010 · Existencias en unidades**: Las existencias de un producto se cuentan en unidades: número de envases en stock × unidades por envase. Al entrar un lote se suman sus envases × unidades por envase; al salir un envase se restan sus unidades por envase. Nunca pueden ser negativas
-- **REGN-011 · Trazabilidad por lote**: Toda entrada se asocia a un lote con su fecha de caducidad. Un mismo producto puede tener varios lotes con fechas distintas. Relacionado con: RF-03.
-- **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (RN-14) y los productos con envases de caducidad próxima.
+- **REGN-011 · Trazabilidad por lote**: Toda entrada se asocia a un lote con su fecha de caducidad. Un mismo producto puede tener varios lotes con fechas distintas. Relacionado con: RQF-003.
+- **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (REGN-014) y los productos con envases de caducidad próxima.
 - **REGN-013 · Envase abierto**: Para un mismo multidosis, habiendo otro abierto, el sistema notifica que existe otro envase abierto, aunque no prohíbe abrir el segundo.
 - **REGN-014 · Stock mínimo por grupo**: Cada grupo funcional tiene un stock mínimo en unidades. El grupo tiene stock bajo cuando la suma de las existencias de sus productos baja de ese mínimo
 - **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
@@ -738,9 +796,9 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **RQF-009 · Listado de próximas caducidades**: El sistema deberá mostrar una lista de productos ordenada de más próxima a más lejana fecha límite de uso.
 - **RQF-010 · Cálculo automático de existencias**: El sistema deberá actualizar las existencias de cada producto a partir de las entradas y salidas registradas.
 - **RQF-011 · Registro de stock mínimo por grupo funcional**: El sistema deberá permitir establecer un stock mínimo, en unidades, para cada grupo funcional.
-- **RQF-012 · Alertas escalonadas de caducidad**: El sistema deberá avisar al podólogo por correo electrónico cuando falte un mes, 15 días y 3 días para la fecha límite de uso de un envase. El último aviso tendrá mayor prioridad que el resto.
+- **RQF-012 · Alertas escalonadas de caducidad**: El sistema deberá avisar al podólogo por correo electrónico cuando falten 30, 15 y 3 días para la fecha límite de uso de un envase, y cuando esta se alcance (0 días, envase caducado). El aviso de 3 días tendrá mayor prioridad que los anteriores.
 - **RQF-013 · Alertas de stock bajo**: El sistema deberá avisar al podólogo cuando la suma de las existencias de los productos de un grupo funcional baje de su stock mínimo.
-- **RQF-014 · Registro de proveedores**: El sistema deberá permitir registrar proveedores con su nombre, correo, teléfono, URL e importe de pedido mínimo para no pagar portes.
+- **RQF-014 · Registro de proveedores**: El sistema deberá permitir registrar proveedores con su nombre, correo, teléfono y la URL de su página web. El importe de pedido mínimo y los gastos de envío no se registran: se obtienen de la página web del proveedor (REST-003, RINT-004).
 - **RQF-015 · Producto preferido**: El sistema deberá permitir elegir, para cada grupo funcional, un producto preferido.
 - **RQF-016 · Compra sugerida a petición**: El sistema deberá generar, cuando el podólogo lo solicite, un pedido sugerido con los productos de los grupos funcionales con stock bajo y los productos con envases de caducidad próxima. Tendrá en cuenta el producto preferido de cada grupo funcional, el pedido mínimo de cada proveedor, el precio total y el número de proveedores.
 - **RQF-017 · Revisión de la sugerencia**: El sistema deberá permitir al podólogo revisar y modificar la compra sugerida antes de aceptarla. La sugerencia nunca se impone.
@@ -751,8 +809,8 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 ## Requisitos no funcionales
 
-- **RQNF-001 · Fiabilidad de las alertas escalonadas**: El sistema debe ser infalible a la hora de calcular las fechas de caducidad y de notificar de manera periódica al usuario mediante avisos al mes, a los 15 días y al límite de la fecha.
-- **RQNF-002 · Integridad de datos críticos**: La base de datos debe almacenar de forma segura y sin pérdida de información todos los datos sensibles del inventario. Esto incluye la correcta preservación de las restricciones de conservación registradas (como temperaturas máximas o necesidad de cadena de frío).
+- **RQNF-001 · Fiabilidad de las alertas escalonadas**: El sistema debe ser infalible a la hora de calcular las fechas límite de uso y de avisar al usuario de manera periódica: a 30, 15 y 3 días de la fecha límite de uso de cada envase, y el día en que se alcanza (0 días, envase caducado).
+- **RQNF-002 · Integridad de datos críticos**: La base de datos debe almacenar de forma segura y sin pérdida de información todos los datos sensibles del inventario. Esto incluye la correcta preservación de la temperatura máxima de conservación registrada para cada producto.
 - **RQNF-003 · Interfaz intuitiva**: El sistema debe contar con una interfaz que agilice su uso y que sea fácil de entender.
 - **RQNF-004 · Automatización**: El sistema debe realizar una monitorización del inventario de manera independiente sin involucrar ninguna acción del usuario.
 - **RQNF-005 · Rendimiento optimizado**: El sistema debe ser capaz de ejecutarse en dispositivos de gama baja sin afectar su rendimiento en la medida de lo posible.
@@ -763,20 +821,20 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ## Restricciones técnicas
 
 - **REST-002 · Compra no automatizada**: El sistema solo sugerirá carritos de compra. La aprobación y el envío del pedido los realizará siempre el podólogo por los canales actuales. No se realizarán compras automáticas.
-- **REST-003 · Datos de proveedores introducidos manualmente**: No se garantiza el acceso por API a los catálogos y precios de los proveedores. Productos, precios, pedidos mínimos y proveedores preferentes se introducirán manualmente en el sistema.
+- **REST-003 · Datos de proveedores obtenidos de su página web**: Los datos de los proveedores que cambian con el tiempo (precio y disponibilidad de cada producto, importe de pedido mínimo y gastos de envío) no se introducen manualmente: se obtienen de la página web de cada proveedor a partir de su URL (RINT-004). En el registro de un proveedor solo se guardan sus datos de contacto.
 - **REST-004 · Alertas automáticas sin intervención del usuario**: Las alertas de caducidad y stock mínimo se generarán de forma automática y periódica, sin que el podólogo tenga que revisar el inventario. El canal de entrega está pendiente de acordar con el cliente.
 - **REST-005 · Control por envase, no por unidad**: El material fungible se controlará por envase completo, no unidad a unidad. La fecha de caducidad es la de la caja y la baja se registra cuando esta se agota.
 - **REST-006 · Una fecha de caducidad por lote**: Un mismo producto puede tener existencias de varios lotes con fechas de caducidad distintas. El sistema deberá registrar y controlar cada lote por separado.
-- **REST-007 · Alertas escalonadas con plazos fijados por el cliente**: Los avisos de caducidad seguirán la secuencia pedida por el cliente: un mes antes, 15 días antes y alerta límite si el producto no se ha repuesto o dado de baja.
-- **REST-008 · Restricciones especiales genéricas**: Las condiciones de conservación se registrarán como un campo genérico de “restricción especial” por producto, y no solo como temperatura. El caso inicial es la temperatura máxima de conservación, y deberá distinguirse además el producto termolábil que requiere cadena de frío.
-- **REST-009 · Productos con distintas marcas y proveedores**: Un mismo producto puede existir en varias marcas y ofrecerlo varios proveedores a precios distintos. El sistema deberá permitir asociar a cada producto su marca y su proveedor preferente, y respetarlos como restricción en las sugerencias de compra.
+- **REST-007 · Alertas escalonadas con plazos fijados por el cliente**: Los avisos de caducidad seguirán la secuencia pedida por el cliente: 30, 15 y 3 días antes de la fecha límite de uso, y aviso de envase caducado al alcanzarla (0 días) si no se ha retirado. Si un envase alcanza varios umbrales a la vez, solo se avisa del más próximo a la fecha límite de uso.
+- **REST-008 · Temperatura máxima como única restricción de conservación**: La única condición de conservación que registra el sistema es la temperatura máxima de conservación de cada producto, que es opcional (RQF-021). No se registra una restricción especial genérica.
+- **REST-009 · Productos con distintas marcas y proveedores; preferencia de marca**: Un mismo producto puede existir en varias marcas y ofrecerlo varios proveedores a precios distintos. La preferencia del podólogo es de marca, no de proveedor: el sistema permite elegir el producto preferido de cada grupo funcional, y con él su marca (RQF-015), y lo respeta en las sugerencias de compra. El proveedor de cada producto se elige por precio y disponibilidad según los datos de la página web de cada proveedor (RINT-004).
 
 ## Requisitos de integración
 
-- **RINT-001 · Integración con servicio de correo electrónico (Notificaciones externas)**: El sistema deberá integrarse con un servidor o protocolo de correo electrónico para el envío automático de las alertas escalonadas de caducidad (a falta de 1 mes, 15 días y 3 días) y las alertas de rotura de stock mínimo al correo electrónico del podólogo.
+- **RINT-001 · Integración con servicio de correo electrónico (Notificaciones externas)**: El sistema deberá integrarse con un servidor o protocolo de correo electrónico para el envío automático de las alertas escalonadas de caducidad (a 30, 15, 3 y 0 días de la fecha límite de uso) y las alertas de rotura de stock mínimo al correo electrónico del podólogo.
 - **RINT-002 · Integración con dispositivos de lectura de códigos QR / Cámara** *(fuera del MVP)*: El sistema deberá integrarse con periféricos de entrada de vídeo o escáneres ópticos (lector de códigos mediante USB/Wi-Fi local o cámara de dispositivo móvil/portátil) para capturar y decodificar códigos QR durante el alta y registro de entrada de envases.
 - **RINT-003 · Integración con el subsistema de impresión y exportación documental** *(fuera del MVP)*: El sistema deberá integrarse con los servicios de impresión del sistema operativo y generación de archivos (PDF/hoja de cálculo) para permitir exportar o imprimir en cualquier momento el registro actualizado de control de caducidades exigido en las inspecciones de la Consejería de Salud, así como los resúmenes de compra sugerida para que el podólogo los envíe a sus comerciales por WhatsApp o correo.
-- **RINT-004 · Consulta en tiempo real a catálogos de proveedores** *(fuera del MVP)*: El sistema deberá integrarse con las plataformas web de los proveedores (a través de sus direcciones URL o interfaces API registradas) para consultar en tiempo real la disponibilidad y el precio de los productos necesarios en el momento de calcular una compra sugerida, sin almacenar previamente sus catálogos en la base de datos.
+- **RINT-004 · Consulta en tiempo real a catálogos de proveedores**: El sistema deberá integrarse con las plataformas web de los proveedores (a través de sus direcciones URL o interfaces API registradas) para consultar en tiempo real la disponibilidad y el precio de los productos necesarios en el momento de calcular una compra sugerida, sin almacenar previamente sus catálogos en la base de datos.
 - **RINT-005 · Independencia respecto al CRM clínico actual (NMProgram)**: El sistema funcionará de manera independiente y desacoplada respecto al software actual de gestión de pacientes y agenda de la clínica (NMProgram), coexistiendo en el mismo equipo informático de sobremesa sin requerir integración con la base de datos de historias clínicas ni comprometer el rendimiento del hardware.
 
 ## Glosario del dominio

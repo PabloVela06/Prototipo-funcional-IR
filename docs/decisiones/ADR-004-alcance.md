@@ -4,8 +4,8 @@
 
 ## Decisión
 **Dentro:**
-- Catálogo: CU-010, CU-015, CU-011 y CU-008, más "Nueva marca".
-- Proveedores: CU-012, más "Editar proveedor".
+- Catálogo: CU-010, CU-015, CU-011, CU-008 y CU-019.
+- Proveedores: CU-012 y CU-018.
 - Entradas: CU-001 sin QR.
 - Inventario y ficha: CU-002.
 - Envases: CU-003 y CU-004.

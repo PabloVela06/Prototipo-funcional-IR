@@ -1,8 +1,11 @@
 # ADR-005 · Inconsistencias de la documentación y su resolución
 
 - **Estado:** aceptada (2026-11-26). Resuelta por el usuario.
-- **Pendiente:** aplicar en PROTEUS los cambios de la última columna y regenerar `docs/` con
-  `scripts/exportar_proteus.py`. Hasta entonces, **este ADR manda sobre `docs/requisitos.md`**.
+- **Aplicado en PROTEUS** el 2026-11-26 (todos los cambios de la última columna) y `docs/` regenerado.
+  Casos de uso nuevos: **CU-018 Modificar un proveedor** y **CU-019 Registrar una marca**.
+  Mapeo de citas antiguas: RF-nn→RQF-0nn, OBJ-0n→OBJN-00n, RN según la numeración del análisis
+  (dentro de los REGN, RN-nn→REGN-0nn), RNF-02→RQNF-001, RNF-05→RQNF-006, RNF-06→RQNF-004,
+  RNF-07→RQNF-008, RI-01→RINT-001, RI-02→RINT-002, RI-05→RINT-004.
 
 | # | Inconsistencia | Resolución | Cambio en PROTEUS |
 |---|---|---|---|

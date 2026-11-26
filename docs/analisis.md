@@ -1,8 +1,8 @@
 # Documento de Análisis (instantánea de PROTEUS)
 
-> Generado por `scripts/exportar_proteus.py` el 25/11/2026. **No editar a mano.**
-> Las figuras (diagramas y esquemas de pantalla) están en PROTEUS; el diseño final, en Figma
-> (ver `docs/ui.md`).
+> Generado por `scripts/exportar_proteus.py` el 26/11/2026.
+> **No editar a mano.** Las figuras (diagramas y esquemas) están en PROTEUS;
+> el diseño final, en Figma (ver `docs/ui.md`).
 
 ## Introducción
 
@@ -79,7 +79,7 @@ Operaciones: la clase no tiene operaciones propias.
 Asociaciones:
 revisa y acepta, con Pedido (1 – *): un usuario revisa y acepta muchos pedidos. Cada pedido es aceptado por un único usuario. 
 
-Reglas relacionadas: RN-09 (la sugerencia nunca se impone: el usuario siempre revisa y acepta).
+Reglas relacionadas: REGN-008 (la sugerencia nunca se impone: el usuario siempre revisa y acepta).
 
 **Proveedor**
 
@@ -96,11 +96,11 @@ Operaciones: la clase no tiene operaciones propias.
 Asociaciones:
 dirigido a, con Pedido (1 – *): un proveedor recibe muchos pedidos. Cada pedido se dirige a un único proveedor. 
 
-Reglas relacionadas: RN-08 (pedido mínimo para no pagar gastos de envío).
+Reglas relacionadas: REGN-007 (pedido mínimo para no pagar gastos de envío).
 
 **Pedido**
 
-Solicitud de compra de uno o varios productos a un único proveedor. Se registra cuando el podólogo acepta la compra sugerida. Los pedidos con la misma fechaRealizacion forman una misma compra (RN-18). 
+Solicitud de compra de uno o varios productos a un único proveedor. Se registra cuando el podólogo acepta la compra sugerida. Los pedidos con la misma fechaRealizacion forman una misma compra (REGN-017). 
 
 Atributos:
 -String identificador: código único del pedido (por ejemplo, P-0042). 
@@ -117,7 +117,7 @@ revisa y acepta, con Usuario (* – 1): cada pedido es aceptado por un único us
 dirigido a, con Proveedor (* – 1): cada pedido se dirige a un único proveedor. 
 incluye, con LineaPedido (1 – 1..*): composición. Un pedido incluye una o más líneas y estas no existen sin él. 
 
-Reglas relacionadas: RN-16 (momento del registro) y RN-18 (los pedidos con la misma fechaRealizacion forman una compra). 
+Reglas relacionadas: REGN-015 (momento del registro) y REGN-017 (los pedidos con la misma fechaRealizacion forman una compra). 
 
 **LineaPedido**
 
@@ -135,7 +135,7 @@ incluye, con Pedido (1..* – 1): cada línea pertenece a un único pedido.
 se pide en, con Producto (* – 1): cada línea corresponde a un único producto. Un producto puede aparecer en muchas líneas. 
 recibido en, con Lote (0..1 – *): los lotes que llegan por esta línea. Un lote puede no tener línea si la entrada se registra sin pedido. 
 
-Reglas relacionadas: RN-17 (el producto de cada lote recibido debe coincidir con el de su línea). 
+Reglas relacionadas: REGN-016 (el producto de cada lote recibido debe coincidir con el de su línea). 
 
 **Producto**
 
@@ -148,7 +148,7 @@ Atributos:
 -double temperaturaMaxima: temperatura máxima de conservación en °C (es opcional). 
 
 Operaciones:
-+getExistencias() int: devuelve las existencias en unidades (envases en stock × unidadesPorEnvase), cumpliendo la restricción existencias = entradas - salidas, nunca negativas (RN-11). 
++getExistencias() int: devuelve las existencias en unidades (envases en stock × unidadesPorEnvase), cumpliendo la restricción existencias = entradas - salidas, nunca negativas (REGN-010). 
 
 Asociaciones:
 fabrica, con Marca (* – 1): cada producto es de una única marca. 
@@ -157,7 +157,7 @@ preferido, con GrupoFuncional (0..1 – 0..1): el producto puede ser el preferid
 tiene, con Lote (1 – *): un producto tiene varios lotes, con fechas de caducidad distintas. 
 se pide en, con LineaPedido (1 – *): un producto puede aparecer en muchas líneas de pedido. 
 
-Reglas relacionadas: RN-11 (existencias = entradas - salidas, nunca negativas) y RN-12 (trazabilidad por lote). 
+Reglas relacionadas: REGN-010 (existencias = entradas - salidas, nunca negativas) y REGN-011 (trazabilidad por lote). 
 
 **GrupoFuncional**
 
@@ -173,7 +173,7 @@ Asociaciones:
 agrupa, con Producto (1 – 1..*): un grupo contiene uno o más productos. 
 preferido, con Producto (0..1 – 0..1): un grupo puede tener un producto preferido, que debe ser uno de sus productos. 
 
-Reglas relacionadas: RN-07 (producto preferido) y RN-15 (stock mínimo por grupo: se avisa cuando la suma de las existencias de sus productos baja del mínimo).
+Reglas relacionadas: REGN-006 (producto preferido) y REGN-014 (stock mínimo por grupo: se avisa cuando la suma de las existencias de sus productos baja del mínimo).
 
 **Marca**
 
@@ -202,7 +202,7 @@ tiene, con Producto (* – 1): cada lote pertenece a un único producto.
 contiene, con Envase (1 – 1..*): un lote contiene uno o más envases. 
 recibido en, con LineaPedido (* – 0..1): línea de pedido por la que llegó el lote (es opcional), cumpliendo que el producto de cada lote recibido debe coincidir con el de su línea. 
 
-Reglas relacionadas: RN-02 (caducidad por envase), RN-12 (trazabilidad por lote) y RN-17 (el producto de cada lote recibido debe coincidir con el de su línea). 
+Reglas relacionadas: REGN-002 (caducidad por envase), REGN-011 (trazabilidad por lote) y REGN-016 (el producto de cada lote recibido debe coincidir con el de su línea). 
 
 **Envase**
 
@@ -217,12 +217,12 @@ Atributos:
 Operaciones:
 +abrir() void: registra la fecha de apertura del envase. 
 +retirar(motivo) void: pasa el envase a fuera de stock y registra la fecha y el motivo de retirada. 
-+getFechaLimiteUso() Date: devuelve la fecha límite según la regla fechaLimiteUso = la más próxima entre fechaCaducidad del lote y fechaApertura + periodoValidezTrasApertura (RN-01). 
++getFechaLimiteUso() Date: devuelve la fecha límite según la regla fechaLimiteUso = la más próxima entre fechaCaducidad del lote y fechaApertura + periodoValidezTrasApertura (REGN-001). 
 
 Asociaciones:
 contiene, con Lote (1..* – 1): cada envase pertenece a un único lote. 
 
-Reglas relacionadas: RN-01 (cálculo de fechaLimiteUso), RN-04 (estados del envase) y RN-05 (prohibición de uso). 
+Reglas relacionadas: REGN-001 (cálculo de fechaLimiteUso), REGN-004 (estados del envase) y REGN-005 (prohibición de uso). 
 
 **Enumeraciones**
 
@@ -299,7 +299,7 @@ La interfaz es una aplicación web de escritorio con 11 pantallas y un único us
 - **Cabecera.** Cada pantalla tiene un título, una línea de contexto debajo (fecha, número de elementos o ruta de navegación) y, a la derecha, los botones de sus acciones principales. La acción más importante va en botón azul relleno; las secundarias, en botón blanco con borde.
 - **Etiquetas de estado.** El estado de un envase o de un grupo se indica con una etiqueta de color: rojo para *Caducado* o caducidad muy próxima (3 días o menos), ámbar para *15 días*, *27 días* o *Stock bajo*, verde para *Correcto* o *En stock* y gris para *Sin existencias* o *Fuera de stock*.
 - **Enlaces de acción.** Las acciones sobre una fila de una tabla son enlaces de texto: azules para las acciones normales (*Ver ficha*, *Abrir*, *Sugerir compra*) y rojos para las que retiran o eliminan algo (*Retirar*, *Quitar del grupo*).
-- **Unidades.** Las existencias se muestran en unidades sueltas y, entre paréntesis o tras un punto, en envases (RN-11). Los importes van en euros con dos decimales y las fechas en formato dd/mm/aaaa.
+- **Unidades.** Las existencias se muestran en unidades sueltas y, entre paréntesis o tras un punto, en envases (REGN-010). Los importes van en euros con dos decimales y las fechas en formato dd/mm/aaaa.
 
 #### Descripción de las pantallas
 
@@ -314,7 +314,7 @@ Es la pantalla de entrada: resume lo que necesita la atención del podólogo ese
   - Cuatro indicadores: envases caducados, envases que caducan en 30 días, grupos con stock bajo y pedidos pendientes de recibir.
   - *Alertas*: lista de envases caducados, envases próximos a caducar y grupos con stock bajo. Cada alerta muestra su etiqueta de estado, el producto o grupo, el lote y la fecha límite de uso o las unidades frente al mínimo.
   - *Pedidos pendientes*: cada pedido sin recibir con su proveedor, fecha de realización, número de líneas e importe.
-  - *Avisos por correo*: la dirección a la que se envían las alertas, los plazos (30, 15 y 3 días) y la hora del último envío.
+  - *Avisos por correo*: la dirección a la que se envían las alertas, los plazos (30, 15, 3 y 0 días) y la hora del último envío.
 - **Acciones:** *Generar compra sugerida* abre la pantalla 06. En cada alerta, *Sugerir compra* abre la pantalla 06 a partir de esa alerta y *Retirar envase* abre el diálogo de retirada. *Registrar entrada* abre la pantalla 04 con el pedido seleccionado.
 
 ##### 02 · Inventario
@@ -337,7 +337,7 @@ Reúne todos los datos de un producto, sus lotes y envases, y los pedidos en los
   - *Lotes y envases*: un bloque por lote con su caducidad y el pedido por el que llegó. Dentro, cada envase con su estado, fecha de apertura, fecha límite de uso y fecha y motivo de retirada.
   - *Pedidos en los que aparece*: pedido, proveedor, cantidad, precio por envase y fecha de entrega.
 - **Acciones:** *Editar producto* abre el formulario de modificación. En cada envase en stock, *Abrir* registra la apertura (solo si aún no está abierto) y *Retirar* registra la retirada.
-- **Avisos:** si se abre un envase teniendo otro abierto del mismo producto, el sistema lo advierte (RN-14).
+- **Avisos:** si se abre un envase teniendo otro abierto del mismo producto, el sistema lo advierte (REGN-013).
 - **Pendiente:** falta el botón *Eliminar producto* (CU-017).
 
 ##### 04 · Registrar entrada
@@ -347,18 +347,18 @@ Permite recibir un pedido y dar de alta sus lotes y envases.
 - **Casos de uso:** CU-001.
 - **Campos:** pedido pendiente (desplegable) y fecha de entrega (por defecto, hoy). Por cada línea del pedido: número de lote, fecha de caducidad y número de envases. Una línea puede recibirse en varios lotes con *Añadir otro lote a esta línea*, y un lote se elimina con *Quitar*.
 - **Contenido:** cada línea muestra el producto, los envases pedidos, el precio por envase y cuántos se han recibido (*5 de 5 envases*, *Sin recibir*).
-- **Acciones:** *Confirmar recepción* registra los lotes y envases. *Entrada sin pedido* permite registrar productos que no llegan por un pedido y *Escanear QR* rellena los datos del lote desde su código (RN-10).
+- **Acciones:** *Confirmar recepción* registra los lotes y envases. *Entrada sin pedido* permite registrar productos que no llegan por un pedido y *Escanear QR* rellena los datos del lote desde su código (REGN-009).
 - **Avisos:** antes de confirmar, un resumen indica cuántos envases y lotes se darán de alta y avisa de que las líneas sin recibir quedarán pendientes en el pedido.
 
 ##### 05 · Caducidades
 
-Es el registro de control de caducidad que la clínica debe poder mostrar en una inspección (RN.03).
+Es el registro de control de caducidad que la clínica debe poder mostrar en una inspección (REGN-003).
 
 - **Casos de uso:** CU-005 y CU-006; punto de partida de CU-004.
 - **Filtros:** tres pestañas (*Caducados y próximos*, *Solo caducados* y *Todos en stock*), cada una con su número de envases, y búsqueda por producto o lote.
-- **Contenido:** una tabla de envases ordenada de fecha límite de uso más próxima a más lejana (RF-09), con producto, lote, caducidad del lote, fecha de apertura, fecha límite de uso y plazo restante.
+- **Contenido:** una tabla de envases ordenada de fecha límite de uso más próxima a más lejana (RQF-009), con producto, lote, caducidad del lote, fecha de apertura, fecha límite de uso y plazo restante.
 - **Acciones:** *Retirar* en los envases caducados y *Ver ficha* en el resto.
-- **Ayuda:** una nota explica cómo se calcula la fecha límite de uso (RN.01) y qué supone retirar un envase.
+- **Ayuda:** una nota explica cómo se calcula la fecha límite de uso (REGN-001) y qué supone retirar un envase.
 
 ##### 06 · Compra sugerida
 
@@ -372,7 +372,7 @@ Muestra la compra que propone el sistema y permite revisarla antes de aceptarla.
   - Al pie, el número de pedidos y el total de la compra.
 - **Campos editables:** envases, precio por envase y gastos de envío de cada pedido.
 - **Acciones:** *Recalcular* vuelve a generar la sugerencia. *Mover esta línea a…* pasa una línea a otro proveedor, indicando su último precio. *Aceptar compra* registra los pedidos.
-- **Avisos:** si un pedido no llega al mínimo, se indica cuánto falta y que se cobrarán gastos de envío (RN-08). Junto al botón se recuerda que nada se compra sin confirmación (RN-09) y que todos los pedidos compartirán fecha de realización (RN-18).
+- **Avisos:** si un pedido no llega al mínimo, se indica cuánto falta y que se cobrarán gastos de envío (REGN-007). Junto al botón se recuerda que nada se compra sin confirmación (REGN-008) y que todos los pedidos compartirán fecha de realización (REGN-017).
 
 ##### 07 · Pedidos
 
@@ -380,21 +380,21 @@ Es el historial de pedidos, agrupado por compra.
 
 - **Casos de uso:** CU-013.
 - **Filtros:** búsqueda por pedido, producto o proveedor y filtro por estado.
-- **Contenido:** los pedidos se agrupan bajo la compra a la que pertenecen, identificada por su fecha de realización (RN-18). Cada pedido muestra su número, proveedor, importe, gastos de envío, importe total y estado de entrega (*Pendiente de recibir* o *Entregado* con su fecha). Debajo de un pedido pueden verse sus líneas: producto, envases × precio, subtotal y si se han recibido.
-- **Ayuda:** una nota recuerda que un pedido queda pendiente mientras no tenga fecha de entrega (RN-16).
+- **Contenido:** los pedidos se agrupan bajo la compra a la que pertenecen, identificada por su fecha de realización (REGN-017). Cada pedido muestra su número, proveedor, importe, gastos de envío, importe total y estado de entrega (*Pendiente de recibir* o *Entregado* con su fecha). Debajo de un pedido pueden verse sus líneas: producto, envases × precio, subtotal y si se han recibido.
+- **Ayuda:** una nota recuerda que un pedido queda pendiente mientras no tenga fecha de entrega (REGN-015).
 
 ##### 08 · Proveedores
 
 Muestra los proveedores registrados y la ficha del que se selecciona.
 
-- **Casos de uso:** CU-012.
+- **Casos de uso:** CU-012 y CU-018.
 - **Contenido:**
-  - A la izquierda, la lista de proveedores con su pedido mínimo.
-  - A la derecha, la ficha del proveedor seleccionado: correo, teléfono, URL de su página web y pedido mínimo.
+  - A la izquierda, la lista de proveedores.
+  - A la derecha, la ficha del proveedor seleccionado: correo, teléfono y URL de su página web.
   - *Pedidos*: los pedidos hechos a ese proveedor con su fecha, importe total y estado.
   - *Productos comprados*: el último precio por envase pagado por cada producto y el pedido en que se pagó.
 - **Acciones:** *Nuevo proveedor* abre el formulario de alta y *Editar* el de modificación.
-- **Pendiente:** la nota del pie dice que no se guarda un catálogo de precios por proveedor. Hay que actualizarla para indicar que los precios actuales se leen de la página web del proveedor (CU-009, RI-05).
+- **Ayuda:** una nota al pie indica que los precios actuales, el pedido mínimo y los gastos de envío no se registran: se leen de la página web del proveedor al generar una compra sugerida (CU-009, RINT-004, REST-003).
 
 ##### 09 · Catálogo
 
@@ -403,19 +403,19 @@ Permite organizar los grupos funcionales y consultar los productos por marca.
 - **Casos de uso:** CU-008, CU-011 y CU-015.
 - **Contenido:**
   - *Grupos funcionales*: una tabla con cada grupo, su número de productos, existencias, stock mínimo, producto preferido y estado.
-  - *Marcas*: una fila de botones con las marcas registradas. Al pulsar una se muestran sus productos con su grupo funcional y existencias (RF-19).
+  - *Marcas*: una fila de botones con las marcas registradas. Al pulsar una se muestran sus productos con su grupo funcional y existencias (RQF-019).
 - **Campos editables:** en la tabla de grupos se puede cambiar directamente el stock mínimo (CU-011) y elegir el producto preferido entre los productos del grupo (CU-008), o dejar el grupo sin preferido.
 - **Acciones:** al pulsar un grupo se abre su pantalla (11). *Nuevo grupo* y *Nueva marca* abren sus formularios.
-- **Ayuda:** una nota explica que el producto preferido solo puede elegirse entre los del propio grupo y que la compra sugerida lo usa siempre (RN-07).
+- **Ayuda:** una nota explica que el producto preferido solo puede elegirse entre los del propio grupo y que la compra sugerida lo usa siempre (REGN-006).
 
 ##### 10 · Perfil
 
 Reúne los datos del usuario y el correo al que llegan las alertas.
 
-- **Casos de uso:** ninguno de los definidos; da soporte a CU-005 y CU-007, que envían sus avisos a este correo.
+- **Casos de uso:** ninguno de los definidos; da soporte a CU-005, CU-006 y CU-007, que envían sus avisos a este correo.
 - **Campos:** nombre, correo, teléfono, código postal y dirección.
 - **Acciones:** *Guardar cambios*.
-- **Ayuda:** un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso (RF-12).
+- **Ayuda:** un recuadro indica que las alertas de caducidad llegan a ese correo a 30, 15 y 3 días de la fecha límite de uso y el día en que se alcanza (RQF-012).
 
 ##### 11 · Grupo funcional
 
@@ -443,13 +443,13 @@ Estos 12 diálogos se abren desde los botones de las pantallas anteriores, pero 
 | Retirar envase | 01 Inicio, 03 Ficha, 05 Caducidades | CU-004 | Motivo (caducado, deterioro o agotado) y fecha |
 | Escanear QR | 04 Registrar entrada | CU-001 | Lectura del código y datos extraídos del lote |
 | Entrada sin pedido | 04 Registrar entrada | CU-001 | Producto, lote, caducidad y número de envases |
-| Nuevo proveedor | 08 Proveedores | CU-012 | Nombre, correo, teléfono, URL y pedido mínimo |
-| Editar proveedor | 08 Proveedores | — | Los mismos que el alta, rellenos |
+| Nuevo proveedor | 08 Proveedores | CU-012 | Nombre, correo, teléfono y URL de su página web |
+| Editar proveedor | 08 Proveedores | CU-018 | Los mismos que el alta, rellenos |
 | Nuevo grupo | 09 Catálogo | CU-015 | Nombre y stock mínimo |
-| Nueva marca | 09 Catálogo | — | Nombre |
+| Nueva marca | 09 Catálogo | CU-019 | Nombre |
 | Eliminar grupo | 11 Grupo funcional | CU-015 | Confirmación; si tiene productos, pide trasladarlos antes |
 
-Editar proveedor y Nueva marca no tienen caso de uso propio. Hay que decidir si se añaden casos de uso para ellos o se quitan de la interfaz.
+El pedido mínimo, los gastos de envío y los precios de los proveedores no se piden en ningún diálogo: se leen de la página web de cada proveedor (REST-003, RINT-004).
 
 ## Interfaz de servicios del sistema
 
