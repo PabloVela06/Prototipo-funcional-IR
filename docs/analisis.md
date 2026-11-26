@@ -106,7 +106,7 @@ Atributos:
 -String identificador: código único del pedido (por ejemplo, P-0042). 
 -Date fechaRealizacion: fecha en que se acepta el pedido. Es común a todos los pedidos de una misma compra. 
 -double gastosEnvio: importe de los gastos de envío. Es 0 si se alcanza el pedido mínimo del proveedor. 
--Date fechaEntrega: fecha de recepción del pedido. Está vacía mientras el pedido está pendiente de recibir. 
+-Date fechaEntrega: fecha en que el pedido queda completo (llegan todos sus envases) o el podólogo lo cierra como incompleto. Está vacía mientras el pedido está pendiente de recibir (REGN-015). Un pedido con fecha de entrega y líneas con envases sin recibir es un pedido cerrado incompleto. 
 
 Operaciones:
 +getImporte() double: devuelve el importe = suma de (cantidad x precioUnitario) de sus líneas. 
@@ -129,6 +129,8 @@ Atributos:
 
 Operaciones:
 +getSubtotal() double: devuelve cantidad × precioUnitario. 
++getEnvasesRecibidos() int: devuelve la suma de los envases de los lotes recibidos por esta línea. 
++getEnvasesPendientes() int: devuelve cantidad − envasesRecibidos mientras el pedido está pendiente de recibir; 0 si ya tiene fecha de entrega. 
 
 Asociaciones:
 incluye, con Pedido (1..* – 1): cada línea pertenece a un único pedido. 
@@ -189,11 +191,12 @@ fabrica, con Producto (1 – *): una marca fabrica muchos productos.
 
 **Lote**
 
-Conjunto de envases de un producto fabricados en las mismas condiciones, que comparten fecha de caducidad. Se registra cuando llega el pedido.
+Conjunto de envases de un producto fabricados en las mismas condiciones, que comparten fecha de caducidad. Se registra cuando llega el envío en que viene; un pedido puede llegar en varios envíos (REGN-015).
 
 Atributos:
 -String numero: número de lote impreso en el envase. 
 -Date fechaCaducidad: fecha de caducidad común a todos los envases del lote. 
+-Date fechaRecepcion: fecha en que llegó el envío con el lote. 
 
 Operaciones: la clase no tiene operaciones propias. 
 
@@ -241,17 +244,17 @@ deterioro: se ha estropeado antes de caducar.
 
 En el dominio de la clínica, tres clases cumplen la condición para poder crear un diagrama de estado a partir de ellos: Envase, Pedido y Producto. En los tres diagramas, los estados se han nombrado con participios o adjetivos que describen una situación relevante del objeto, las transiciones se etiquetan con el evento que las provoca, la condición que debe cumplirse y la acción que se ejecuta, y los estados finales indican que el objeto ya no puede evolucionar.
 
-*[Figura en PROTEUS: Diagrama de envase — `Diagramadeestado1.drawio.svg`]*
+*[Figura en PROTEUS: Diagrama de envase — `stm_Envase.svg`]*
 
-El control de caducidades es la necesidad principal del cliente. Como el material se controla por envase y no por unidad, cada envase evoluciona de forma independiente. Cada transición ejecuta el aviso correspondiente: un primer aviso a un mes, un segundo a los quince días y una alerta límite al llegar la fecha. Se permiten saltos directos entre estados de vigencia, porque un envase puede darse de alta cuando ya está próximo a caducar o porque la apertura puede adelantar su fecha límite de uso. Un envase caducado sigue formando parte de las existencias hasta que se retira, por lo que la retirada se modela como una transición que sale del estado compuesto completo y vale desde cualquier subestado. De este modo, el diagrama permite distinguir un envase caducado pendiente de retirar de otro ya retirado, que es justo la información que necesita el registro de control de caducidad.
+Representa el ciclo de vida de un envase desde que se registra en la clínica hasta que se retira (PRON-001). Mientras está en stock evolucionan a la vez dos aspectos independientes, por eso EnStock se divide en dos regiones concurrentes: la apertura del envase y su vigencia respecto a la fecha límite de uso (PRON-002).
 
-*[Figura en PROTEUS: Diagrama de estado de pedido — `diagramaPedido.drawio.svg`]*
+*[Figura en PROTEUS: Diagrama de estado de pedido — `stm_Pedido.svg`]*
 
-El pedido no se crea desde cero por el usuario: el sistema lo propone y el profesional decide. Esta forma de trabajar condiciona el ciclo de vida, por lo que el pedido nace en el estado Sugerido, creado por la operación de sugerencia. En ese estado el profesional puede modificar las líneas del pedido, añadiendo o eliminando elementos de la lista, lo que se representa con una transición sobre el propio estado. Desde ahí puede rechazar la sugerencia, que pasa a Descartado, o aceptarla, con lo que se registra la fecha de realización y el pedido pasa a PendienteDeRecibir. Desde este último estado el pedido se recibe, registrando la fecha de entrega, o se cancela.
+Representa cómo evoluciona una compra a un proveedor desde que el sistema la propone hasta que llega a la clínica (PRON-003). El sistema sugiere el carrito, el podólogo lo acepta o lo descarta, y al recibirlo se actualizan las existencias. Un pedido pendiente puede recibirse en varios envíos: sigue pendiente hasta que llegan todos sus envases (Recibido) o hasta que el podólogo lo cierra como incompleto (Cerrado incompleto); en ambos casos se registra su fecha de entrega (REGN-015).
 
-*[Figura en PROTEUS: Diagrama de estado de producto — `diagramaProducto.drawio.svg`]*
+*[Figura en PROTEUS: Diagrama de estado de producto — `stm_Producto.svg`]*
 
-El sistema debe controlar las existencias de cada producto, avisar cuando quedan pocas y evitar la rotura de stock. Para ello se distinguen tres situaciones según la relación entre las existencias y el stock mínimo: SinStock, cuando no hay existencias; StockBajo, cuando hay existencias pero no superan el mínimo; y ConStock, cuando las superan. Los cambios de estado producen los avisos del sistema: el aviso de stock bajo al descender del umbral y la rotura de stock al agotarse. Además, estas situaciones son el disparador de la sugerencia de pedidos, lo que conecta este diagrama con el de Pedido. Dado que el material se controla por envase, las existencias se calculan a partir de los envases en stock: el registro de un envase supone una entrada y su retirada, una salida.
+Representa la situación de las existencias de un producto respecto a su stock mínimo (OBJN-002). Es un estado derivado: cambia cada vez que entran o salen existencias, y permite avisar cuando quedan pocas o cuando se produce una rotura de stock.
 
 ## Modelo de casos de uso del sistema
 
@@ -266,28 +269,6 @@ El sistema debe controlar las existencias de cada producto, avisar cuando quedan
 *[Figura en PROTEUS: Diagrama de navegación del sistema — `diagrama_navegacion.svg`]*
 
 ### Esquemas de la interfaz de usuario del sistema
-
-*[Figura en PROTEUS: Pantalla 01 · Inicio — `pantalla_01_inicio.svg`]*
-
-*[Figura en PROTEUS: Pantalla 02 · Inventario — `pantalla_02_inventario.svg`]*
-
-*[Figura en PROTEUS: Pantalla 03 · Ficha de producto — `pantalla_03_ficha_de_producto.svg`]*
-
-*[Figura en PROTEUS: Pantalla 04 · Registrar entrada — `pantalla_04_registrar_entrada.svg`]*
-
-*[Figura en PROTEUS: Pantalla 05 · Caducidades — `pantalla_05_caducidades.svg`]*
-
-*[Figura en PROTEUS: Pantalla 06 · Compra sugerida — `pantalla_06_compra_sugerida.svg`]*
-
-*[Figura en PROTEUS: Pantalla 07 · Pedidos — `pantalla_07_pedidos.svg`]*
-
-*[Figura en PROTEUS: Pantalla 08 · Proveedores — `pantalla_08_proveedores.svg`]*
-
-*[Figura en PROTEUS: Pantalla 09 · Catálogo — `pantalla_09_catalogo.svg`]*
-
-*[Figura en PROTEUS: Pantalla 10 · Perfil — `pantalla_10_perfil.svg`]*
-
-*[Figura en PROTEUS: Pantalla 11 · Grupo funcional — `pantalla_11_grupo_funcional.svg`]*
 
 ### Descripción de la interfaz de usuario del sistema
 
@@ -345,9 +326,9 @@ Reúne todos los datos de un producto, sus lotes y envases, y los pedidos en los
 Permite recibir un pedido y dar de alta sus lotes y envases.
 
 - **Casos de uso:** CU-001.
-- **Campos:** pedido pendiente (desplegable) y fecha de entrega (por defecto, hoy). Por cada línea del pedido: número de lote, fecha de caducidad y número de envases. Una línea puede recibirse en varios lotes con *Añadir otro lote a esta línea*, y un lote se elimina con *Quitar*.
-- **Contenido:** cada línea muestra el producto, los envases pedidos, el precio por envase y cuántos se han recibido (*5 de 5 envases*, *Sin recibir*).
-- **Acciones:** *Confirmar recepción* registra los lotes y envases. *Entrada sin pedido* permite registrar productos que no llegan por un pedido y *Escanear QR* rellena los datos del lote desde su código (REGN-009).
+- **Campos:** pedido pendiente (desplegable) y fecha de recepción del envío (por defecto, hoy). Por cada línea del pedido: número de lote, fecha de caducidad y número de envases. Una línea puede recibirse en varios lotes con *Añadir otro lote a esta línea*, y un lote se elimina con *Quitar*.
+- **Contenido:** cada línea muestra el producto, los envases pedidos, el precio por envase y cuántos se han recibido entre todos los envíos (*3 de 5 envases*, *5 de 5 envases*, *Sin recibir*).
+- **Acciones:** *Confirmar recepción* registra los lotes y envases del envío. *Cerrar como incompleto* deja de esperar los envases que faltan y registra la fecha de entrega del pedido (REGN-015). *Entrada sin pedido* permite registrar productos que no llegan por un pedido y *Escanear QR* rellena los datos del lote desde su código (REGN-009).
 - **Avisos:** antes de confirmar, un resumen indica cuántos envases y lotes se darán de alta y avisa de que las líneas sin recibir quedarán pendientes en el pedido.
 
 ##### 05 · Caducidades
@@ -381,7 +362,7 @@ Es el historial de pedidos, agrupado por compra.
 
 - **Casos de uso:** CU-013.
 - **Filtros:** búsqueda por pedido, producto o proveedor y filtro por estado.
-- **Contenido:** los pedidos se agrupan bajo la compra a la que pertenecen, identificada por su fecha de realización (REGN-017). Cada pedido muestra su número, proveedor, importe, gastos de envío, importe total y estado de entrega (*Pendiente de recibir* o *Entregado* con su fecha). Debajo de un pedido pueden verse sus líneas: producto, envases × precio, subtotal y si se han recibido.
+- **Contenido:** los pedidos se agrupan bajo la compra a la que pertenecen, identificada por su fecha de realización (REGN-017). Cada pedido muestra su número, proveedor, importe, gastos de envío, importe total y estado de entrega (*Pendiente de recibir*, *Recibido parcialmente*, *Entregado* o *Cerrado incompleto*, estos dos con su fecha). Debajo de un pedido pueden verse sus líneas: producto, envases × precio, subtotal y envases recibidos de los pedidos (*3 de 5*).
 - **Ayuda:** una nota recuerda que un pedido queda pendiente mientras no tenga fecha de entrega (REGN-015).
 
 ##### 08 · Proveedores

@@ -22,6 +22,7 @@
 | QR (RQF-002, RINT-002) | REGN-009: "el QR es una vía opcional de registro". El botón aparece deshabilitado. |
 | Agente de IA que lee las webs de proveedores (RINT-004) | Es para la versión definitiva. En el MVP, RINT-004 se cubre con una interfaz de catálogo y datos de prueba (ADR-006, que corrige la versión anterior de esta fila: REST-003 es un error). |
 | Exportación a PDF u hoja de cálculo (RINT-003) | La pantalla 05 se imprime con `@media print`, lo que cubre la inspección (REGN-003). |
+| Inicio de sesión y contraseña del usuario (RQI-001) | Un único usuario en su propio equipo (REST-001). Se mantiene en PROTEUS para el producto final. |
 | Editar y eliminar producto (CU-016, CU-017) | La propia documentación marca CU-017 como pendiente. Se deja como ampliación. |
 
 ## Algoritmo de compra sugerida

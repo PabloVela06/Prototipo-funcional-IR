@@ -36,7 +36,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 ## Restricciones duras
 1. **No inventes requisitos.** Si algo falta o es ambiguo en `docs/`, pregunta en el chat.
 2. Cita el código de PROTEUS (CU-0xx, REGN-0xx, RQF-0xx) en el nombre o docstring de cada test y en
-   cada commit. Usa los códigos de PROTEUS, no los antiguos RN-xx (tabla en `docs/requisitos.md`).
+   cada commit. Usa siempre los códigos actuales de PROTEUS (pueden renumerarse: regenera `docs/`).
 3. Las reglas de negocio van en `app/domain/`, nunca en routers ni plantillas.
 4. Nunca uses `date.today()` ni `datetime.now()` fuera de `app/clock.py`: usa el `Reloj` (ADR-003).
 5. El sistema nunca registra ni envía un pedido por su cuenta (REGN-008, REST-002).

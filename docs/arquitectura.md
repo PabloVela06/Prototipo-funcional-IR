@@ -28,6 +28,9 @@ Operaciones derivadas → funciones de dominio:
 El proveedor solo guarda datos de contacto (nombre, correo, teléfono, URL). Precio, disponibilidad,
 pedido mínimo y gastos de envío vienen del catálogo (ADR-006).
 
+Recepción en varios envíos (ADR-007): `Lote.fecha_recepcion`; `LineaPedido.envases_recibidos()` se calcula
+con sus lotes; el pedido sigue pendiente hasta completarse o cerrarse como incompleto.
+
 Añadido respecto al modelo de clases (ADR-005):
 - `Alerta` (tipo, umbral, envase o grupo, fecha de envío): para no repetir avisos ya enviados
   (excepción "Sin umbrales nuevos" de CU-005/CU-007) y mostrar la hora del último envío (pantalla 01).
@@ -37,8 +40,8 @@ Añadido respecto al modelo de clases (ADR-005):
 - **Envase:** en stock (vigente → aviso 30 d → aviso 15 d → aviso 3 d → caducado, 0 d) → retirado. Se
   permiten saltos entre estados de vigencia; si se saltan varios umbrales, solo se avisa del más próximo
   (ADR-005). Un caducado sigue en existencias hasta que se retira.
-- **Pedido:** Sugerido (editable) → Descartado | PendienteDeRecibir (fecha de realización) → Recibido
-  (fecha de entrega) | Cancelado.
+- **Pedido:** la sugerencia no se guarda; al aceptarla nace PendienteDeRecibir (fecha de realización) →
+  RecibidoParcialmente → Recibido | CerradoIncompleto (ambos con fecha de entrega) | Cancelado (ADR-007).
 - **Producto / grupo:** SinStock (0 unidades) | StockBajo (suma del grupo por debajo del mínimo, REGN-014) | ConStock.
 
 ## Compra sugerida (CU-009, con catálogo de prueba, ADR-006)
@@ -46,7 +49,8 @@ Añadido respecto al modelo de clases (ADR-005):
 1. Entran los grupos con stock bajo y los productos con envases dentro de umbral de caducidad (REGN-012).
 2. Se consulta el catálogo de cada proveedor registrado: precio y disponibilidad por producto, pedido
    mínimo y gastos de envío. Un proveedor caído o un producto no disponible se tratan como en CU-009.
-3. Por grupo: el producto preferido (marca preferida, REGN-006); si no hay, el más económico.
+3. Por grupo: el producto preferido (marca preferida, REGN-006) si está disponible; si no, el más económico
+   disponible. Sin precio en ningún proveedor = no disponible para la compra (REGN-018).
 4. Cantidad: los envases necesarios para superar el stock mínimo del grupo.
 5. Reparto entre proveedores buscando el menor precio total y el menor número de proveedores, e
    intentando alcanzar el pedido mínimo de cada uno; si no se alcanza, se suman sus gastos de envío (REGN-007).

@@ -21,7 +21,12 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   cómo se ejecuta, cómo se verifica) y, si pasa, empezar `base-01`: menú lateral y cabecera desde los
   nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
-- **Pendiente de aplicar:** nada.
+- **Pendiente de aplicar:**
+  1. Contrato (cambio humano): `uv run python var/contrato_fusion.py`, validar con
+     `uv run python scripts/check_feature_list.py --permitir-cambios` y commit propio (alert-01 por la
+     renumeración REST-007→008; ent-02 y ped-01 por los varios envíos, ADR-007).
+  2. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
+  3. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (no se tocaron).
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -49,6 +54,16 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - Proveedor preferente por producto (REST-009): la preferencia es de marca, no de proveedor (ADR-005).
 
 ## Historial
+### 2026-11-26 · sesión 2 (tarde) · fusión de PROTEUS
+- Descubierto: PROTEUS tenía abierta la rama `LRH6979` del 20/11, 10 commits por detrás de `main`. El
+  usuario fusionó `main` resolviendo conflictos (su versión gana donde ambos tocaron). El equipo
+  renumeró restricciones (REST-006→007, 007→008, 008→009, 009→010) y añadió RQG-001…005, RQI-001…006 y MOCK-001…011.
+- Hecho: reaplicado lo que la fusión revirtió y resueltas las contradicciones nuevas con decisiones del
+  usuario: REST-009 solo temperatura, REST-010 marca preferente, RQG-003/SUBS-003 30/15/3/0, stock
+  mínimo por grupo (RQI-002, RQI-007 y RQI-008 nuevos), recepción en varios envíos (ADR-007), CU-006,
+  RQF-004, RQF-019, RQF-022 nuevo, REGN-015 sin pago. Contraseña (RQI-001) se mantiene en PROTEUS y
+  queda fuera del MVP. Exportador con requisitos generales. Figma: pantallas 01, 04, 07 y 10.
+
 ### 2026-11-26 · sesión 2 · revisión del harness
 - Hecho: hooks de inicio verificados en una sesión nueva con otro modelo.
 - Hecho: `PROGRESS.md` reestructurado (reglas de escritura en comentario, bloqueos separados de

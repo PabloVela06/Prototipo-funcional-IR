@@ -20,9 +20,9 @@ Figma: **"Clínica Velázquez · Control de caducidades · Iteración 1"**, file
 | 01 | Inicio | `2:4` | `/` | CU-005, CU-006, CU-007 (resultados); inicio de CU-001, CU-004, CU-009 | Sí |
 | 02 | Inventario | `2:181` | `/inventario` | CU-002; inicio de CU-010 | Sí |
 | 03 | Ficha de producto | `2:495` | `/productos/{id}` | CU-002, CU-003, CU-004 | Sí (sin editar/eliminar) |
-| 04 | Registrar entrada | `3:309` | `/entradas/nueva` | CU-001 | Sí (sin QR) |
+| 04 | Registrar entrada | `3:309` | `/entradas/nueva` | CU-001 | Sí (sin QR; varios envíos, ADR-007) |
 | 05 | Caducidades | `3:508` | `/caducidades` | CU-005, CU-006; inicio de CU-004 | Sí |
-| 06 | Compra sugerida | `3:688` | `/compra-sugerida` | CU-009, CU-014 | Sí (simplificada) |
+| 06 | Compra sugerida | `3:688` | `/compra-sugerida` | CU-009, CU-014 | Sí (catálogo de prueba, REGN-018) |
 | 07 | Pedidos | `4:584` | `/pedidos` | CU-013 | Sí |
 | 08 | Proveedores | `4:806` | `/proveedores` | CU-012, CU-018 | Sí (sin pedido mínimo: ADR-006) |
 | 09 | Catálogo | `5:756` | `/catalogo` | CU-008, CU-011, CU-015 | Sí |

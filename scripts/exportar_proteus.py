@@ -256,6 +256,7 @@ def requisitos_md(ers: Nodo) -> str:
         out += render_cu(cu, actores)
 
     for titulo, seccion in [
+        ("Requisitos generales", "Requisitos generales del sistema"),
         ("Reglas de negocio", "Requisitos de reglas de negocio del sistema"),
         ("Requisitos funcionales", "Requisitos funcionales del sistema"),
         ("Requisitos no funcionales", "Requisitos no funcionales del sistema"),

@@ -13,11 +13,11 @@ Fuera del MVP (ver `docs/decisiones/ADR-004-alcance.md`): CU-016, CU-017, RINT-0
 
 ## Objetivos de negocio
 
-- **OBJN-001 · Maximizar el control de la vida útil**: Realizar un seguimiento de la fecha límite de uso de los medicamentos, el material fungible y el instrumental reutilizable (incluida la caducidad de la esterilización), y del periodo de validez tras la apertura de los envases multidosis. Así el registro de control de caducidad estará siempre disponible ante una inspección sanitaria de la CS, y se aprovechará al máximo la vida útil de los productos y se reducirán las retiradas.
+- **OBJN-001 · Maximizar el control de la vida útil**: Realizar un seguimiento de la fecha límite de uso de los medicamentos y el material fungible y del periodo de validez tras la apertura de los envases multidosis. Así el registro de control de caducidad estará siempre disponible ante una inspección sanitaria de la CS, y se aprovechará al máximo la vida útil de los productos y se reducirán las retiradas.
 - **OBJN-002 · Optimizar la gestión de stock e inventario**: Mantener un registro automatizado de las existencias de cada producto en almacén y gabinete, con sus entradas y salidas, y establecer alertas de umbral mínimo para evitar la rotura de stock de productos clave, en especial los de baja rotación.
 - **OBJN-003 · Optimizar el proceso de compra**: Reducir el tiempo que el Podólogo dedica a revisar el inventario y los pedidos anteriores, mediante un algoritmo que sugiera pedidos que alcancen el pedido mínimo de cada proveedor y eviten gastos de envío. La sugerencia tendrá en cuenta el proveedor preferente de ciertos productos y la comparación de precios entre proveedores, para ahorrar tiempo y dinero.
 - **OBJN-004 · Minimizar la carga administrativa del profesional**: Centralizar y automatizar las tareas de gestión de inventario y pedidos que hoy hace el Podólogo/Administrador a mano, para maximizar sus horas de atención al paciente, aumentar la rentabilidad y reducir su desgaste diario.
-- **OBJN-005 · Maximizar la integridad y seguridad de los materiales**: Facilitar el registro de la temperatura máxima de conservación de ciertos productos y advertir sobre los productos termolábiles que requieren cadena de frío, para preservar su eficacia clínica, evitar pérdidas económicas por deterioro y cumplir la normativa sanitaria.
+- **OBJN-005 · Maximizar la integridad y seguridad de los materiales**: Facilitar el registro de la temperatura máxima de conservación de los productos que la tengan y mostrarla al consultarlos, para preservar su eficacia clínica, evitar pérdidas económicas por deterioro y cumplir la normativa sanitaria.
 
 ## Actores del sistema
 
@@ -28,17 +28,7 @@ Fuera del MVP (ver `docs/decisiones/ADR-004-alcance.md`): CU-016, CU-017, RINT-0
 
 ### CU-001 · Registrar la entrada de un pedido
 
-El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo reciba en la clínica un pedido realizado a un proveedor.
-
-**Rendimiento:** Paso 7: menos de 2 segundos.
-
-**Frecuencia:** De 2 a 4 veces al mes.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, OBJN-002, RQF-002, RQF-003, RQF-010, REGN-002, REGN-009, REGN-010, REGN-011, REGN-015, REGN-016, RINT-002
+El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo reciba en la clínica un pedido realizado a un proveedor, o un envío con parte de él.
 
 **Precondición:** Existe al menos un pedido sin fecha de entrega (pendiente de recibir).
 
@@ -52,8 +42,8 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
    - *Excepción «Sin pedidos pendientes»*: si no hay pedidos pendientes o la entrada no procede de un pedido:
      - **Podólogo** selecciona el producto y el proveedor.
      - …y continúa el caso de uso.
-3. **Podólogo** selecciona el pedido recibido e indica su fecha de entrega.
-4. **El sistema** muestra las líneas del pedido con su producto y el número de envases pedidos.
+3. **Podólogo** selecciona el pedido recibido e indica la fecha de recepción del envío, que por defecto es la fecha actual.
+4. **El sistema** muestra las líneas del pedido con su producto, los envases pedidos, los ya recibidos en envíos anteriores y los que faltan.
 5. **Podólogo** proporciona, para cada línea, uno o varios lotes con su número, su fecha de caducidad y el número de envases recibidos.
    - *Excepción «Lectura del código QR»*: si el actor Podólogo escanea el código QR de un envase:
      - **El sistema** extrae del código QR el número de lote, la fecha de caducidad y la cantidad.
@@ -66,31 +56,24 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
      - **Podólogo** corrige la fecha de caducidad o descarta el lote.
      - …y continúa el caso de uso.
 6. **Podólogo** confirma la recepción.
-   - *Excepción «Cantidad distinta a la pedida»*: si el número de envases recibidos de una línea no coincide con el pedido:
-     - **El sistema** muestra la diferencia y solicita confirmación.
+   - *Excepción «Envío incompleto»*: si el número de envases recibidos de una línea es menor que el de los que faltan por recibir:
+     - **El sistema** muestra la diferencia, informa de que esa línea quedará pendiente por los envases que faltan y solicita confirmación.
      - …y continúa el caso de uso.
-7. **El sistema** registra cada lote asociado al producto de su línea, crea sus envases en estado «en stock», registra la fecha de entrega del pedido y actualiza las existencias.
-8. **El sistema** informa de que la entrada se ha registrado correctamente.
+   - *Excepción «Cerrar el pedido como incompleto»*: si el actor Podólogo indica que el proveedor no enviará los envases que faltan:
+     - **El sistema** deja de esperar los envases que faltan y registra la fecha de entrega del pedido, que queda cerrado como incompleto (REGN-015).
+     - …y continúa el caso de uso.
+7. **El sistema** registra cada lote asociado al producto de su línea y con su fecha de recepción, crea sus envases en estado «en stock» y actualiza las existencias. Si con este envío todas las líneas del pedido quedan completas, registra la fecha de entrega del pedido; si no, el pedido sigue pendiente de recibir (REGN-015).
+8. **El sistema** informa de que la entrada se ha registrado e indica si el pedido ha quedado completo o sigue pendiente de recibir.
 
-**Postcondición:** Los lotes y envases recibidos están registrados en stock, el pedido tiene fecha de entrega y las existencias de los productos están actualizadas.
+**Postcondición:** Los lotes y envases recibidos están registrados en stock con su fecha de recepción y las existencias están actualizadas. Si el pedido ha quedado completo o se ha cerrado como incompleto, tiene fecha de entrega; si no, sigue pendiente de recibir lo que falta.
 
 *Importancia: critical · Urgencia: high*
 
-> Comentario del equipo: El código QR es una vía opcional (REGN-009). Falta confirmar con Rafael si un mismo pedido puede llegar en varios envíos.
+> Comentario del equipo: El código QR es una vía opcional (REGN-009). Un pedido puede llegar en varios envíos (REGN-015).
 
 ### CU-002 · Consultar el inventario
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera conocer el estado de sus productos, sus existencias y sus caducidades, o mostrar el registro de control de caducidad en una inspección.
-
-**Rendimiento:** Pasos 2 y 4: menos de 1 segundo.
-
-**Frecuencia:** Varias veces al día.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, OBJN-002, RQF-008, RQF-009, RQF-021, REGN-003, RQNF-008
 
 **Precondición:** Ninguna.
 
@@ -116,16 +99,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ### CU-003 · Registrar la apertura de un envase
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo abra un envase multidosis.
-
-**Rendimiento:** Paso 4: menos de 1 segundo.
-
-**Frecuencia:** Varias veces a la semana.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, RQF-004, RQF-005, REGN-001, REGN-013
 
 **Precondición:** El producto tiene al menos un envase en stock sin fecha de apertura.
 
@@ -156,16 +129,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo agote un envase o lo retire por caducado o deteriorado.
 
-**Rendimiento:** Paso 6: menos de 1 segundo.
-
-**Frecuencia:** Varias veces a la semana.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, OBJN-002, RQF-007, RQF-010, REGN-004, REGN-005, REGN-010
-
 **Precondición:** El producto tiene al menos un envase en stock.
 
 **Secuencia normal:**
@@ -194,16 +157,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando llegue la hora programada de la revisión diaria del inventario.
 
-**Rendimiento:** La revisión completa termina en menos de 1 minuto.
-
-**Frecuencia:** Una vez al día.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, RQF-005, RQF-012, RQF-018, REGN-001, RQNF-001, RQNF-004, RINT-001, REST-007
-
 **Precondición:** El usuario tiene un correo electrónico registrado.
 
 **Secuencia normal:**
@@ -231,16 +184,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando llegue la hora programada de la revisión diaria del inventario.
 
-**Rendimiento:** La revisión completa termina en menos de 1 minuto.
-
-**Frecuencia:** Una vez al día.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-001, RQF-006, REGN-004, REGN-005, RQNF-001, RINT-001
-
 **Precondición:** El usuario tiene un correo electrónico registrado.
 
 **Secuencia normal:**
@@ -250,14 +193,14 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
    - *Excepción «Sin envases caducados»*: si no hay ningún envase caducado:
      - **El sistema** no envía ningún correo.
      - …y termina.
-3. **El sistema** marca cada envase seleccionado como caducado.
+3. **El sistema** identifica cada envase seleccionado como caducado. «Caducado» no es un atributo del envase: se deduce de que su fecha límite de uso ha pasado, y el envase sigue en stock hasta que se retira (REGN-004).
 4. **El sistema** envía al actor Podólogo un correo electrónico con los envases caducados para que los retire.
    - *Excepción «Fallo del correo»*: si el correo no puede enviarse:
      - **El sistema** mantiene el aviso en el panel y reintenta el envío en la siguiente revisión.
      - …y continúa el caso de uso.
 5. **El sistema** muestra los envases caducados en el panel de inicio, cada uno con la opción de retirarlo (CU-004).
 
-**Postcondición:** Los envases caducados están marcados como tales y el podólogo ha sido avisado. Siguen en stock hasta que el podólogo registre su retirada.
+**Postcondición:** Los envases caducados están identificados como caducados y el podólogo ha sido avisado. Siguen en stock hasta que el podólogo registre su retirada.
 
 *Importancia: critical · Urgencia: high*
 
@@ -266,16 +209,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ### CU-007 · Avisar de stock bajo
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando llegue la hora programada de la revisión diaria del inventario.
-
-**Rendimiento:** La revisión completa termina en menos de 1 minuto.
-
-**Frecuencia:** Una vez al día.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-002, RQF-011, RQF-013, RQF-018, REGN-014, RQNF-001, RINT-001
 
 **Precondición:** El usuario tiene un correo electrónico registrado y al menos un grupo funcional tiene stock mínimo.
 
@@ -304,16 +237,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera indicar qué producto, y por tanto qué marca, prefiere para un grupo funcional.
 
-**Rendimiento:** Paso 6: menos de 1 segundo.
-
-**Frecuencia:** Ocasional (al configurar el sistema o al cambiar de marca).
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-003, RQF-015, REGN-006
-
 **Precondición:** Existe al menos un grupo funcional con productos.
 
 **Secuencia normal:**
@@ -338,16 +261,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ### CU-009 · Generar una compra sugerida
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera reponer los productos con stock bajo o con envases próximos a caducar.
-
-**Rendimiento:** Pasos 2, 4, 5 y 6: menos de 5 segundos. Paso 3: depende de las páginas de los proveedores; el sistema las consulta a la vez y espera como máximo 15 segundos por página.
-
-**Frecuencia:** De 2 a 4 veces al mes.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Entrevista con Rafael Velázquez (27/09/2026) y entrevista de seguimiento.
-
-**Dependencias:** OBJN-003, OBJN-004, RQF-014, RQF-016, RQF-018, REGN-006, REGN-007, REGN-008, REGN-012, RQNF-006, RINT-004, REST-002
 
 **Precondición:** Hay al menos un proveedor registrado con la URL de su página web.
 
@@ -392,16 +305,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera registrar un producto nuevo que va a empezar a controlar.
 
-**Rendimiento:** Paso 6: menos de 1 segundo.
-
-**Frecuencia:** Muchas veces al empezar a usar el sistema y de forma ocasional después.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-001, OBJN-002, RQF-001, RQF-004, RQF-021, REGN-010, CU-015
-
 **Precondición:** Existe al menos un grupo funcional.
 
 **Secuencia normal:**
@@ -440,16 +343,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera indicar cuántas unidades como mínimo quiere tener de un grupo funcional antes de ser avisado de que se está quedando sin existencias.
 
-**Rendimiento:** Paso 6: menos de 1 segundo.
-
-**Frecuencia:** Ocasional (al configurar cada grupo y al ajustar el consumo).
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-002, RQF-011, RQF-013, REGN-010, REGN-014
-
 **Precondición:** Existe al menos un grupo funcional.
 
 **Secuencia normal:**
@@ -484,16 +377,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera dar de alta un proveedor al que compra o piensa comprar.
 
-**Rendimiento:** Paso 6: menos de 1 segundo.
-
-**Frecuencia:** Ocasional.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-004, RQF-014, REGN-007
-
 **Precondición:** Ninguna.
 
 **Secuencia normal:**
@@ -502,7 +385,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
    - *Excepción «Cancelación»*: si en cualquier paso, el actor Podólogo cancela la operación:
      - **El sistema** no registra nada.
      - …y termina.
-2. **El sistema** solicita el nombre, el correo, el teléfono y la URL de la página web del proveedor.
+2. **El sistema** solicita el nombre, el correo, el teléfono y la URL.
 3. **Podólogo** proporciona los datos del proveedor.
    - *Excepción «Datos opcionales sin indicar»*: si el actor Podólogo no indica el correo, el teléfono o la URL:
      - **El sistema** deja en blanco el correo o el teléfono y, si falta la URL, avisa de que no podrá incluirse en las compras sugeridas (CU-009), porque sus precios, su pedido mínimo y sus gastos de envío se leen de su página web.
@@ -527,16 +410,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ### CU-013 · Consultar el historial de pedidos
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera revisar qué ha comprado, a qué proveedor y cuándo, o saber qué pedidos están pendientes de recibir.
-
-**Rendimiento:** Pasos 2 y 4: menos de 1 segundo.
-
-**Frecuencia:** Varias veces al mes.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-004, RQF-020, REGN-015, REGN-017
 
 **Precondición:** Ninguna.
 
@@ -566,16 +439,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera ajustar la compra que le ha sugerido el sistema y aceptarla para dejar registrados sus pedidos.
 
-**Rendimiento:** Paso 3: menos de 1 segundo. Paso 5: menos de 2 segundos.
-
-**Frecuencia:** De 2 a 4 veces al mes.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-003, OBJN-004, RQF-016, RQF-017, REGN-007, REGN-008, REGN-015, REGN-017, REST-002, CU-009
-
 **Precondición:** El sistema ha mostrado una compra sugerida (CU-009).
 
 **Secuencia normal:**
@@ -596,8 +459,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
      - **El sistema** indica el importe que falta y el coste de los gastos de envío.
      - …y continúa el caso de uso.
 4. **Podólogo** acepta la compra.
-   - *Excepción «Seguir modificando»*: si el actor Podólogo quiere seguir modificando la compra:
-     - …y continúa el caso de uso.
    - *Excepción «Sugerencia descartada»*: si el actor Podólogo descarta la sugerencia:
      - **El sistema** no registra ningún pedido.
      - …y termina.
@@ -616,16 +477,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ### CU-015 · Gestionar los grupos funcionales
 
 El sistema deberá comportarse tal como se describe en el siguiente caso de uso cuando el podólogo quiera crear, renombrar o eliminar un grupo funcional, o cambiar los productos que pertenecen a él.
-
-**Rendimiento:** Paso 5: menos de 1 segundo.
-
-**Frecuencia:** Ocasional.
-
-**Realizaciones simultáneas:** 1
-
-**Fuentes:** Requisitos del apartado 6.3 y entrevista con Rafael Velázquez (27/09/2026).
-
-**Dependencias:** OBJN-002, OBJN-003, RQF-011, RQF-015, REGN-006, REGN-014, CU-008, CU-011
 
 **Precondición:** Ninguna.
 
@@ -667,7 +518,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 *Importancia: high · Urgencia: medium*
 
-> Comentario del equipo: Ningún requisito funcional describe esta gestión: RQF-011 y RQF-015 dan por hecho que los grupos existen, y conviene añadir un requisito al apartado 6.3. Cada producto pertenece a un único grupo, así que quitar un producto de un grupo equivale a trasladarlo a otro. Si un producto pudiera quedar sin grupo, habría que revisar el modelo. El stock mínimo del grupo se fija con CU-011 y su producto preferido con CU-008.
+> Comentario del equipo: La gestión está descrita en RQF-022.3. Cada producto pertenece a un único grupo, así que quitar un producto de un grupo equivale a trasladarlo a otro. Si un producto pudiera quedar sin grupo, habría que revisar el modelo. El stock mínimo del grupo se fija con CU-011 y su producto preferido con CU-008.
 
 ### CU-016 · Modificar un producto *(fuera del MVP)*
 
@@ -749,6 +600,14 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 > Comentario del equipo: Cubre el diálogo «Nueva marca» de la pantalla 09, que no tenía caso de uso. También puede registrarse una marca durante el alta de un producto (CU-010, excepción «Marca no registrada»).
 
+## Requisitos generales
+
+- **RQG-001 · Monitorizar fechas de caducidad**: El sistema deberá llevar el control de la fecha de caducidad de cada lote y envase registrado, así como del periodo de validez tras la apertura cuando aplique, determinando en todo momento la fecha límite de uso de cada envase.
+- **RQG-002 · Monitorizar el stock**: El sistema deberá contabilizar el stock en unidades y registrar las salidas por envases, comparando las existencias actuales de cada grupo funcional con su stock mínimo establecido.
+- **RQG-003 · Generar alertas por caducidad**: El sistema deberá evaluar periódicamente las fechas límite de uso de los envases en stock para avisar al podólogo a 30, 15 y 3 días de su fecha límite de uso, y detectar los envases que ya la han alcanzado (0 días), incluido el plazo tras la apertura.
+- **RQG-004 · Generar alertas por stock**: El sistema deberá detectar cuándo las existencias de un grupo funcional caen por debajo de su stock mínimo, notificando al podólogo para prevenir roturas de stock en la clínica.
+- **RQG-005 · Generar compra sugerida**: El sistema deberá elaborar, a petición del podólogo (de forma directa o a partir de una alerta de stock o de caducidad), propuestas de pedido optimizadas que consulten en tiempo real la disponibilidad, los precios y las condiciones de los proveedores, para respetar sus preferencias y alcanzar el pedido mínimo, quedando siempre sujetas a su revisión y aprobación final.
+
 ## Reglas de negocio
 
 - **REGN-001 · Fecha límite uso de envase**: La fecha límite de uso de un envase es la más próxima entre la fecha de caducidad de su lote y la fecha de apertura más el periodo de validez tras la apertura. Si el envase no está abierto o el producto no tiene periodo de validez, es la fecha de caducidad.
@@ -765,7 +624,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (REGN-014) y los productos con envases de caducidad próxima.
 - **REGN-013 · Envase abierto**: Para un mismo multidosis, habiendo otro abierto, el sistema notifica que existe otro envase abierto, aunque no prohíbe abrir el segundo.
 - **REGN-014 · Stock mínimo por grupo**: Cada grupo funcional tiene un stock mínimo en unidades. El grupo tiene stock bajo cuando la suma de las existencias de sus productos baja de ese mínimo
-- **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
+- **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta la compra sugerida, un pedido por proveedor. Un pedido puede llegar en varios envíos: los lotes y sus envases se registran al recibir cada envío, con su fecha de recepción. El pedido queda pendiente de recibir hasta que todas sus líneas tienen todos sus envases o hasta que el podólogo lo cierra como incompleto; en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir.
 - **REGN-016 · Coherencia lote-línea**: El producto de cada lote recibido debe coincidir con el producto de la línea por la que llega.
 - **REGN-017 · Agrupación de pedidos**: Los pedidos que el podólogo acepta a la vez, uno por proveedor, comparten la misma fecha de realización. Los pedidos con la misma fecha de realización forman una misma compra.
 - **REGN-018 · Producto no disponible para la compra**: Un producto que no tiene precio en ningún proveedor, porque no aparece en sus páginas web o porque ninguna responde, se considera no disponible para la compra. El sistema nunca le asigna un precio ni lo incluye en un pedido, y el podólogo no puede introducirle un precio a mano (REST-003). Si es el producto preferido de su grupo, la compra sugerida propone en su lugar el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-006). Si ningún producto del grupo está disponible, el grupo se muestra aparte como no disponible para la compra y sus alertas siguen activas.
@@ -773,6 +632,14 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 
 ## Requisitos funcionales
 
+- **RQI-001 · Información del usuario**: Información sobre el usuario: nombre, correo, contraseña, dirección, código postal, teléfono
+- **RQI-002 · Información de los productos**: El sistema deberá almacenar la información correspondiente a los productos tratados. En concreto: nombre, unidades por envase, periodo de validez tras la apertura, temperatura máxima, marca, grupo funcional al que pertenece y lotes del producto. El stock mínimo y el producto preferido se guardan en el grupo funcional (RQI-007).
+- **RQI-003 · Información de los proveedores**: El sistema deberá almacenar la información correspondiente a los proveedores .En concreto: nombre, correo, teléfono, url.
+- **RQI-004 · Información de las compras**: El sistema deberá almacenar la información correspondiente a las compras. En concreto: la fecha de realización, el identificador del pedido, el proveedor, el importe, los gastos de envío, el importe total, la fecha de entrega (cuando el pedido se completa o se cierra como incompleto) y, por cada línea, el producto, los envases pedidos, el precio por envase y los envases recibidos.
+- **RQI-005 · Información de los envases**: El sistema deberá almacenar la información correspondiente a los envases de los productos. En concreto: si tienen stock, la fecha de apertura, su fecha límite de uso, su fecha de caducidad y el motivo de su retirada
+- **RQI-006 · Información de los lotes**: El sistema deberá almacenar la información correspondiente a los lotes comprados. En concreto: el número, la fecha de caducidad, la fecha de recepción, el producto al que pertenece y, si llegó por un pedido, la línea de pedido por la que llegó.
+- **RQI-007 · Información de los grupos funcionales**: El sistema deberá almacenar la información correspondiente a los grupos funcionales. En concreto: el nombre, el stock mínimo en unidades, el producto preferido y los productos que lo forman.
+- **RQI-008 · Información de las marcas**: El sistema deberá almacenar la información correspondiente a las marcas. En concreto: el nombre y los productos de la marca.
 - **REGN-001 · Fecha límite uso de envase**: La fecha límite de uso de un envase es la más próxima entre la fecha de caducidad de su lote y la fecha de apertura más el periodo de validez tras la apertura. Si el envase no está abierto o el producto no tiene periodo de validez, es la fecha de caducidad.
 - **REGN-002 · Control caducidad por envase**: La caducidad se controla por envase, no por unidad. Un lote pertenece a un único producto y todos sus envases comparten fecha de caducidad. Un mismo producto puede tener envases de varios lotes. Las existencias, en cambio, se cuentan en unidades (REGN-010).
 - **REGN-003 · Registro de control de caducidades**: La clínica debe poder mostrar en una inspección un registro de control de caducidad actualizado de todo lo que tiene en stock.
@@ -787,7 +654,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-012 · Compra sugerida**: Entran en la compra sugerida los productos de los grupos funcionales con stock bajo (REGN-014) y los productos con envases de caducidad próxima.
 - **REGN-013 · Envase abierto**: Para un mismo multidosis, habiendo otro abierto, el sistema notifica que existe otro envase abierto, aunque no prohíbe abrir el segundo.
 - **REGN-014 · Stock mínimo por grupo**: Cada grupo funcional tiene un stock mínimo en unidades. El grupo tiene stock bajo cuando la suma de las existencias de sus productos baja de ese mínimo
-- **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
+- **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta la compra sugerida, un pedido por proveedor. Un pedido puede llegar en varios envíos: los lotes y sus envases se registran al recibir cada envío, con su fecha de recepción. El pedido queda pendiente de recibir hasta que todas sus líneas tienen todos sus envases o hasta que el podólogo lo cierra como incompleto; en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir.
 - **REGN-016 · Coherencia lote-línea**: El producto de cada lote recibido debe coincidir con el producto de la línea por la que llega.
 - **REGN-017 · Agrupación de pedidos**: Los pedidos que el podólogo acepta a la vez, uno por proveedor, comparten la misma fecha de realización. Los pedidos con la misma fecha de realización forman una misma compra.
 - **REGN-018 · Producto no disponible para la compra**: Un producto que no tiene precio en ningún proveedor, porque no aparece en sus páginas web o porque ninguna responde, se considera no disponible para la compra. El sistema nunca le asigna un precio ni lo incluye en un pedido, y el podólogo no puede introducirle un precio a mano (REST-003). Si es el producto preferido de su grupo, la compra sugerida propone en su lugar el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-006). Si ningún producto del grupo está disponible, el grupo se muestra aparte como no disponible para la compra y sus alertas siguen activas.
@@ -795,7 +662,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **RQF-001 · Alta de productos**: El sistema deberá permitir al podólogo registrar productos con su nombre, marca, unidades por envase y restricciones de conservación.
 - **RQF-002 · Registro mediante código QR** *(fuera del MVP)*: El sistema deberá permitir registrar entradas de  producto escaneando su código QR y extraer de él la caducidad, la cantidad y las condiciones de conservación.
 - **RQF-003 · Registro de entradas**: El sistema deberá permitir registrar la entrada de envases de un producto con su número de lote, fecha de caducidad, cantidad y proveedor, normalmente al recibir un pedido
-- **RQF-004 · Registro de apertura**: El sistema deberá permitir registrar la fecha de apertura de un envase y su periodo de validez tras la apertura (por ejemplo, 6 o 12 meses).
+- **RQF-004 · Registro de apertura**: El sistema deberá permitir registrar la fecha de apertura de un envase. El periodo de validez tras la apertura (por ejemplo, 6 o 12 meses) es un dato del producto (RQF-001).
 - **RQF-005 · Cálculo de la fecha límite de uso**: El sistema deberá calcular automáticamente la fecha límite de uso de cada envase como la más temprana entre su fecha de caducidad y el fin de su periodo de validez tras la apertura.
 - **RQF-006 · Detección de caducados**: El sistema deberá marcar como caducado un envase cuya fecha límite de uso haya pasado y notificar al podólogo para que lo retire.
 - **RQF-007 · Registro de retiradas**: El sistema deberá permitir registrar la retirada de un envase y su motivo (caducado, deterioro o agotado). Al retirarse, el envase pasa de «en stock» a «fuera de stock».
@@ -805,14 +672,15 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **RQF-011 · Registro de stock mínimo por grupo funcional**: El sistema deberá permitir establecer un stock mínimo, en unidades, para cada grupo funcional.
 - **RQF-012 · Alertas escalonadas de caducidad**: El sistema deberá avisar al podólogo por correo electrónico cuando falten 30, 15 y 3 días para la fecha límite de uso de un envase, y cuando esta se alcance (0 días, envase caducado). El aviso de 3 días tendrá mayor prioridad que los anteriores.
 - **RQF-013 · Alertas de stock bajo**: El sistema deberá avisar al podólogo cuando la suma de las existencias de los productos de un grupo funcional baje de su stock mínimo.
-- **RQF-014 · Registro de proveedores**: El sistema deberá permitir registrar proveedores con su nombre, correo, teléfono y la URL de su página web. El importe de pedido mínimo y los gastos de envío no se registran: se obtienen de la página web del proveedor (REST-003, RINT-004).
+- **RQF-014 · Registro de proveedores**: El sistema deberá permitir registrar proveedores con su nombre, correo, teléfono y URL.
 - **RQF-015 · Producto preferido**: El sistema deberá permitir elegir, para cada grupo funcional, un producto preferido.
 - **RQF-016 · Compra sugerida a petición**: El sistema deberá generar, cuando el podólogo lo solicite, un pedido sugerido con los productos de los grupos funcionales con stock bajo y los productos con envases de caducidad próxima. Tendrá en cuenta el producto preferido de cada grupo funcional, el pedido mínimo de cada proveedor, el precio total y el número de proveedores.
 - **RQF-017 · Revisión de la sugerencia**: El sistema deberá permitir al podólogo revisar y modificar la compra sugerida antes de aceptarla. La sugerencia nunca se impone.
 - **RQF-018 · Sugerencia a partir de alertas**: El sistema deberá ofrecer generar una compra sugerida a partir de una alerta de caducidad o de stock bajo.
-- **RQF-019 · Productos habituales por marca**: Al seleccionar una marca, el sistema deberá mostrar los productos que el podólogo prefiere de esa marca..
+- **RQF-019 · Productos habituales por marca**: Al seleccionar una marca, el sistema deberá mostrar los productos de esa marca, con su grupo funcional y sus existencias.
 - **RQF-020 · Historial de pedidos**: El sistema deberá registrar los pedidos de forma centralizada y permitir consultar su historial.
 - **RQF-021 · Restricciones de conservación**: El sistema deberá permitir registrar una temperatura máxima para cada producto y mostrarlas al consultarlo.
+- **RQF-022 · Gestión de grupos funcionales**: El sistema deberá permitir crear, renombrar y eliminar grupos funcionales y trasladar productos entre ellos. Cada producto pertenece siempre a un único grupo funcional (CU-015).
 
 ## Requisitos no funcionales
 
@@ -828,13 +696,14 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 ## Restricciones técnicas
 
 - **REST-002 · Compra no automatizada**: El sistema solo sugerirá carritos de compra. La aprobación y el envío del pedido los realizará siempre el podólogo por los canales actuales. No se realizarán compras automáticas.
-- **REST-003 · Datos de proveedores obtenidos de su página web**: Los datos de los proveedores que cambian con el tiempo (precio y disponibilidad de cada producto, importe de pedido mínimo y gastos de envío) no se introducen manualmente: se obtienen de la página web de cada proveedor a partir de su URL (RINT-004). En el registro de un proveedor solo se guardan sus datos de contacto.
+- **REST-003 · Consulta externa en tiempo real sin almacenamiento de catálogos**: El sistema no almacenará de forma persistente los catálogos, precios ni umbrales de pedido mínimo de los proveedores. En el sistema únicamente se registrarán los datos básicos de contacto y la dirección URL de cada proveedor, realizándose la consulta de disponibilidad, precios y condiciones de envío en tiempo real en el momento de generar una compra sugerida.
 - **REST-004 · Alertas automáticas sin intervención del usuario**: Las alertas de caducidad y stock mínimo se generarán de forma automática y periódica, sin que el podólogo tenga que revisar el inventario. El canal de entrega está pendiente de acordar con el cliente.
-- **REST-005 · Control por envase, no por unidad**: El material fungible se controlará por envase completo, no unidad a unidad. La fecha de caducidad es la de la caja y la baja se registra cuando esta se agota.
-- **REST-006 · Una fecha de caducidad por lote**: Un mismo producto puede tener existencias de varios lotes con fechas de caducidad distintas. El sistema deberá registrar y controlar cada lote por separado.
-- **REST-007 · Alertas escalonadas con plazos fijados por el cliente**: Los avisos de caducidad seguirán la secuencia pedida por el cliente: 30, 15 y 3 días antes de la fecha límite de uso, y aviso de envase caducado al alcanzarla (0 días) si no se ha retirado. Si un envase alcanza varios umbrales a la vez, solo se avisa del más próximo a la fecha límite de uso.
-- **REST-008 · Temperatura máxima como única restricción de conservación**: La única condición de conservación que registra el sistema es la temperatura máxima de conservación de cada producto, que es opcional (RQF-021). No se registra una restricción especial genérica.
-- **REST-009 · Productos con distintas marcas y proveedores; preferencia de marca**: Un mismo producto puede existir en varias marcas y ofrecerlo varios proveedores a precios distintos. La preferencia del podólogo es de marca, no de proveedor: el sistema permite elegir el producto preferido de cada grupo funcional, y con él su marca (RQF-015), y lo respeta en las sugerencias de compra. El proveedor de cada producto se elige por precio y disponibilidad según los datos de la página web de cada proveedor (RINT-004).
+- **REST-005 · Recuento de existencias por unidades**: El sistema llevará el recuento de existencias del material fungible por unidades, de modo que se conozca en todo momento cuántas unidades quedan de cada producto y pueda compararse con su stock mínimo.
+- **REST-006 · Retirada por envase completo**: La fecha de caducidad del material fungible corresponde al envase completo, por lo que la retirada se registrará por envase y no unidad a unidad. La baja del envase se registrará cuando este se agote o caduque.
+- **REST-007 · Una fecha de caducidad por lote**: Un mismo producto puede tener existencias de varios lotes con fechas de caducidad distintas. El sistema deberá registrar y controlar cada lote por separado.
+- **REST-008 · Alertas escalonadas con plazos fijados por el cliente**: Los avisos de caducidad seguirán la secuencia pedida por el cliente: 30, 15 y 3 días antes de la fecha límite de uso, y aviso de envase caducado al alcanzarla (0 días) si no se ha retirado. Si un envase alcanza varios umbrales a la vez, solo se avisa del más próximo a la fecha límite de uso.
+- **REST-009 · Temperatura máxima como única restricción de conservación**: La única condición de conservación que registra el sistema es la temperatura máxima de conservación de cada producto, que es opcional (RQF-021). No se registra una restricción especial genérica.
+- **REST-010 · Productos agrupados por grupo funcional**: Los productos que cumplen la misma función clínica se agruparán en un grupo funcional. El sistema deberá permitir asociar cada producto a su grupo funcional y elegir el producto preferido de cada grupo, y con él su marca preferente, que se respetará al sugerir compras (REGN-006). No existe un proveedor preferente: el proveedor de cada producto se elige por precio y disponibilidad según la página web de cada proveedor (RINT-004).
 
 ## Requisitos de integración
 
@@ -861,11 +730,13 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **Fecha límite de uso**: fecha a partir de la cual un producto deja de poder utilizarse. Es la más temprana entre su fecha de caducidad, el fin de su periodo de validez tras la apertura y, en el instrumental, la caducidad de la esterilización.
 - **Gabinete**: sala de la clínica donde el podólogo atiende a los pacientes y donde se guardan los productos en uso.
 - **Gastos de envío**: importe que cobra el proveedor por el transporte de un pedido.
+- **Grupo funcional**: onjunto de productos equivalentes por su función, que pueden ofrecerse en distintas marcas y proveedores.
 - **Inspección sanitaria**: visita de la administración sanitaria a un centro para comprobar que cumple los requisitos exigidos, con motivo de su autorización, de su renovación o sin previo aviso.
 - **Instrumental reutilizable**: herramientas que no se desechan tras su uso, sino que se limpian y esterilizan para volver a utilizarse, como mangos de bisturí, alicates o tijeras.
 - **Inventario**: conjunto de productos de los que dispone el centro, junto con sus existencias.
 - **Lote**: conjunto de envases de un producto fabricados en las mismas condiciones, que comparten fecha de caducidad.
 - **Marca**: nombre comercial bajo el que un fabricante comercializa un producto.
+- **Marca preferente**: marca que el profesional elige siempre para un producto determinado, aunque otras marcas del mismo grupo funcional también lo ofrezcan. El sistema la respeta como restricción al sugerir compras.
 - **Material fungible**: material de un solo uso que se consume o desecha tras utilizarse, como guantes, gasas o vendas.
 - **Medicamento**: sustancia con propiedades para prevenir o tratar enfermedades, sujeta a la regulación farmacéutica.
 - **Pedido**: solicitud de compra de uno o varios productos a un proveedor.
@@ -875,7 +746,6 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **Podólogo**: profesional sanitario con titulación universitaria en podología.
 - **Producto termolábil**: producto que se altera con la temperatura y necesita mantener la cadena de frío.
 - **Proveedor**: empresa que suministra productos a la consulta, como una casa comercial o una farmacia.
-- **Proveedor preferente**: proveedor al que el profesional compra siempre un producto determinado, aunque otros también lo ofrezcan.
 - **Registro de control de caducidad**: documento en el que el centro anota las fechas de caducidad de sus productos, exigible durante una inspección sanitaria.
 - **Retirada**: salida de un producto de las existencias por haber caducado, haberse deteriorado o haber superado su periodo de validez tras la apertura.
 - **Rotación**: frecuencia con la que un producto se consume y se repone. Un producto de baja rotación se consume con poca frecuencia.
