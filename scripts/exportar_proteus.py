@@ -274,12 +274,19 @@ def requisitos_md(ers: Nodo) -> str:
     return "\n".join(out)
 
 
+# Secciones que se exportan con su propio título: no se repiten si aparecen anidadas en otra.
+SECCIONES_PROPIAS = {
+    "Requisitos generales del sistema",
+    "Requisitos de reglas de negocio del sistema",
+}
+
+
 def recorrer_requisitos(n: Nodo) -> list[str]:
     out: list[str] = []
     for h in n.hijos:
         if h.p(":Proteus-code"):
             out += render_requisito(h)
-        elif "section" in h.clases:
+        elif "section" in h.clases and h.nombre not in SECCIONES_PROPIAS:
             out += recorrer_requisitos(h)
     return out
 
