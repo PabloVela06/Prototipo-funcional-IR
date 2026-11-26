@@ -27,4 +27,5 @@ gastos de envío). En la versión definitiva, un **agente de IA** leerá esos da
 ## Consecuencias
 - RINT-004 entra en el MVP como interfaz con datos de prueba. El agente de IA queda fuera.
 - La compra sugerida es determinista en los tests porque el catálogo de prueba es fijo.
-- La pantalla 08 muestra el pedido mínimo y los gastos de envío leídos del catálogo, no editables.
+- La pantalla 08 solo muestra los datos de contacto del proveedor; el pedido mínimo y los gastos de
+  envío leídos del catálogo se ven en la compra sugerida (pantalla 06), sin poder editarse.
