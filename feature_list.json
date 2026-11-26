@@ -99,7 +99,7 @@
       "Eliminar un grupo sin productos → se pide confirmación y se elimina",
       "Eliminar un grupo con productos → el sistema informa de que hay que trasladarlos antes y no lo elimina"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "inv-01",

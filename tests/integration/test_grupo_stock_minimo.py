@@ -183,8 +183,18 @@ def test_cat_03_paso5_la_pantalla_del_grupo_muestra_sus_datos_y_productos_cu011(
     assert "Stock bajo" in html
     filas = sorted(leer(html).filas["fila-producto"])
     assert filas == [
-        ["Clorhexidina 2 % Cristalmina · 50 u. por envase", "0 u. · 0 env.", "Sin existencias"],
-        ["Povidona 125 ml Betadine · 100 u. por envase", "300 u. · 3 env.", "En stock"],
+        [
+            "Clorhexidina 2 % Cristalmina · 50 u. por envase",
+            "0 u. · 0 env.",
+            "Sin existencias",
+            "Grupo de destino Quitar",
+        ],
+        [
+            "Povidona 125 ml Betadine · 100 u. por envase",
+            "300 u. · 3 env.",
+            "En stock",
+            "Grupo de destino Quitar",
+        ],
     ]
 
 
@@ -207,14 +217,15 @@ def test_cat_03_paso5_el_nombre_enlaza_a_la_pantalla_y_un_id_inexistente_da_404_
 def test_cat_03_el_formulario_solo_pide_el_stock_minimo_cu011(
     cliente: TestClient, grupo: int
 ) -> None:
-    """La pantalla del grupo muestra el nombre y el producto preferido de solo lectura: el único
-    campo editable que envía es el stock mínimo."""
+    """El formulario del mínimo solo envía el stock mínimo: el nombre (cat-05) y el preferido
+    (cat-04) son campos de otros formularios (atributo form=)."""
     html = cliente.get(f"/grupos/{grupo}").text
     formulario = re.search(
         rf'<form[^>]*action="/grupos/{grupo}/stock-minimo".*?</form>', html, re.S
     )
     assert formulario is not None
-    assert re.findall(r'<input[^>]*name="([^"]+)"', formulario.group(0)) == ["stock_minimo"]
+    propios = [i for i in re.findall(r"<input[^>]*>", formulario.group(0)) if " form=" not in i]
+    assert [re.search(r'name="([^"]+)"', i).group(1) for i in propios] == ["stock_minimo"]  # type: ignore[union-attr]
 
 
 def test_cat_03_etiquetas_de_estado_con_su_punto_de_color(cliente: TestClient, grupo: int) -> None:

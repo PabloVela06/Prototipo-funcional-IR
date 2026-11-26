@@ -142,10 +142,13 @@ def catalogo(
     producto_creado: int | None = None,
     marca: int | None = None,
     stock_guardado: int | None = None,
+    eliminado: str | None = None,
 ) -> Response:
     aviso = None
     with sesiones_de(request)() as sesion:
-        if creado is not None and (g := repo_grupos.obtener(sesion, creado)):
+        if eliminado is not None:
+            aviso = f"Grupo funcional eliminado: «{eliminado}»"
+        elif creado is not None and (g := repo_grupos.obtener(sesion, creado)):
             aviso = f"Grupo funcional creado: «{g.nombre}»"
         elif (
             stock_guardado is not None

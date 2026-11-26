@@ -12,10 +12,14 @@
     </nav>
     <h1>{{ grupo.nombre }}</h1>
   </div>
+  <button type="button" class="boton boton--secundario" data-abrir="dialogo-eliminar">Eliminar grupo</button>
 </header>
 
 {% if aviso %}
 <div class="aviso" role="status">{{ aviso }}</div>
+{% endif %}
+{% if aviso_error %}
+<div class="aviso aviso--error" role="alert">{{ aviso_error }}</div>
 {% endif %}
 
 <div class="resumen-grupo">
@@ -25,7 +29,9 @@
       <div class="campo-fila campo-fila--arriba">
         <div class="campo">
           <label for="grupo-nombre">Nombre</label>
-          <input id="grupo-nombre" type="text" value="{{ grupo.nombre }}" readonly>
+          <input id="grupo-nombre" name="nombre" type="text" autocomplete="off" value="{{ nombre }}" form="form-nombre"
+                 {%- if error_nombre %} aria-invalid="true" aria-describedby="grupo-nombre-error"{% endif %}>
+          {% if error_nombre %}<p id="grupo-nombre-error" class="campo__error" role="alert">{{ error_nombre }}</p>{% endif %}
         </div>
         {{ campo_texto("grupo-stock-minimo", "stock_minimo", "Stock mínimo (unidades)", valor, error, "Ej.: 100") }}
         {{ campo_selector("grupo-preferido", "preferido", "Producto preferido", opciones_preferido, preferido, error_preferido, "Sin producto preferido", formulario="form-preferido") }}
@@ -34,6 +40,11 @@
       <div class="ficha__acciones">
         <a class="boton boton--secundario" href="/grupos/{{ grupo.id }}">Cancelar</a>
         <button type="submit" class="boton boton--primario">Guardar cambios</button>
+      </div>
+    </form>
+    <form id="form-nombre" method="post" action="/grupos/{{ grupo.id }}/nombre" novalidate>
+      <div class="ficha__acciones">
+        <button type="submit" class="boton boton--secundario">Renombrar</button>
       </div>
     </form>
     <form id="form-preferido" method="post" action="/grupos/{{ grupo.id }}/preferido" novalidate>
@@ -70,8 +81,8 @@
   <h2 id="titulo-productos" class="tarjeta__titulo">Productos del grupo ({{ filas | length }})</h2>
   {% if filas %}
   <table class="tabla">
-    <colgroup><col><col style="width: 160px"><col style="width: 150px"></colgroup>
-    <thead><tr><th>Producto</th><th>Existencias</th><th>Estado</th></tr></thead>
+    <colgroup><col><col style="width: 160px"><col style="width: 150px"><col style="width: 320px"></colgroup>
+    <thead><tr><th>Producto</th><th>Existencias</th><th>Estado</th><th>Quitar del grupo</th></tr></thead>
     <tbody>
       {% for f in filas %}
       <tr class="fila-producto">
@@ -81,6 +92,15 @@
         </td>
         <td>{{ f.existencias }} u. · {{ f.envases }} env.</td>
         <td>{{ etiqueta_estado(f.estado) }}</td>
+        <td>
+          <form class="fila-quitar" method="post" action="/grupos/{{ grupo.id }}/productos/{{ f.id }}/quitar" novalidate>
+            <select id="destino-{{ f.id }}" name="destino" class="campo-celda" aria-label="Grupo de destino de {{ f.nombre }}">
+              <option value="">Grupo de destino</option>
+              {% for gid, gnombre in destinos %}<option value="{{ gid }}">{{ gnombre }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="boton boton--secundario">Quitar</button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -89,4 +109,33 @@
   <p class="vacio">Este grupo todavía no tiene productos.</p>
   {% endif %}
 </section>
+
+<section class="tarjeta" aria-labelledby="titulo-anadir">
+  <h2 id="titulo-anadir" class="tarjeta__titulo">Añadir producto al grupo</h2>
+  <form method="post" action="/grupos/{{ grupo.id }}/productos" novalidate>
+    <div class="campo-fila campo-fila--arriba">
+      {{ campo_selector("anadir-producto", "producto", "Producto de otro grupo", opciones_anadir, "", error_anadir, "Selecciona un producto") }}
+    </div>
+    <div class="ficha__acciones">
+      <button type="submit" class="boton boton--primario">Añadir al grupo</button>
+    </div>
+  </form>
+</section>
+
+<dialog id="dialogo-eliminar" class="dialogo" aria-labelledby="titulo-eliminar">
+  <form method="post" action="/grupos/{{ grupo.id }}/eliminar" novalidate>
+    <input type="hidden" name="confirmar" value="1">
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-eliminar">¿Eliminar el grupo «{{ grupo.nombre }}»?</h2>
+      <button type="button" class="dialogo__cerrar" aria-label="Cerrar" data-cerrar>×</button>
+    </div>
+    <div class="dialogo__contenido">
+      <p class="nota">Solo se puede eliminar un grupo sin productos. Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="dialogo__acciones">
+      <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton boton--primario">Eliminar grupo</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}

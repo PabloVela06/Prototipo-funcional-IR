@@ -3,12 +3,17 @@
 import pytest
 
 from app.domain.grupos import (
+    DestinoNoValido,
     EstadoGrupo,
+    GrupoConProductos,
     NombreDuplicado,
     NombreVacio,
     PreferidoNoValido,
+    comprobar_eliminable,
     estado_grupo,
     normalizar_nombre,
+    preferido_tras_traslado,
+    validar_destino,
     validar_nuevo,
     validar_preferido,
 )
@@ -77,3 +82,40 @@ def test_validar_preferido_acepta_un_producto_del_grupo_regn006() -> None:
 def test_validar_preferido_rechaza_otro_grupo_o_basura_regn006(texto: str) -> None:
     with pytest.raises(PreferidoNoValido):
         validar_preferido(texto, {1, 2})
+
+
+# --- cat-05 (CU-015: trasladar y eliminar) -------------------------------------------------------
+
+
+def test_preferido_tras_traslado_vacia_si_era_el_trasladado_regn006() -> None:
+    """cat-05-03: si el producto trasladado era el preferido, el grupo de origen queda sin él."""
+    assert preferido_tras_traslado(7, 7) is None
+
+
+def test_preferido_tras_traslado_conserva_otro_preferido_regn006() -> None:
+    """cat-05-03: trasladar otro producto no toca la preferencia; sin preferido sigue sin él."""
+    assert preferido_tras_traslado(7, 8) == 7
+    assert preferido_tras_traslado(None, 8) is None
+
+
+def test_validar_destino_acepta_un_grupo_posible_cu015() -> None:
+    """cat-05-04: el destino debe ser uno de los demás grupos."""
+    assert validar_destino("3", {2, 3}) == 3
+
+
+@pytest.mark.parametrize("texto", ["", "  ", "9", "abc", "1.5"])
+def test_validar_destino_rechaza_vacio_inexistente_o_no_numerico_cu015(texto: str) -> None:
+    """cat-05-04: el producto nunca queda sin grupo: sin destino válido, se rechaza."""
+    with pytest.raises(DestinoNoValido):
+        validar_destino(texto, {2, 3})
+
+
+def test_comprobar_eliminable_acepta_un_grupo_sin_productos_cu015() -> None:
+    """cat-05-05: un grupo sin productos se puede eliminar."""
+    comprobar_eliminable(0)
+
+
+def test_comprobar_eliminable_rechaza_un_grupo_con_productos_cu015() -> None:
+    """cat-05-06: con productos hay que trasladarlos antes."""
+    with pytest.raises(GrupoConProductos):
+        comprobar_eliminable(2)

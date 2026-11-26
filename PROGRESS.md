@@ -12,19 +12,17 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01`, `cat-03` y `cat-04` cerradas; modo autónomo `/autonomo` creado)_
+_Actualizado: 2026-11-26, cierre de `cat-05` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01` y `ent-01` cerradas)_
 
-- **En curso:** nada a medias. 7/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (251 tests) y `e2e` en verde (13 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 8/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (280 tests) y `e2e` en verde (14 tests). Pantallas reales: `/`
   (solo la cabecera), `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada
   sin pedido»); las otras 5 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con
   `producto_preferido_id`), `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase`.
-- **Siguiente paso:** `/siguiente` (o `/autonomo 1`) para abrir `cat-05` (renombrar grupos, trasladar
-  productos y eliminar; CU-015 excepciones). Tocará `app/domain/grupos.py`, `app/db/grupos.py`,
-  `app/web/routers/grupos.py` y `templates/grupo.html` (hoy el nombre es de solo lectura). Ojo:
-  `GrupoFuncional.producto_preferido_id` y `Producto.grupo_id` se referencian entre sí; al trasladar un
-  producto que sea preferido de su grupo hay que vaciar esa preferencia (REGN-006).
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `inv-01` (primera con `passes: false`;
+  léela en `feature_list.json`). Reutiliza `app/db/stock.py`, `app/domain/stock.py` y los patrones de
+  `app/web/routers/grupos.py`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
@@ -56,6 +54,11 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
      cambios» para nombre, mínimo y producto preferido. Se implementó un botón extra «Guardar
      preferencia» (endpoint propio) porque un único guardado obligaría a reinterpretar el mínimo vacío
      de CU-011. ¿Se unifica en un solo botón o se acepta el segundo?
+  7. Afecta a `cat-05` y `cat-04` (cerradas) y a la pantalla 11 (`15:1147`): `cat-05` añade a la
+     pantalla del grupo el botón «Renombrar», la columna «Quitar del grupo» (selector de destino), la
+     tarjeta «Añadir producto al grupo» y «Eliminar grupo» (diálogo), que el Figma no muestra. ¿Se
+     unifican los botones de guardado (Guardar cambios, Renombrar, Guardar preferencia) y se dibujan
+     en el Figma las acciones de trasladar?
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -221,6 +224,13 @@ _Actualizado: 2026-11-26, cierre de la sesión 3 (`base-01`, `cat-01`, `cat-02`,
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 3 · `cat-05` cerrada
+- [modo autónomo] Hecho: renombrar, trasladar productos (añadir/quitar con destino) y eliminar grupos
+  (CU-015, RQF-022, REGN-006): `app/domain/grupos.py`, `app/db/grupos.py`, `app/web/routers/grupos.py`,
+  `templates/grupo.html`. Trasladar el preferido vacía la preferencia del origen. `check` (280) y `e2e`
+  (14) en verde; `verificador` aprobó los 6 pasos. Plan: `docs/plans/auto/2026-11-26-cat-05.md`.
+- Descubierto: los formularios con `form=` obligan a ajustar los tests de cat-03 que miraban los campos
+  del formulario; las existencias se calculan por grupo, así que trasladar las «recalcula» sin más.
 ### 2026-11-26 · sesión 3 · `cat-04` cerrada
 - [modo autónomo] Hecho: producto preferido de un grupo (CU-008, REGN-006): columna
   `producto_preferido_id`, `validar_preferido` en `app/domain/grupos.py`, `POST /grupos/{id}/preferido`,

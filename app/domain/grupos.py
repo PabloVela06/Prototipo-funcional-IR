@@ -92,3 +92,32 @@ def validar_preferido(texto: str, productos_del_grupo: Collection[int]) -> int |
     if valor is None or valor not in productos_del_grupo:
         raise PreferidoNoValido
     return valor
+
+
+class DestinoNoValido(ValueError):
+    """CU-015 «Quitar»: un producto nunca queda sin grupo; el destino debe ser otro grupo."""
+
+
+def validar_destino(texto: str, grupos_posibles: Collection[int]) -> int:
+    """El grupo al que pasa el producto: uno de `grupos_posibles` (los demás grupos); si no
+    (vacío, inexistente, el mismo grupo o no numérico) → DestinoNoValido."""
+    valor = entero(texto)
+    if valor is None or valor not in grupos_posibles:
+        raise DestinoNoValido
+    return valor
+
+
+def preferido_tras_traslado(preferido_id: int | None, trasladado_id: int) -> int | None:
+    """CU-015 / REGN-006: si el producto trasladado era el preferido del grupo de origen, ese
+    grupo queda sin producto preferido; si no, la preferencia se mantiene."""
+    return None if preferido_id == trasladado_id else preferido_id
+
+
+class GrupoConProductos(ValueError):
+    """CU-015 «Eliminar un grupo con productos»: hay que trasladar antes los productos."""
+
+
+def comprobar_eliminable(n_productos: int) -> None:
+    """Solo se puede eliminar un grupo sin productos."""
+    if n_productos > 0:
+        raise GrupoConProductos

@@ -7,6 +7,16 @@ from app.domain.grupos import stock_bajo
 
 ERROR_CANTIDAD = "La cantidad no es válida: indica un número entero mayor o igual que cero."
 ERROR_PREFERIDO = "Selecciona un producto de este grupo."
+ERROR_ANADIR = "Selecciona un producto de otro grupo."
+ERROR_DESTINO = "Indica el grupo al que pasa el producto."
+
+
+def aviso_trasladado(producto: Producto) -> str:
+    """CU-015 «Añadir»/«Quitar»: confirma el traslado de un producto a su nuevo grupo."""
+    return (
+        f"Producto trasladado: «{producto.nombre}» ({producto.marca.nombre}) "
+        f"está ahora en «{producto.grupo.nombre}»."
+    )
 
 
 def aviso_preferido_guardado(sesion: Session, grupo: GrupoFuncional) -> str:
