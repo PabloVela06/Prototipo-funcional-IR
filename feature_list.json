@@ -239,8 +239,9 @@
     "description": "Compra sugerida (1/2): qué reponer y cuánto (CU-009 pasos 1, 2 y 4; REGN-006, REGN-012)",
     "steps": [
       "Sin grupos con stock bajo ni envases próximos a caducar → el sistema informa de que no hay nada que reponer",
-      "Grupo con stock bajo y producto preferido → la sugerencia incluye ese producto aunque otro del grupo sea más barato (REGN-006)",
+      "Grupo con stock bajo y producto preferido disponible → la sugerencia incluye ese producto aunque otro del grupo sea más barato (REGN-006)",
       "Producto con algún envase en stock que ha alcanzado un umbral de aviso de caducidad (CU-005) → entra en la sugerencia aunque su grupo no tenga stock bajo (REGN-012)",
+      "Producto preferido sin precio en ningún proveedor → se propone el producto disponible más económico del grupo y se indica que el preferido no está disponible (REGN-006, REGN-018)",
       "Grupo sin preferido → se elige el producto más económico según el catálogo de los proveedores (ADR-006)",
       "La cantidad sugerida es el número de envases necesario para que el grupo supere su stock mínimo",
       "Iniciada desde una alerta → la sugerencia parte de los productos de esa alerta",
@@ -254,7 +255,8 @@
     "steps": [
       "Se consulta el catálogo de cada proveedor registrado con URL: precio y disponibilidad de cada producto, pedido mínimo y gastos de envío; ninguno de esos datos se pide a mano (REST-003)",
       "Un proveedor cuyo catálogo no está disponible se omite y se indica en la sugerencia; un producto no disponible en un proveedor no se le asigna",
-      "Un producto sin precio en ningún proveedor aparece sin proveedor asignado y el sistema lo indica (CU-009, excepción 'Producto sin precio')",
+      "Un grupo sin ningún producto con precio en algún proveedor no entra en ningún pedido y aparece en el bloque 'No disponibles para la compra' con el motivo; nunca se pide un precio a mano (REGN-018)",
+      "Ningún producto a reponer está disponible en los proveedores → el sistema informa de que no puede proponer ninguna compra y no registra nada (CU-009)",
       "Los productos se reparten entre proveedores buscando el menor precio total y el menor número de proveedores, intentando alcanzar el pedido mínimo de cada uno",
       "Se muestra un bloque por proveedor con sus líneas (producto, motivo, envases, precio por envase, subtotal), importe, gastos de envío e importe total, y al pie el número de pedidos y el total de la compra",
       "Proveedor con pedido mínimo 60,00 € y pedido de 45,00 € → barra ámbar, se indica que faltan 15,00 € y se suman sus gastos de envío (REGN-007); con 60,00 € o más → barra verde y gastos de envío 0,00 €",
@@ -268,8 +270,8 @@
     "steps": [
       "Cambiar los envases de una línea de 3 a 5 → se recalculan el subtotal, el importe del pedido y el total",
       "Una cantidad 0, negativa o no entera se rechaza y se mantiene la anterior",
-      "Mover una línea a otro proveedor → pasa a su bloque y se recalculan los dos pedidos",
-      "Editar los gastos de envío de un pedido → se recalcula su importe total",
+      "Solo es editable el número de envases: los precios, el pedido mínimo y los gastos de envío no se pueden modificar (REST-003)",
+      "Mover una línea a otro proveedor que tenga el producto → pasa a su bloque con el precio de ese proveedor y se recalculan los dos pedidos; a un proveedor sin ese producto → se informa y se mantiene el proveedor anterior",
       "Aceptar una compra con dos proveedores → se registran dos pedidos pendientes de recibir, con la misma fecha de realización y con los precios congelados",
       "Quitar todas las líneas o descartar la sugerencia → no se registra ningún pedido",
       "Junto a 'Aceptar compra' se recuerda que nada se compra sin confirmación y que los pedidos compartirán fecha"

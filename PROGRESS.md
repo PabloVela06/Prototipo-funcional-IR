@@ -22,10 +22,7 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
-  1. Contrato (cambio humano; el agente lo tiene bloqueado): `compra-01/02/03` según REGN-018.
-     Ejecutar `uv run python var/contrato_regn018.py`, validar con
-     `uv run python scripts/check_feature_list.py --permitir-cambios` y hacer commit propio.
-  2. Figma, pantalla 06 (`3:688`): quitar la edición de precio por envase y de gastos de envío, y
+  1. Figma, pantalla 06 (`3:688`): quitar la edición de precio por envase y de gastos de envío, y
      añadir el bloque «No disponibles para la compra» (REGN-018).
 - **Preguntas para el equipo:** ninguna abierta.
 
@@ -69,6 +66,7 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
 - Hecho: REGN-018 «Producto no disponible para la compra» creada en PROTEUS; REGN-006 matizada
   (preferido solo si está disponible); CU-009 paso 4 con excepciones «Producto no disponible para la
   compra» y «Nada disponible para comprar»; CU-014 y pantalla 06 sin precios ni portes editables.
+  Contrato `compra-01/02/03` actualizado por el usuario según REGN-018.
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 
