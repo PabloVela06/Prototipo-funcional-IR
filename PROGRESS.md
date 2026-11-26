@@ -19,7 +19,6 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: actualizar la imagen del diagrama de estados de pedido en PROTEUS (ADR-007).
-  2. Figma: revisar las filas «Compra del…» de la pantalla 07, que se ven demasiado altas (ya estaban así).
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -58,6 +57,15 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
   bloquea, y es correcto. El agente prepara la propuesta; la aplica el humano.
 
 ## Historial
+### 2026-11-26 · sesión 2 (cierre, ampliación) · imágenes de pantallas
+- Hecho: OBJN-003 con marca preferente; exportador sin secciones duplicadas; `docs/` regenerado.
+- Hecho: Figma, pantalla 06 con columna «Quitar» (CU-014) y etiqueta «Sustituye al preferido»
+  (REGN-006, REGN-018); pantalla 07 con un pedido «Recibido parcialmente» (3 de 5) y otro «Cerrado
+  incompleto» (REGN-015, ADR-007) y filas «Compra del…» de altura normal.
+- Hecho: imágenes de las maquetas MOCK-001…011 sustituidas en `assets/` del proyecto PROTEUS (ZIP del
+  usuario y exportación de 06 y 07). Los `pantalla_0X_*.svg` sin uso se dejan (decisión del usuario).
+- Pendiente del usuario: guardar en PROTEUS, reabrir el proyecto y hacer commit y push en el repo del equipo.
+
 ### 2026-11-26 · sesión 2 (cierre)
 - Hecho: propuesta de contrato legible (`docs/propuestas/contrato-2026-11-26.md`) y regla en
   `CLAUDE.md`. El usuario la aplicó (`78a597a`: alert-01, ent-02, ped-01). PROTEUS guardado y subido por el usuario (`f2157c8`). `make check` en verde.
