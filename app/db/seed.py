@@ -6,12 +6,11 @@ Todavía no hay modelos: los datos de demostración se crean junto con la funcio
 
 import sys
 
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+MENSAJE = "Aún no hay datos de demostración: se añaden con la funcionalidad ent-01.\n"
 
 
 def main() -> int:
-    print("Aún no hay datos de demostración: se añaden con la funcionalidad ent-01.")
+    sys.stdout.buffer.write(MENSAJE.encode("utf-8"))
     return 0
 
 
