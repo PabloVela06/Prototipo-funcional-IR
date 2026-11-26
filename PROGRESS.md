@@ -12,19 +12,22 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y alineado)_
+_Actualizado: 2026-11-26, cierre de la sesión 2 (harness completo y ampliado)_
 
 - **En curso:** nada a medias. Ninguna funcionalidad iniciada (0/24 con `passes: true`).
-- **Estado del repo:** esqueleto FastAPI con reloj inyectable; `make check` en verde (2 tests,
-  contrato 0/24). `docs/` exportado de la versión fusionada de PROTEUS (rama `LRH6979` del repo del
-  equipo, commit `f2157c8`, ya subido). Harness completo; hooks verificados en una sesión nueva.
+- **Estado del repo:** esqueleto FastAPI con reloj inyectable. `make check` en verde: 5 tests (2 de
+  integración y 3 de arquitectura) y los validadores de contrato, PROGRESS.md y trazabilidad (99
+  códigos de PROTEUS). `make e2e` en verde. Hooks de inicio, cierre y formato activos; pre-commit
+  activo. `docs/` exportado de PROTEUS (rama `LRH6979`).
 - **Siguiente paso:** en una sesión nueva, prueba de arranque en frío (qué es el sistema, cómo se
-  ejecuta, cómo se verifica) y empezar `base-01`: menú lateral y cabecera desde los nodos de Figma
-  `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
+  ejecuta, cómo se verifica) y después `/siguiente` para abrir `base-01`: menú lateral y cabecera desde
+  los nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
+  2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
+     REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -44,6 +47,9 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 - Las restricciones duras comprobables se verifican por máquina: tests de arquitectura (3, 4 y 6 de
   CLAUDE.md), trazabilidad con PROTEUS y hook pre-commit para todo el equipo. Motivo: una regla solo
   escrita depende de que el agente se acuerde (complemento a los apuntes de harness).
+- Comando `/siguiente` para abrir cada funcionalidad (plan de tests aprobado antes de programar) y
+  regla en CLAUDE.md que remite a él. Motivo: un hook de inicio solo inyecta texto y no puede preguntar
+  ni esperar un OK; un comando evita duplicar el procedimiento.
 - `make check` valida también la estructura de PROGRESS.md (`scripts/check_progress.py`). Motivo: un
   título roto deja a las sesiones nuevas sin estado sin que nada falle (pasó el 26/11).
 - Un pedido puede recibirse en varios envíos; queda pendiente hasta completarse o cerrarse como
@@ -66,8 +72,20 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
   versión 10 commits por detrás. Comprobar `git status -sb` del repo de PROTEUS antes de escribir en él.
 - Que el agente aplique cambios del contrato con `--permitir-cambios`: el control de permisos lo
   bloquea, y es correcto. El agente prepara la propuesta; la aplica el humano.
+- Que el agente haga commit de `.claude/settings.json` (sus propios permisos y hooks): el control de
+  permisos lo bloquea; lo revisa y commitea el humano.
+- Comando `/capturas` para comparar con Figma: el usuario lo consideró innecesario.
 
 ## Historial
+### 2026-11-26 · sesión 2 (cierre final) · documentación del harness
+- Hecho: apuntes de Google Docs ampliados con las seis herramientas nuevas en su subsistema (Capa de
+  Instrucciones, Capa de Ejecución y nueva Capa de Retroalimentación y Verificación), verificado
+  releyendo el documento.
+- Hecho: `informes/guia-crear-harness.md`, guía reutilizable para montar harness en otros proyectos
+  (sin nada específico de este dominio ni de PROTEUS).
+- Hecho: el hook PostToolUse solo actúa sobre `.py` del proyecto (antes se ejecutaba sobre archivos
+  temporales de fuera). Probado dentro y fuera del proyecto.
+
 ### 2026-11-26 · sesión 2 (cierre) · herramientas nuevas del harness
 - Hecho: `tests/unit/test_arquitectura.py`, `scripts/check_trazabilidad.py`, deriva de PROTEUS en
   `doctor`, `.githooks/pre-commit` (activado por `make setup`), hook PostToolUse
