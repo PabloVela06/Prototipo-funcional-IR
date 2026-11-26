@@ -172,12 +172,22 @@
   border-radius: 8px;
   font: 400 13px/18px var(--fuente);
 }
+.nota-suave {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--acento-suave);
+  color: var(--texto-primario);
+  border-radius: 8px;
+  font: 400 13px/18px var(--fuente);
+}
 .resumen { padding: 12px 14px; background: var(--fondo-sutil); border-radius: 8px; }
 .resumen p { margin: 0 0 8px; font: 500 14px/20px var(--fuente); color: var(--texto-primario); }
 .resumen dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 .resumen dt { font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }
 .resumen dd { margin: 0; font: 500 14px/20px var(--fuente); color: var(--texto-primario); }
 .boton:disabled { cursor: not-allowed; opacity: 0.5; }
+a.boton { text-decoration: none; }
+a.dialogo__cerrar { text-decoration: none; }
 
 /* --- Pantalla del grupo (Figma 15:1147) y stock mínimo editable en el Catálogo --- */
 .miga { display: flex; gap: 6px; font: 400 13px/18px var(--fuente); color: var(--texto-secundario); }

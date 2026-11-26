@@ -12,19 +12,20 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-26, cierre de `inv-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01` e `inv-02` cerradas)_
+_Actualizado: 2026-11-26, cierre de `env-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02` y `env-01` cerradas)_
 
-- **En curso:** nada a medias. 10/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, todas aprobadas por el `verificador`).
-- **Estado del repo:** `check` en verde (321 tests) y `e2e` en verde (16 tests). Pantallas reales: `/`
-  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha, sin editar, abrir, retirar ni pedidos),
+- **En curso:** nada a medias. 11/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, todas aprobadas por el `verificador`).
+- **Estado del repo:** `check` en verde (341 tests) y `e2e` en verde (17 tests). Pantallas reales: `/`
+  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» envase; sin editar, retirar ni pedidos),
   `/catalogo`, `/grupos/{id}`, `/proveedores` y `/entradas/nueva` (solo «Entrada sin pedido»); las otras 4
   rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`), `Marca`,
   `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `env-01` (apertura de un envase, CU-003,
-  REGN-001, REGN-013): añade el botón «Abrir» a `templates/producto.html` y a `app/web/routers/productos.py`;
-  reutiliza `fecha_limite_uso` de `app/domain/inventario.py` y `Envase.fecha_apertura`. `env-02` rellenará
-  `Envase.fecha_retirada` y `motivo_retirada`.
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `env-02` (retirada de un envase, CU-004,
+  REGN-004, REGN-005, REGN-010): añade la acción «Retirar» junto a «Abrir» en `templates/producto.html`
+  y un POST en `app/web/routers/productos.py` (mismo patrón: `?retirar={envase_id}` abre el diálogo
+  `105:...` de `docs/ui.md`); validación en `app/domain/stock.py` (junto a `validar_apertura`) y acceso
+  a datos en `app/db/stock.py`; rellena `Envase.fecha_retirada`, `motivo_retirada` y `estado`.
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   0. Usuario: `Envase.fecha_retirada` (nueva en `inv-02`) obliga a borrar `var/madeja.db` si es anterior
@@ -73,6 +74,11 @@ _Actualizado: 2026-11-26, cierre de `inv-02` en modo autónomo (`base-01`, `cat-
   10. Afecta a `inv-02` (cerrada) y RQI-005: RQI-005 no lista la fecha de retirada de un envase, pero el
      paso 2 de `inv-02` y el Figma (`2:495`) la muestran. Se añadió `Envase.fecha_retirada`. ¿Se actualiza
      RQI-005?
+  11. Afecta a `env-01` (cerrada) y a la maqueta del diálogo «Abrir envase» (`105:1063`): el Figma
+     rotula el aviso de otro envase abierto «(regla pendiente de confirmar)» y lo muestra siempre,
+     pero REGN-013 ya existe en requisitos. Se mostró el aviso solo cuando hay otro envase abierto y sin
+     ese rótulo. ¿Se corrige la maqueta? (El Figma también muestra la capacidad en el nombre del
+     producto, «Clorhexidina 2 % 250 ml»; el modelo no la tiene y se usa «nombre marca».)
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -195,6 +201,10 @@ _Actualizado: 2026-11-26, cierre de `inv-02` en modo autónomo (`base-01`, `cat-
 - Ficha de producto: fecha límite de uso por envase = la menor entre caducidad de lote y apertura + validez
   (REGN-001, `fecha_limite_uso`, fin de mes ajustado); lotes del más reciente al más antiguo; envases
   numerados por creación. `Envase.fecha_retirada` se creó ya (ADR-002) para que CU-004 la rellene.
+- Apertura de envase (`env-01`): «otro envase abierto» = otro envase del mismo producto, en stock y con
+  `fecha_apertura` (`hay_otro_envase_abierto`). La fecha de apertura no puede ser futura (hoy vale); sin
+  validación contra la recepción del lote (ningún documento la pide). Éxito → redirección con `?abierto=`
+  que pinta el aviso con la fecha límite.
 
 ## Descartado
 - Docker / devcontainer: un solo proceso con SQLite que debe ejecutarse en el PC Windows de la clínica
@@ -247,6 +257,15 @@ _Actualizado: 2026-11-26, cierre de `inv-02` en modo autónomo (`base-01`, `cat-
   reset lo dejaría ahí; es un enlace a la propia pantalla, que vuelve al valor guardado.
 
 ## Historial
+### 2026-11-26 · sesión 5 · `env-01` cerrada
+- [modo autónomo] Hecho: apertura de un envase (CU-003, REGN-001, REGN-013): enlace «Abrir» por envase
+  en stock y sin abrir, diálogo `105:1063` por `?abrir={id}`, `POST /productos/{id}/envases/{eid}/abrir`,
+  `validar_apertura` en `app/domain/stock.py`, aviso con la nueva fecha límite. `check` (341) y `e2e` (17)
+  en verde; `verificador` aprobó. Plan: `docs/plans/auto/2026-11-26-env-01.md`.
+- Descubierto: `fecha_limite_uso` (inv-02) ya cubría los pasos 1-3. REGN-013 avisa pero no prohíbe: el
+  botón del diálogo con aviso envía `confirmar=1`; un POST sin confirmar no abre. Los heredocs de la consola
+  fallaron con comillas; se editó con las herramientas de archivo. Ver pregunta 11.
+
 ### 2026-11-26 · sesión 5 · `inv-02` cerrada
 - [modo autónomo] Hecho: ficha de producto (CU-002 paso 4): datos, un bloque por lote y envases con estado,
   apertura, fecha límite (REGN-001) y retirada; miga «Inventario › grupo». `app/web/routers/productos.py`,

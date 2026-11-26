@@ -136,7 +136,7 @@
       "Un envase ya abierto no ofrece la acción 'Abrir'",
       "Tras abrirlo, la ficha muestra la nueva fecha límite de uso del envase"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "env-02",

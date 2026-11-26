@@ -36,6 +36,14 @@ class LoteCaducado(ValueError):
     """CU-001 «Lote caducado»: la caducidad del lote es anterior a la fecha actual."""
 
 
+class AperturaFutura(ValueError):
+    """CU-003 «Fecha de apertura futura»: la fecha es posterior a la fecha actual."""
+
+
+class OtroEnvaseAbierto(ValueError):
+    """CU-003 «Otro envase abierto» (REGN-013): hay otro envase abierto del mismo producto."""
+
+
 @dataclass(frozen=True)
 class DatosEntrada:
     producto_id: int
@@ -123,3 +131,20 @@ def validar_entrada(
     return DatosEntrada(
         producto_id, proveedor_id, lote_ok, fecha_caducidad, n_envases, fecha_recepcion
     )
+
+
+def validar_apertura(texto: str, hoy: date, *, otro_abierto: bool, confirmado: bool) -> date:
+    """Valida la fecha de apertura de un envase (CU-003 paso 3, REGN-013).
+
+    Lanza DatosIncorrectos(["apertura"]) si no es una fecha dd/mm/aaaa, AperturaFutura si es
+    posterior a `hoy` (hoy es válido) y OtroEnvaseAbierto si hay otro envase abierto del mismo
+    producto y no se ha confirmado (REGN-013 avisa, pero no prohíbe abrir el segundo).
+    """
+    fecha = parse_fecha(texto)
+    if fecha is None:
+        raise DatosIncorrectos(["apertura"])
+    if fecha > hoy:
+        raise AperturaFutura
+    if otro_abierto and not confirmado:
+        raise OtroEnvaseAbierto
+    return fecha

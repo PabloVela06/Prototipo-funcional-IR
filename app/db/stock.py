@@ -70,3 +70,28 @@ def lotes_de_producto(sesion: Session, producto_id: int) -> list[Lote]:
         .order_by(Lote.fecha_recepcion.desc(), Lote.id.desc())
     )
     return list(lotes)
+
+
+def obtener_envase(sesion: Session, envase_id: int) -> Envase | None:
+    return sesion.get(Envase, envase_id)
+
+
+def hay_otro_envase_abierto(sesion: Session, producto_id: int, excepto_id: int) -> bool:
+    """REGN-013: otro envase del producto, en stock y con fecha de apertura."""
+    n = sesion.scalar(
+        select(func.count(Envase.id))
+        .join(Lote, Envase.lote_id == Lote.id)
+        .where(
+            Lote.producto_id == producto_id,
+            Envase.id != excepto_id,
+            Envase.estado == EstadoEnvase.EN_STOCK,
+            Envase.fecha_apertura.is_not(None),
+        )
+    )
+    return bool(n)
+
+
+def registrar_apertura(sesion: Session, envase: Envase, apertura: date) -> None:
+    """CU-003 paso 4: guarda la fecha de apertura del envase."""
+    envase.fecha_apertura = apertura
+    sesion.commit()
