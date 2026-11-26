@@ -368,10 +368,11 @@ Muestra la compra que propone el sistema y permite revisarla antes de aceptarla.
 - **Contenido:**
   - Debajo del título, de qué sale la sugerencia (grupos con stock bajo y envases caducados o próximos a caducar).
   - Un bloque por proveedor con su importe total y una barra de progreso hacia su pedido mínimo: verde si lo alcanza y ámbar si no.
-  - En cada bloque, las líneas con producto, motivo (etiqueta de estado), envases, precio por envase y subtotal, y debajo los gastos de envío y el total del pedido.
+  - En cada bloque, las líneas con producto, motivo (etiqueta de estado), envases, precio por envase y subtotal, y debajo los gastos de envío y el total del pedido. Si una línea sustituye al producto preferido de su grupo, lo indica (REGN-006).
+  - Un bloque *No disponibles para la compra* con los grupos o productos que no tienen precio en ningún proveedor y el motivo; no entran en ningún pedido (REGN-018).
   - Al pie, el número de pedidos y el total de la compra.
-- **Campos editables:** envases, precio por envase y gastos de envío de cada pedido.
-- **Acciones:** *Recalcular* vuelve a generar la sugerencia. *Mover esta línea a…* pasa una línea a otro proveedor, indicando su último precio. *Aceptar compra* registra los pedidos.
+- **Campos editables:** solo el número de envases de cada línea. Los precios, el pedido mínimo y los gastos de envío se leen de la página web de cada proveedor y no se editan (REST-003).
+- **Acciones:** *Recalcular* vuelve a generar la sugerencia. *Mover esta línea a…* pasa una línea a otro proveedor que tenga el producto, con el precio que publica ese proveedor. *Quitar* elimina una línea. *Aceptar compra* registra los pedidos.
 - **Avisos:** si un pedido no llega al mínimo, se indica cuánto falta y que se cobrarán gastos de envío (REGN-007). Junto al botón se recuerda que nada se compra sin confirmación (REGN-008) y que todos los pedidos compartirán fecha de realización (REGN-017).
 
 ##### 07 · Pedidos

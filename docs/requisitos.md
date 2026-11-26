@@ -368,10 +368,13 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
    - *Excepción «Producto no disponible en un proveedor»*: si un producto no aparece en la página de un proveedor o no se encuentra su precio:
      - **El sistema** considera el producto no disponible en ese proveedor.
      - …y continúa el caso de uso.
-4. **El sistema** elige para cada grupo funcional su producto preferido o, si no lo tiene, el más económico según los precios obtenidos.
-   - *Excepción «Producto sin precio»*: si un producto no tiene precio en ningún proveedor:
-     - **El sistema** muestra el producto sin proveedor asignado y solicita al podólogo que elija un proveedor e indique el precio.
+4. **El sistema** elige para cada grupo funcional su producto preferido o, si no lo tiene, el más económico, entre los productos disponibles para la compra según los precios obtenidos (REGN-006, REGN-018).
+   - *Excepción «Producto no disponible para la compra»*: si el producto preferido de un grupo, o todos los productos del grupo, no tienen precio en ningún proveedor:
+     - **El sistema** considera el producto no disponible para la compra (REGN-018). Si otro producto del grupo está disponible, propone el más económico de ellos e indica que el preferido no está disponible. Si ningún producto del grupo está disponible, muestra el grupo en el bloque «No disponibles para la compra» con el motivo, no lo incluye en ningún pedido y mantiene activas sus alertas.
      - …y continúa el caso de uso.
+   - *Excepción «Nada disponible para comprar»*: si ningún grupo seleccionado tiene productos disponibles para la compra:
+     - **El sistema** informa de que no puede proponer ninguna compra porque ninguno de los productos a reponer está disponible en los proveedores, y no registra nada.
+     - …y termina.
 5. **El sistema** reparte los productos entre los proveedores buscando el menor precio total y el menor número de proveedores, e intentando alcanzar el pedido mínimo de cada uno.
 6. **El sistema** muestra un pedido por proveedor con sus líneas (producto, número de envases y precio unitario), su importe, sus gastos de envío y su importe total.
    - *Excepción «Pedido mínimo no alcanzado»*: si un pedido no alcanza el pedido mínimo de su proveedor:
@@ -583,7 +586,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
      - **El sistema** indica que la cantidad no es válida y mantiene la cantidad anterior.
      - …y continúa el caso de uso.
    - *Excepción «Proveedor sin precio»*: si el actor Podólogo cambia una línea a un proveedor en el que el producto no tiene precio:
-     - **El sistema** lo informa y mantiene el proveedor anterior.
+     - **El sistema** lo informa y mantiene el proveedor anterior: el precio de una línea siempre es el que publica su proveedor y nunca se introduce a mano (REGN-018, REST-003).
      - …y continúa el caso de uso.
    - *Excepción «Compra sin líneas»*: si el actor Podólogo quita todas las líneas:
      - **El sistema** no registra ningún pedido.
@@ -753,7 +756,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-003 · Registro de control de caducidades**: La clínica debe poder mostrar en una inspección un registro de control de caducidad actualizado de todo lo que tiene en stock.
 - **REGN-004 · Estado de los envases**: Un envase está siempre en uno de estos estados: «en stock» o «fuera de stock». Cuando sale del stock, se registra la causa en el motivo de retirada: caducado (ha superado su fecha límite de uso, ya sea por caducidad o por haber superado su validez tras la apertura), deterioro o agotado (consumo completo).
 - **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RQF-006, RQF-007, OBJN-001.
-- **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato. El producto preferido debe pertenecer a ese grupo funcional.
+- **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato, siempre que esté disponible para la compra. Si no lo está, propone el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-018). El producto preferido debe pertenecer a ese grupo funcional.
 - **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RQF-014, RQF-016, OBJN-003.
 - **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RQF-017.
 - **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RQF-001, RQF-002.
@@ -765,6 +768,8 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
 - **REGN-016 · Coherencia lote-línea**: El producto de cada lote recibido debe coincidir con el producto de la línea por la que llega.
 - **REGN-017 · Agrupación de pedidos**: Los pedidos que el podólogo acepta a la vez, uno por proveedor, comparten la misma fecha de realización. Los pedidos con la misma fecha de realización forman una misma compra.
+- **REGN-018 · Producto no disponible para la compra**: Un producto que no tiene precio en ningún proveedor, porque no aparece en sus páginas web o porque ninguna responde, se considera no disponible para la compra. El sistema nunca le asigna un precio ni lo incluye en un pedido, y el podólogo no puede introducirle un precio a mano (REST-003). Si es el producto preferido de su grupo, la compra sugerida propone en su lugar el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-006). Si ningún producto del grupo está disponible, el grupo se muestra aparte como no disponible para la compra y sus alertas siguen activas.
+  - *Comentario:* Añadida el 26/11/2026: sustituye la antigua excepción «Producto sin precio» de CU-009, que pedía al podólogo proveedor y precio y contradecía REST-003.
 
 ## Requisitos funcionales
 
@@ -773,7 +778,7 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-003 · Registro de control de caducidades**: La clínica debe poder mostrar en una inspección un registro de control de caducidad actualizado de todo lo que tiene en stock.
 - **REGN-004 · Estado de los envases**: Un envase está siempre en uno de estos estados: «en stock» o «fuera de stock». Cuando sale del stock, se registra la causa en el motivo de retirada: caducado (ha superado su fecha límite de uso, ya sea por caducidad o por haber superado su validez tras la apertura), deterioro o agotado (consumo completo).
 - **REGN-005 · Prohibición de uso**: Un envase que supere su fecha límite de uso no puede utilizarse y debe retirarse del inventario. Relacionado con: RQF-006, RQF-007, OBJN-001.
-- **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato. El producto preferido debe pertenecer a ese grupo funcional.
+- **REGN-006 · Producto de preferencia**: Si un grupo funcional tiene un producto preferido, la compra sugerida incluye siempre ese producto, aunque otro del mismo grupo sea más barato, siempre que esté disponible para la compra. Si no lo está, propone el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-018). El producto preferido debe pertenecer a ese grupo funcional.
 - **REGN-007 · Pedido mínimo**: El pedido sugerido debe intentar alcanzar el pedido mínimo de cada proveedor para no pagar portes. Si no lo alcanza, debe indicar el coste de los portes. Relacionado con: RQF-014, RQF-016, OBJN-003.
 - **REGN-008 · Sugerencia no vinculante**: El sistema nunca realiza un pedido por sí mismo. El podólogo siempre lo revisa, modifica y acepta. Relacionado con: RQF-017.
 - **REGN-009 · Registro por QR**: El QR es una vía opcional de registro. Todo producto debe poder darse de alta también manualmente. Relacionado con: RQF-001, RQF-002.
@@ -785,6 +790,8 @@ El sistema deberá comportarse tal como se describe en el siguiente caso de uso 
 - **REGN-015 · Registro de pedidos**: Los pedidos y sus líneas, con el precio congelado, se registran cuando el podólogo acepta y paga la compra sugerida, un pedido por proveedor. Los lotes y sus envases se registran cuando llega cada pedido, y en ese momento se rellena su fecha de entrega. Un pedido sin fecha de entrega está pendiente de recibir
 - **REGN-016 · Coherencia lote-línea**: El producto de cada lote recibido debe coincidir con el producto de la línea por la que llega.
 - **REGN-017 · Agrupación de pedidos**: Los pedidos que el podólogo acepta a la vez, uno por proveedor, comparten la misma fecha de realización. Los pedidos con la misma fecha de realización forman una misma compra.
+- **REGN-018 · Producto no disponible para la compra**: Un producto que no tiene precio en ningún proveedor, porque no aparece en sus páginas web o porque ninguna responde, se considera no disponible para la compra. El sistema nunca le asigna un precio ni lo incluye en un pedido, y el podólogo no puede introducirle un precio a mano (REST-003). Si es el producto preferido de su grupo, la compra sugerida propone en su lugar el producto disponible más económico del grupo e indica que el preferido no está disponible (REGN-006). Si ningún producto del grupo está disponible, el grupo se muestra aparte como no disponible para la compra y sus alertas siguen activas.
+  - *Comentario:* Añadida el 26/11/2026: sustituye la antigua excepción «Producto sin precio» de CU-009, que pedía al podólogo proveedor y precio y contradecía REST-003.
 - **RQF-001 · Alta de productos**: El sistema deberá permitir al podólogo registrar productos con su nombre, marca, unidades por envase y restricciones de conservación.
 - **RQF-002 · Registro mediante código QR** *(fuera del MVP)*: El sistema deberá permitir registrar entradas de  producto escaneando su código QR y extraer de él la caducidad, la cantidad y las condiciones de conservación.
 - **RQF-003 · Registro de entradas**: El sistema deberá permitir registrar la entrada de envases de un producto con su número de lote, fecha de caducidad, cantidad y proveedor, normalmente al recibir un pedido

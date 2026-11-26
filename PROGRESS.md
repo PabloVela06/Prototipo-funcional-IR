@@ -21,9 +21,12 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   cómo se ejecuta, cómo se verifica) y, si pasa, empezar `base-01`: menú lateral y cabecera desde los
   nodos de Figma `1:682` y `2:4` (`docs/ui.md`), en `templates/base.html` y `templates/components/`.
 - **Bloqueos:** ninguno.
-- **Pendiente de aplicar:** en PROTEUS, la excepción «Producto sin precio» de CU-009 sigue pidiendo
-  al podólogo proveedor y precio, lo que choca con REST-003; el contrato (`compra-02`) ya dice que solo
-  se indica. Confirmar con el usuario y alinear CU-009.
+- **Pendiente de aplicar:**
+  1. Contrato (cambio humano; el agente lo tiene bloqueado): `compra-01/02/03` según REGN-018.
+     Ejecutar `uv run python var/contrato_regn018.py`, validar con
+     `uv run python scripts/check_feature_list.py --permitir-cambios` y hacer commit propio.
+  2. Figma, pantalla 06 (`3:688`): quitar la edición de precio por envase y de gastos de envío, y
+     añadir el bloque «No disponibles para la compra» (REGN-018).
 - **Preguntas para el equipo:** ninguna abierta.
 
 ## Decisiones vigentes
@@ -63,6 +66,9 @@ _Actualizado: 2026-11-26, sesión 2 (revisión del harness)_
   Contrato actualizado (prov-01, cat-02, compra-01/02, alert-01/02/04, perfil-01, inicio-01).
   Figma: pedido mínimo quitado de la pantalla 08 (lista, ficha y nota) y de los componentes de
   diálogo Nuevo/Editar proveedor (`105:1249`, `105:1284`); notas reescritas según REST-003.
+- Hecho: REGN-018 «Producto no disponible para la compra» creada en PROTEUS; REGN-006 matizada
+  (preferido solo si está disponible); CU-009 paso 4 con excepciones «Producto no disponible para la
+  compra» y «Nada disponible para comprar»; CU-014 y pantalla 06 sin precios ni portes editables.
 - Descubierto: en la app de escritorio, la salida de los hooks no se ve en una sesión que continúa
   otra; en una sesión nueva sí llega.
 
