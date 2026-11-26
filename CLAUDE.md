@@ -17,7 +17,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 | `make setup` | Entorno desde cero (idempotente) |
 | `make doctor` | Comprobar el entorno (también se ejecuta al iniciar la sesión) |
 | `make test` | Tests unitarios y de integración, mientras desarrollas |
-| `make check` | **Lo que exige la CI**: ruff, formato, mypy, pytest y los validadores de `feature_list.json` y `PROGRESS.md` |
+| `make check` | **Lo que exige la CI**: ruff, formato, mypy, pytest (con los tests de arquitectura) y los validadores de contrato, `PROGRESS.md` y trazabilidad |
 | `make e2e` | Tests de navegador (Playwright) |
 | `make run` | App en http://127.0.0.1:8000 |
 | `make seed` | Reinicia la base de datos con los datos de demostración |
@@ -37,16 +37,20 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 1. **No inventes requisitos.** Si algo falta o es ambiguo en `docs/`, pregunta en el chat.
 2. Cita el código de PROTEUS (CU-0xx, REGN-0xx, RQF-0xx) en el nombre o docstring de cada test y en
    cada commit. Usa siempre los códigos actuales de PROTEUS (pueden renumerarse: regenera `docs/`).
-3. Las reglas de negocio van en `app/domain/`, nunca en routers ni plantillas.
-4. Nunca uses `date.today()` ni `datetime.now()` fuera de `app/clock.py`: usa el `Reloj` (ADR-003).
+3. Las reglas de negocio van en `app/domain/`, nunca en routers ni plantillas (en parte, lo comprueba
+   `tests/unit/test_arquitectura.py`).
+4. Nunca uses `date.today()` ni `datetime.now()` fuera de `app/clock.py`: usa el `Reloj` (ADR-003)
+   (lo comprueba `tests/unit/test_arquitectura.py`).
 5. El sistema nunca registra ni envía un pedido por su cuenta (REGN-008, REST-002).
-6. Colores y tipografía solo desde `static/css/tokens.css` (ver `docs/ui.md`).
+6. Colores y tipografía solo desde `static/css/tokens.css` (ver `docs/ui.md`) (lo comprueba
+   `tests/unit/test_arquitectura.py`).
 7. Dependencias: `uv sync --frozen` para instalar. Añadir una (`uv add`) requiere permiso.
 8. Fuera del MVP (ADR-004): QR, el agente de IA que lee webs de proveedores, exportación PDF,
    CU-016 y CU-017. No los implementes. Los datos de proveedores salen del catálogo de prueba
    (ADR-006): nunca se piden a mano.
 9. No escribas en PROTEUS ni en Figma salvo que te lo pidan expresamente.
-10. No hagas `git push`: lo hace el humano.
+10. No hagas `git push` ni `git commit --no-verify`: los hace el humano. El hook `pre-commit`
+    (`.githooks/`) valida cada commit; `--no-verify` es solo para cambios de contrato aprobados.
 11. Una funcionalidad a la vez (WIP = 1). No empieces otra sin cerrar la anterior.
 12. Si `docs/requisitos.md` y un ADR discrepan, avisa: PROTEUS se alineó con ADR-005/006 el 26/11/2026.
 
@@ -59,6 +63,8 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 ## Continuidad entre sesiones
 - Al empezar recibes el estado de PROGRESS.md. Trabaja en UNA funcionalidad de `feature_list.json`:
   la indicada en "Siguiente paso", o la primera con `passes: false`.
+- Antes de escribir código de una funcionalidad, sigue `.claude/commands/siguiente.md` (`/siguiente`):
+  contexto justo, dudas, plan de tests paso → test y OK del usuario.
 - `feature_list.json`: solo puedes cambiar `passes` a true, y solo cuando todos sus `steps` estén
   cubiertos por tests que pasan. No añadas, borres ni reescribas funcionalidades; si crees que falta o
   sobra alguna, dilo en el chat. `scripts/check_feature_list.py` lo comprueba en `make check`.

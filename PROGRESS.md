@@ -41,6 +41,9 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
 - El contrato (`feature_list.json`) solo lo cambia un humano: se valida con
   `check_feature_list.py --permitir-cambios` y va en un commit propio que explica el cambio.
 - Finales de línea LF en todo el repo (`.gitattributes`): bash falla con scripts CRLF.
+- Las restricciones duras comprobables se verifican por máquina: tests de arquitectura (3, 4 y 6 de
+  CLAUDE.md), trazabilidad con PROTEUS y hook pre-commit para todo el equipo. Motivo: una regla solo
+  escrita depende de que el agente se acuerde (complemento a los apuntes de harness).
 - `make check` valida también la estructura de PROGRESS.md (`scripts/check_progress.py`). Motivo: un
   título roto deja a las sesiones nuevas sin estado sin que nada falle (pasó el 26/11).
 - Un pedido puede recibirse en varios envíos; queda pendiente hasta completarse o cerrarse como
@@ -65,6 +68,16 @@ _Actualizado: 2026-11-26, cierre de la sesión 2 (harness, PROTEUS fusionado y a
   bloquea, y es correcto. El agente prepara la propuesta; la aplica el humano.
 
 ## Historial
+### 2026-11-26 · sesión 2 (cierre) · herramientas nuevas del harness
+- Hecho: `tests/unit/test_arquitectura.py`, `scripts/check_trazabilidad.py`, deriva de PROTEUS en
+  `doctor`, `.githooks/pre-commit` (activado por `make setup`), hook PostToolUse
+  `.claude/hooks/format-on-edit.sh` y comando `/siguiente` (regla en CLAUDE.md).
+- Verificado provocando cada fallo: 3/3 restricciones detectadas, cita a un código inexistente, `.db`
+  en el commit, error de lint devuelto al agente (exit 2). `make check` en verde.
+- Pendiente del usuario: revisar y hacer commit de `.claude/settings.json` (registra el hook
+  PostToolUse y prohíbe al agente `git commit --no-verify`); el control de permisos no deja al agente
+  hacer commit de sus propios permisos.
+
 ### 2026-11-26 · sesión 2 (cierre) · auditoría del harness
 - Descubierto: el cierre anterior rompió PROGRESS.md (buscó «## Estado actual» y encontró ese texto
   dentro del comentario de cabecera): el hook dejó de inyectar el estado. Corregido.

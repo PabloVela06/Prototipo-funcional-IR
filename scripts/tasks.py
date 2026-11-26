@@ -37,6 +37,7 @@ TAREAS: dict[str, list[list[str]]] = {
         ["uv", "run", "pytest"],
         ["uv", "run", "python", "scripts/check_feature_list.py"],
         ["uv", "run", "python", "scripts/check_progress.py"],
+        ["uv", "run", "python", "scripts/check_trazabilidad.py"],
     ],
     "e2e": [["uv", "run", "pytest", "-m", "e2e", "-p", "no:cacheprovider"]],
     "run": [

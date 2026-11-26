@@ -29,6 +29,29 @@ else aviso "falta el navegador de los E2E: uv run playwright install chromium (o
 # Herramientas
 command -v make >/dev/null && ok "make" || aviso "no hay make: usa 'uv run python scripts/tasks.py <tarea>' o winget install ezwinports.make"
 
+# Hook de git pre-commit
+[ "$(git config core.hooksPath)" = ".githooks" ] && ok "hook pre-commit activo" || aviso "hook pre-commit inactivo: git config core.hooksPath .githooks (o make setup)"
+
+# Deriva de la especificación: repo de PROTEUS desfasado o docs/ sin regenerar
+repo=$(grep -E '^PROTEUS_REPO=' .env 2>/dev/null | cut -d= -f2-)
+if [ -z "$repo" ]; then
+  ini="$HOME/proteus/proteus-core/proteus.ini"
+  proy=$(grep -E '^last_project_opened' "$ini" 2>/dev/null | cut -d= -f2- | sed 's/^ *//')
+  [ -n "$proy" ] && repo=$(git -C "$proy" rev-parse --show-toplevel 2>/dev/null)
+fi
+if [ -n "$repo" ] && git -C "$repo" rev-parse >/dev/null 2>&1; then
+  rama=$(git -C "$repo" branch --show-current)
+  atras=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+  if [ "${atras:-0}" -gt 0 ]; then aviso "PROTEUS (rama $rama) va $atras commits por detrás de origin/main (último fetch): fusiona main antes de escribir en él"
+  else ok "PROTEUS al día con origin/main (rama $rama, último fetch)"; fi
+  [ -n "$(git -C "$repo" status --porcelain 2>/dev/null)" ] && aviso "el repo de PROTEUS tiene cambios sin commit"
+  t_proteus=$(git -C "$repo" log -1 --format=%ct 2>/dev/null || echo 0)
+  t_docs=$(git log -1 --format=%ct -- docs/requisitos.md 2>/dev/null || echo 0)
+  [ "${t_proteus:-0}" -gt "${t_docs:-0}" ] && aviso "docs/ es anterior al último commit de PROTEUS: uv run python scripts/exportar_proteus.py"
+else
+  aviso "no encuentro el repo de PROTEUS: pon PROTEUS_REPO=<ruta> en .env para detectar deriva"
+fi
+
 # PROTEUS (fuente de la especificación; el MVP no depende de él)
 if curl -s -m 2 -o /dev/null http://127.0.0.1:8731/mcp 2>/dev/null; then ok "PROTEUS MCP en 127.0.0.1:8731"
 else aviso "PROTEUS no responde en 127.0.0.1:8731: ábrelo si vas a consultar la especificación"; fi

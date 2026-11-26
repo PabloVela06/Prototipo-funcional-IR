@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit — comprobación rápida antes de cada commit (humano o agente).
+# Lo activa `make setup` (git config core.hooksPath .githooks).
+#
+# Cambio de contrato aprobado por un humano (feature_list.json): el paso del contrato lo bloquearía.
+# En ese caso, y solo entonces, el humano valida con
+#   uv run python scripts/check_feature_list.py --permitir-cambios
+# y hace el commit con `git commit --no-verify`. El agente tiene prohibido --no-verify.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+fallos=()
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+# 1. Ningún secreto ni base de datos en el commit
+echo "$staged" | grep -qE '(^|/)\.env$|\.db$' && fallos+=("el commit incluye .env o una base de datos: git restore --staged <archivo>")
+
+# 2-3. Lint y formato de los .py del commit
+py=$(echo "$staged" | grep -E '\.py$')
+if [ -n "$py" ]; then
+  echo "$py" | xargs uv run ruff check -q >/dev/null 2>&1 || fallos+=("ruff check falla: uv run ruff check --fix .")
+  echo "$py" | xargs uv run ruff format --check -q >/dev/null 2>&1 || fallos+=("formato: uv run ruff format .")
+fi
+
+# 4. Tests de arquitectura (restricciones duras de CLAUDE.md)
+uv run pytest -q -p no:cacheprovider tests/unit/test_arquitectura.py >/dev/null 2>&1 \
+  || fallos+=("tests de arquitectura: uv run pytest tests/unit/test_arquitectura.py")
+
+# 5-7. Contrato, PROGRESS.md y trazabilidad
+uv run python scripts/check_feature_list.py >/dev/null 2>&1 || fallos+=("contrato: uv run python scripts/check_feature_list.py")
+uv run python scripts/check_progress.py >/dev/null 2>&1 || fallos+=("PROGRESS.md: uv run python scripts/check_progress.py")
+uv run python scripts/check_trazabilidad.py >/dev/null 2>&1 || fallos+=("trazabilidad: uv run python scripts/check_trazabilidad.py")
+
+if [ ${#fallos[@]} -gt 0 ]; then
+  echo "pre-commit: commit cancelado"
+  printf -- '  - %s\n' "${fallos[@]}"
+  exit 1
+fi
+exit 0

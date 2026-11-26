@@ -5,13 +5,13 @@ cd "$(dirname "$0")/.."
 
 command -v uv >/dev/null || { echo "ERROR: falta uv. Instálalo: https://docs.astral.sh/uv/ (winget install astral-sh.uv)"; exit 1; }
 
-echo "1/4 Dependencias (modo congelado: no modifica uv.lock)"
+echo "1/5 Dependencias (modo congelado: no modifica uv.lock)"
 uv sync --frozen
 
-echo "2/4 Navegador para los E2E (Playwright/Chromium)"
+echo "2/5 Navegador para los E2E (Playwright/Chromium)"
 uv run playwright install chromium >/dev/null
 
-echo "3/4 Configuración local"
+echo "3/5 Configuración local"
 if [ ! -f .env ]; then
   cp .env.example .env
   echo "    .env creado desde .env.example"
@@ -20,7 +20,7 @@ else
 fi
 mkdir -p var/outbox
 
-echo "4/4 Base de datos"
+echo "4/5 Base de datos"
 if uv run python -c "import app.db.seed" 2>/dev/null; then
   if [ -f var/madeja.db ]; then
     echo "    var/madeja.db ya existe (para reiniciarla: make seed)"
@@ -30,5 +30,8 @@ if uv run python -c "import app.db.seed" 2>/dev/null; then
 else
   echo "    (aún no hay datos de seed: se crearán con la funcionalidad correspondiente)"
 fi
+
+echo "5/5 Hook de git pre-commit"
+git config core.hooksPath .githooks && echo "    activado (.githooks/pre-commit)"
 
 echo "Entorno listo. Siguiente: make doctor && make run"
