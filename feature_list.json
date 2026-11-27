@@ -232,7 +232,7 @@
       "Lista de pedidos pendientes con proveedor, fecha de realización, número de líneas e importe; cada uno ofrece 'Registrar entrada'",
       "Bloque 'Avisos por correo' con la dirección del perfil, los plazos 30, 15, 3 y 0 días y la hora del último envío"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "compra-01",

@@ -1,5 +1,85 @@
 {% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
-{{ cabecera("Inicio", hoy | fecha) }}
+{% call cabecera("Inicio", hoy | fecha) %}
+  <a class="boton boton--primario" href="/compra-sugerida">Generar compra sugerida</a>
+{% endcall %}
+
+<section class="indicadores" aria-label="Resumen">
+  <div class="indicador" data-indicador="caducados">
+    <p class="indicador__titulo">Envases caducados</p>
+    <p class="indicador__valor">{{ resumen.caducados }}</p>
+  </div>
+  <div class="indicador" data-indicador="proximos">
+    <p class="indicador__titulo">Envases que caducan en 30 días</p>
+    <p class="indicador__valor">{{ resumen.proximos }}</p>
+  </div>
+  <div class="indicador" data-indicador="stock-bajo">
+    <p class="indicador__titulo">Grupos con stock bajo</p>
+    <p class="indicador__valor">{{ resumen.grupos_stock_bajo }}</p>
+  </div>
+  <div class="indicador" data-indicador="pedidos">
+    <p class="indicador__titulo">Pedidos pendientes de recibir</p>
+    <p class="indicador__valor">{{ pedidos | length }}</p>
+  </div>
+</section>
+
+<div class="columnas">
+  <section class="tarjeta tarjeta--ancha" aria-label="Alertas">
+    <h2 class="tarjeta__titulo">Alertas</h2>
+    {% if resumen.alertas %}
+    <div class="lista-alertas">
+      {% for a in resumen.alertas %}
+      <div class="alerta">
+        <div class="alerta__estado">{{ etiqueta_estado(a.etiqueta, a.tono) }}</div>
+        <div class="alerta__texto">
+          <p class="alerta__titulo">{{ a.titulo }}</p>
+          <p class="alerta__detalle">{{ a.detalle }}</p>
+        </div>
+        <div class="alerta__accion">
+          {% if a.accion.value == "retirar" %}
+          <a class="enlace enlace--peligro" href="/productos/{{ a.producto_id }}?retirar={{ a.envase_id }}">Retirar envase</a>
+          {% else %}
+          <a class="enlace" href="/compra-sugerida?grupo={{ a.grupo_id }}">Sugerir compra</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="vacio">No hay alertas: ningún envase caducado ni próximo a caducar y ningún grupo con stock bajo.</p>
+    {% endif %}
+  </section>
+
+  <div class="lateral">
+    <section class="tarjeta" aria-label="Pedidos pendientes">
+      <h2 class="tarjeta__titulo">Pedidos pendientes</h2>
+      {% for p in pedidos %}
+      <div class="pedido-pendiente">
+        <div>
+          <p class="alerta__titulo">{{ p.codigo }} · {{ p.proveedor }}</p>
+          <p class="alerta__detalle">Realizado el {{ p.fecha | fecha }} · {{ p.lineas }} línea{{ "" if p.lineas == 1 else "s" }} · {{ p.importe | euros }}</p>
+        </div>
+        <a class="boton boton--secundario" href="/entradas/nueva?pedido={{ p.id }}">Registrar entrada</a>
+      </div>
+      {% else %}
+      <p class="vacio">No hay pedidos pendientes de recibir.</p>
+      {% endfor %}
+    </section>
+
+    <section class="tarjeta" aria-label="Avisos por correo">
+      <h2 class="tarjeta__titulo">Avisos por correo</h2>
+      <div class="aviso-correo">
+        <span class="icono" style="--icono: url('/static/icons/mail.svg')" aria-hidden="true"></span>
+        {% if correo %}
+        <p>Se envían a {{ correo }} en los plazos de {{ plazos }} de la fecha límite de uso (0 = el día en que se alcanza).</p>
+        {% else %}
+        <p>Aún no hay dirección de correo: indícala en <a class="enlace" href="/perfil">Perfil</a>. Los plazos son {{ plazos }}.</p>
+        {% endif %}
+      </div>
+      <p class="alerta__detalle">{{ ultimo_envio }}</p>
+    </section>
+  </div>
+</div>
 {% endblock %}

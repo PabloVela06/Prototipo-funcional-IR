@@ -12,19 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`..`alert-04` cerradas)_
+_Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`..`alert-04`, `inicio-01` cerradas)_
 
-- **En curso:** nada a medias. 18/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`, `alert-04`).
-- **Estado del repo:** `check` en verde (456 tests, según el informe de `alert-04`; mypy y ruff limpios). `e2e` no se ejecutó en `alert-04` (sin cambios de interfaz; el planificador arranca también en el E2E, pero solo dispara a `ALERTAS_HORA`). La revisión diaria corre sola en la app: `app/jobs/planificador.py` (APScheduler, `PLANIFICADOR`). Pantallas reales: `/`
-  (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
+- **En curso:** nada a medias. 19/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`, `alert-04`, `inicio-01`).
+- **Estado del repo:** `check` en verde (474 tests, según el informe de `inicio-01`; ruff, formato y mypy limpios). `e2e` en verde (21 passed, incluido `test_inicio_01_e2e_panel_de_inicio`). Inicio (`inicio-01`) ya tiene panel: indicadores, lista de alertas, pedidos pendientes y bloque de avisos (`app/domain/inicio.py`, `app/web/routers/inicio.py`, `templates/inicio.html`); captura en `var/capturas/inicio-01.png`. La revisión diaria corre sola en la app: `app/jobs/planificador.py` (APScheduler, `PLANIFICADOR`). Pantallas reales: `/` (Inicio),
+  `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
   La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados, y de stock bajo por grupo (CU-007, tabla `alertas_stock`).
-- **Siguiente paso:** `/autonomo N` (o `/siguiente`) para abrir `inicio-01` (primera funcionalidad con `passes: false`; su
-  contenido se lee en `feature_list.json`). Pistas del informe de `alert-04`: `inicio-01` y `compra-01` no dependen del planificador; si se quiere un botón de «Revisar ahora» en la UI, llamar a `app.jobs.planificador.revision_programada(cfg, reloj)`. Pistas del informe de `alert-03`: `inicio-01` puede listar las alertas de stock con `app/db/alertas.py::pendientes_de_envio_stock` ampliado a las abiertas (`fecha_resolucion` nula); `compra-01` parte de `AlertaStock.grupo_id`. Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
+- **Siguiente paso:** `/autonomo N` (o `/siguiente`) para abrir `compra-01` (primera funcionalidad con `passes: false`; su
+  contenido se lee en `feature_list.json`). Pistas del informe de `inicio-01`: `compra-01` debe leer `?grupo=<id>` de `/compra-sugerida` y retirar `compra` de `PANTALLAS_REALES`/marcadores (el botón «Sugerir compra» del panel ya enlaza ahí); la funcionalidad de pedidos implementa `app/db/pedidos.py::pendientes_de_recibir` y `PedidoPendiente` (`app/domain/inicio.py`), y consume `/entradas/nueva?pedido=<id>`. Patrón de filas de alerta: clases `.alerta*` en `static/css/componentes.css`. Pistas del informe de `alert-03`: `compra-01` parte de `AlertaStock.grupo_id`. Pistas del informe de `alert-04`: si se quiere un botón de «Revisar ahora», llamar a `app.jobs.planificador.revision_programada(cfg, reloj)`. Pistas del informe de `alert-02`: las alertas
   vigentes con `app/db/alertas.py::pendientes_de_envio` ampliado a una consulta de todas las alertas de envases en
   stock; las de `umbral == 0` son los caducados y llevan «Retirar» (CU-004, ruta de `inv-02`). alert-04: el
   planificador debe llamar a `ejecutar(cfg, reloj.hoy())`. Pistas de `alert-01`: reutilizar `app/domain/alertas.py`
@@ -59,6 +59,7 @@ _Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `ca
      planificador debe llamar a `app.jobs.revision_diaria.ejecutar(cfg, reloj.hoy())`.
   8. `alert-03`: tabla `alertas_stock` nueva (la crea `create_all`); no hay nada que aplicar.
   9. `alert-04`: nada que aplicar. Opcional: añadir `PLANIFICADOR=1` al `.env` local (por defecto ya está activo).
+  10. `inicio-01`: nada que aplicar (sin columnas nuevas). **Deuda:** el indicador y la lista de «pedidos pendientes de recibir» de Inicio valen 0 hasta que exista el modelo `Pedido` (lo crea `compra-04`/`ped-01`): `app/db/pedidos.py::pendientes_de_recibir` devuelve `[]` (nota del verificador).
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -116,6 +117,8 @@ _Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `ca
   19. Afecta a `alert-02` (CU-006) y al paso 1 del plan: el paso habla de «umbral de 0 días alcanzado» con
      límite 24/11 y hoy 25/11; ¿el día exacto del límite debe considerarse caducado? Hoy no lo es (el día
      siguiente sí).
+  20. Afecta a `inicio-01` (paso 4) y a la pantalla de Inicio: sin modelo `Pedido` el indicador y la lista de pedidos pendientes están siempre a 0. ¿Se acepta hasta `compra-04`?
+  21. Afecta a `inicio-01` (paso 5): ¿se guarda la hora real del envío (columna datetime) en vez de mostrar la hora programada `ALERTAS_HORA`? Hoy solo se guarda la fecha de envío.
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -308,6 +311,12 @@ _Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `ca
   en `tests/conftest.py`.
 - Equipo apagado (alert-04, CU-005): sin recuperación al arrancar ni persistencia del último disparo. La siguiente
   revisión avisa solo del umbral más próximo por la lógica de `alertas_nuevas` (ya compara con el umbral avisado).
+- Panel de Inicio (inicio-01, CU-005/006/007, RQF-012, REGN-001/014):
+  - Alertas calculadas en vivo desde el inventario (`app/domain/inicio.py::panel`), no leídas de `alertas`/`alertas_stock`: los indicadores son correctos aunque la revisión no haya corrido.
+  - Pedidos pendientes aislados en `app/db/pedidos.py::pendientes_de_recibir`, que devuelve `[]` hasta que exista `Pedido`. El test del paso 4 lo sustituye con `monkeypatch`.
+  - Hora del último envío = `ALERTAS_HORA` (`app/db/alertas.py::ultimo_envio`), porque solo se guarda la fecha.
+  - Cabecera con fecha `dd/mm/aaaa` (contrato de base-01); indicador «30 días» = envases no caducados con fecha límite ≤ 30 días; rojo ≤ 3 días, ámbar el resto.
+  - «Sugerir compra» enlaza a `/compra-sugerida?grupo=<id>` (página marcador hasta `compra-01`); «Retirar envase» enlaza a `/productos/<id>?retirar=<envase>` (diálogo de env-02).
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -374,11 +383,9 @@ _Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `ca
 - Unir caducidades y stock bajo en un solo correo: rompería el contrato de alert-01/02 (alert-03).
 - Revisión al arrancar si pasó la hora de la revisión (alert-04): no pedido; provocaría correos inesperados en las demos.
 - Persistir el último disparo del planificador (alert-04): añade tablas sin necesidad; `alertas_nuevas` ya resuelve el caso.
+- Alertas de Inicio leídas de las tablas `alertas`/`alertas_stock` (inicio-01): dependen de que la revisión haya corrido y solo guardan lo ya avisado; se calculan en vivo desde el inventario.
+- Columna datetime para la hora real del último envío (inicio-01): obliga a borrar la BD y tocar alert-01..03; se muestra la hora programada.
 
 ## Historial
-### 2026-11-27 · sesión 11 · alert-04 cerrada
-[modo autónomo] Hecho: la revisión diaria se ejecuta sola a `ALERTAS_HORA` con APScheduler (RQNF-004, REST-004),
-arrancada y parada con la app; `PLANIFICADOR` la desactiva; un fallo no mata el planificador; la revisión manual
-con `--fecha` queda cubierta por test (paso 3). 6 tests nuevos en `tests/integration/test_planificador.py`. `check`
-en verde con 456 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo. Plan y
-decisiones: `docs/plans/auto/2026-11-27-alert-04.md`.
+### 2026-11-27 · sesión 12 · inicio-01 cerrada
+[modo autónomo] Hecho: panel de Inicio (pantalla 01) con cuatro indicadores, lista de alertas con «Retirar envase» y «Sugerir compra», pedidos pendientes (vacío hasta que exista `Pedido`) y bloque «Avisos por correo» (CU-005, CU-006, CU-007, RQF-012, REGN-001/014). 18 tests nuevos (7 unitarios y 11 de integración) y 1 E2E; `check` en verde con 474 tests; `e2e` 21 passed. Descubierto: el indicador de pedidos vale 0 hasta el modelo `Pedido` (deuda anotada), y la hora del último envío es la programada (`ALERTAS_HORA`). Plan y decisiones: `docs/plans/auto/2026-11-27-inicio-01.md`.

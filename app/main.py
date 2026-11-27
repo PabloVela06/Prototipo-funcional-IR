@@ -4,20 +4,20 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
 from app.jobs.planificador import crear_planificador
-from app.web.plantillas import crear_plantillas, plantillas_de
+from app.web.plantillas import crear_plantillas
 from app.web.routers import (
     caducidades,
     catalogo,
     entradas,
     grupos,
+    inicio,
     inventario,
     marcadores,
     perfil,
@@ -55,6 +55,7 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.include_router(catalogo.router)
     app.include_router(entradas.router)
     app.include_router(grupos.router)
+    app.include_router(inicio.router)
     app.include_router(inventario.router)
     app.include_router(perfil.router)
     app.include_router(productos.router)
@@ -64,11 +65,5 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     @app.get("/salud")
     def salud() -> dict[str, str]:
         return {"estado": "ok", "hoy": app.state.reloj.hoy().isoformat()}
-
-    @app.get("/", response_class=HTMLResponse)
-    def inicio(request: Request) -> HTMLResponse:
-        return plantillas_de(request).TemplateResponse(
-            request, "inicio.html", {"activa": "inicio", "hoy": app.state.reloj.hoy()}
-        )
 
     return app

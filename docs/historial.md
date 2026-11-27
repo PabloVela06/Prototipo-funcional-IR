@@ -5,6 +5,13 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 11 · alert-04 cerrada
+[modo autónomo] Hecho: la revisión diaria se ejecuta sola a `ALERTAS_HORA` con APScheduler (RQNF-004, REST-004),
+arrancada y parada con la app; `PLANIFICADOR` la desactiva; un fallo no mata el planificador; la revisión manual
+con `--fecha` queda cubierta por test (paso 3). 6 tests nuevos en `tests/integration/test_planificador.py`. `check`
+en verde con 456 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo. Plan y
+decisiones: `docs/plans/auto/2026-11-27-alert-04.md`.
+
 ### 2026-11-27 · sesión 10 · alert-03 cerrada
 [modo autónomo] Hecho: revisión diaria con avisos de stock bajo por grupo funcional (CU-007, RQF-013, REGN-014):
 tabla `alertas_stock`, correo propio con asunto distinto y cierre de alertas al reponerse; 16 tests nuevos. `check`

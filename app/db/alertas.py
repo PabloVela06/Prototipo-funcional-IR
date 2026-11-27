@@ -117,3 +117,12 @@ def marcar_enviadas_stock(sesion: Session, alertas: list[AlertaStock], hoy: date
     for a in alertas:
         a.fecha_envio = hoy
     sesion.commit()
+
+
+def ultimo_envio(sesion: Session) -> date | None:
+    """Fecha del último aviso enviado (de caducidad o de stock bajo); None si no ha habido."""
+    fechas = [
+        sesion.scalar(select(func.max(Alerta.fecha_envio))),
+        sesion.scalar(select(func.max(AlertaStock.fecha_envio))),
+    ]
+    return max((f for f in fechas if f is not None), default=None)
