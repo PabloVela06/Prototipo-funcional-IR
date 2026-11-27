@@ -10,7 +10,12 @@ from app.db import alertas as repo_alertas
 from app.db import stock as repo_stock
 from app.db.models import GrupoFuncional, Producto, Proveedor
 from app.domain.alertas import umbral_alcanzado
-from app.domain.compra import GrupoParaCompra, ProductoDeGrupo
+from app.domain.compra import (
+    CondicionesProveedor,
+    GrupoParaCompra,
+    ProductoDeGrupo,
+    precio_minimo,
+)
 from app.domain.inventario import fecha_limite_uso
 from app.integrations.catalogo import CatalogoProveedores, PaginaNoDisponible
 
@@ -26,21 +31,37 @@ def productos_proximos(sesion: Session, hoy: date) -> set[int]:
     return resultado
 
 
-def precios_minimos(sesion: Session, catalogo: CatalogoProveedores) -> dict[int, Decimal]:
-    """Precio por envase más barato de cada producto entre los proveedores con URL. Un proveedor
-    cuya página no responde se omite; un producto sin precio no aparece (REGN-018)."""
+def consultar_proveedores(
+    sesion: Session, catalogo: CatalogoProveedores
+) -> tuple[list[CondicionesProveedor], list[str]]:
+    """Consulta el catálogo de cada proveedor con URL (CU-009 paso 3, RINT-004). Devuelve sus
+    condiciones (precio por envase de cada producto disponible, pedido mínimo y gastos de envío) y
+    los nombres de los que no responden, que se omiten. Nada se guarda (REST-003)."""
     productos = list(sesion.scalars(select(Producto)))
     claves = {p.clave for p in productos}
-    por_clave: dict[str, Decimal] = {}
-    for prov in sesion.scalars(select(Proveedor).where(Proveedor.url.is_not(None))):
+    condiciones: list[CondicionesProveedor] = []
+    caidos: list[str] = []
+    for prov in sesion.scalars(
+        select(Proveedor).where(Proveedor.url.is_not(None)).order_by(Proveedor.nombre, Proveedor.id)
+    ):
         try:
             datos = catalogo.consultar(prov.clave, claves)
         except PaginaNoDisponible:
+            caidos.append(prov.nombre)
             continue
-        for clave, precio in datos.precios.items():
-            if clave not in por_clave or precio < por_clave[clave]:
-                por_clave[clave] = precio
-    return {p.id: por_clave[p.clave] for p in productos if p.clave in por_clave}
+        precios = {p.id: datos.precios[p.clave] for p in productos if p.clave in datos.precios}
+        condiciones.append(
+            CondicionesProveedor(
+                prov.id, prov.nombre, datos.pedido_minimo, datos.gastos_envio, precios
+            )
+        )
+    return condiciones, caidos
+
+
+def precios_minimos(sesion: Session, catalogo: CatalogoProveedores) -> dict[int, Decimal]:
+    """Precio por envase más barato de cada producto entre los proveedores con URL. Un proveedor
+    cuya página no responde se omite; un producto sin precio no aparece (REGN-018)."""
+    return precio_minimo(consultar_proveedores(sesion, catalogo)[0])
 
 
 def grupos_para_compra(sesion: Session, precios: dict[int, Decimal]) -> list[GrupoParaCompra]:

@@ -1,4 +1,5 @@
-"""Compra sugerida: qué reponer y cuánto (CU-009 pasos 2 y 4; REGN-006, REGN-012, REGN-018).
+"""Compra sugerida: qué reponer, cuánto y a quién (CU-009 pasos 2 a 6; REGN-006, REGN-007,
+REGN-012, REGN-018).
 
 Funciones puras: reciben los datos ya leídos (grupos, productos con su precio del catálogo y
 productos con envases próximos a caducar) y devuelven la sugerencia. No registran nada (REGN-008).
@@ -6,10 +7,11 @@ productos con envases próximos a caducar) y devuelven la sugerencia. No registr
 precio en ningún proveedor, es decir, no está disponible para la compra (REGN-018).
 """
 
-from collections.abc import Collection, Iterable
-from dataclasses import dataclass, replace
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import Enum
+from itertools import combinations
 
 from app.domain.grupos import stock_bajo
 
@@ -48,6 +50,10 @@ class LineaSugerida:
     motivos: tuple[Motivo, ...]
     sustituye_a: str | None  # nombre del preferido no disponible al que sustituye (REGN-006)
 
+    @property
+    def subtotal(self) -> Decimal:
+        return self.precio * self.envases
+
 
 @dataclass(frozen=True)
 class NoDisponible:
@@ -56,10 +62,138 @@ class NoDisponible:
 
 
 @dataclass(frozen=True)
+class CondicionesProveedor:
+    """Lo que publica un proveedor (catálogo, ADR-006): nunca se pide a mano ni se guarda."""
+
+    proveedor_id: int
+    nombre: str
+    pedido_minimo: Decimal
+    gastos_envio: Decimal
+    precios: Mapping[int, Decimal]  # por envase y por id de producto; ausente = no disponible
+
+
+@dataclass(frozen=True)
+class Pedido:
+    """Pedido propuesto a un proveedor (CU-009 paso 6). No es un pedido registrado (REGN-008)."""
+
+    proveedor_id: int
+    proveedor: str
+    lineas: tuple[LineaSugerida, ...]  # `precio` es el del proveedor
+    pedido_minimo: Decimal
+    gastos_envio_proveedor: Decimal
+
+    @property
+    def importe(self) -> Decimal:
+        return sum((x.subtotal for x in self.lineas), Decimal(0))
+
+    @property
+    def alcanza_minimo(self) -> bool:
+        return self.importe >= self.pedido_minimo
+
+    @property
+    def falta(self) -> Decimal:
+        """Importe que falta para el pedido mínimo (REGN-007)."""
+        return max(Decimal(0), self.pedido_minimo - self.importe)
+
+    @property
+    def gastos(self) -> Decimal:
+        """Gastos de envío: 0 si alcanza el pedido mínimo (REGN-007)."""
+        return Decimal(0) if self.alcanza_minimo else self.gastos_envio_proveedor
+
+    @property
+    def total(self) -> Decimal:
+        return self.importe + self.gastos
+
+    @property
+    def progreso(self) -> int:
+        """Porcentaje hacia el pedido mínimo, con tope 100."""
+        if self.alcanza_minimo:
+            return 100
+        return int(self.importe * 100 / self.pedido_minimo)
+
+
+def precio_minimo(proveedores: Iterable[CondicionesProveedor]) -> dict[int, Decimal]:
+    """Precio por envase más barato de cada producto entre los proveedores (compra-01)."""
+    resultado: dict[int, Decimal] = {}
+    for prov in proveedores:
+        for producto_id, precio in prov.precios.items():
+            if producto_id not in resultado or precio < resultado[producto_id]:
+                resultado[producto_id] = precio
+    return resultado
+
+
+def repartir(
+    lineas: Sequence[LineaSugerida], proveedores: Sequence[CondicionesProveedor]
+) -> list[Pedido]:
+    """CU-009 paso 5: reparte las líneas buscando el menor precio total (con los gastos de envío
+    de los pedidos que no alcanzan su mínimo, REGN-007) y, a igual coste, el menor número de
+    proveedores. Exacto: prueba cada conjunto de proveedores que cubre todas las líneas y asigna
+    cada línea al más barato del conjunto. Desempata por nombre (determinista)."""
+    if not lineas:
+        return []
+    utiles = sorted(
+        (p for p in proveedores if any(x.producto_id in p.precios for x in lineas)),
+        key=lambda p: (p.nombre.casefold(), p.proveedor_id),
+    )
+    mejor: tuple[tuple[Decimal, int, tuple[str, ...]], list[Pedido]] | None = None
+    for n in range(1, len(utiles) + 1):
+        for conjunto in combinations(utiles, n):
+            pedidos = _asignar(lineas, conjunto)
+            if pedidos is None:
+                continue
+            clave = (
+                sum((p.total for p in pedidos), Decimal(0)),
+                len(pedidos),
+                tuple(p.proveedor.casefold() for p in pedidos),
+            )
+            if mejor is None or clave < mejor[0]:
+                mejor = (clave, pedidos)
+    return mejor[1] if mejor is not None else []
+
+
+def _asignar(
+    lineas: Sequence[LineaSugerida], conjunto: Sequence[CondicionesProveedor]
+) -> list[Pedido] | None:
+    """Cada línea al más barato del conjunto (empate: el primero por nombre). `None` si alguna
+    línea no está en ninguno; los proveedores sin líneas no cuentan (otro conjunto los cubre)."""
+    por_proveedor: dict[int, list[LineaSugerida]] = {}
+    for linea in lineas:
+        ofertas = [p for p in conjunto if linea.producto_id in p.precios]
+        if not ofertas:
+            return None
+        elegido = min(ofertas, key=lambda p: p.precios[linea.producto_id])
+        por_proveedor.setdefault(elegido.proveedor_id, []).append(
+            replace(linea, precio=elegido.precios[linea.producto_id])
+        )
+    return [
+        Pedido(
+            p.proveedor_id,
+            p.nombre,
+            tuple(por_proveedor[p.proveedor_id]),
+            p.pedido_minimo,
+            p.gastos_envio,
+        )
+        for p in conjunto
+        if p.proveedor_id in por_proveedor
+    ]
+
+
+@dataclass(frozen=True)
 class Sugerencia:
     lineas: list[LineaSugerida]
     no_disponibles: list[NoDisponible]
     hay_seleccion: bool  # algún grupo con stock bajo o producto próximo a caducar
+    pedidos: list[Pedido] = field(default_factory=list)  # CU-009 paso 5-6
+    proveedores_caidos: list[str] = field(default_factory=list)  # CU-009 paso 3
+
+    @property
+    def num_pedidos(self) -> int:
+        return len(self.pedidos)
+
+    @property
+    def total(self) -> Decimal:
+        """Total de la compra: suma de los pedidos con sus gastos de envío."""
+        return sum((p.total for p in self.pedidos), Decimal(0))
 
     @property
     def nada_que_reponer(self) -> bool:
@@ -153,3 +287,14 @@ def sugerir(
                     None,
                 )
     return Sugerencia(list(lineas.values()), no_disponibles, hay_seleccion)
+
+
+def con_reparto(
+    sugerencia: Sugerencia, proveedores: Sequence[CondicionesProveedor], caidos: Sequence[str]
+) -> Sugerencia:
+    """Añade a la sugerencia su reparto en pedidos y los proveedores cuya página no se pudo leer."""
+    return replace(
+        sugerencia,
+        pedidos=repartir(sugerencia.lineas, proveedores),
+        proveedores_caidos=list(caidos),
+    )

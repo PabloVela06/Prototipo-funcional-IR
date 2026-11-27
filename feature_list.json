@@ -262,7 +262,7 @@
       "Proveedor con pedido mínimo 60,00 € y pedido de 45,00 € → barra ámbar, se indica que faltan 15,00 € y se suman sus gastos de envío (REGN-007); con 60,00 € o más → barra verde y gastos de envío 0,00 €",
       "Mostrar el reparto no registra ningún pedido (REGN-008)"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "compra-03",

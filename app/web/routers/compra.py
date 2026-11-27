@@ -1,10 +1,10 @@
-"""Pantalla 06 · Compra sugerida (CU-009): qué reponer y cuánto. Solo lectura (REGN-008)."""
+"""Pantalla 06 · Compra sugerida (CU-009): qué reponer, cuánto y a quién (REGN-008)."""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
 from app.db import compra as repo_compra
-from app.domain.compra import sugerir
+from app.domain.compra import con_reparto, precio_minimo, sugerir
 from app.domain.valores import entero
 from app.integrations.catalogo import CatalogoProveedores
 from app.web.deps import reloj_de, sesiones_de
@@ -20,13 +20,14 @@ def compra_sugerida(request: Request, grupo: str = "", producto: str = "") -> HT
     catalogo: CatalogoProveedores = request.app.state.catalogo
     hoy = reloj_de(request).hoy()
     with sesiones_de(request)() as sesion:
-        precios = repo_compra.precios_minimos(sesion, catalogo)
+        proveedores, caidos = repo_compra.consultar_proveedores(sesion, catalogo)
         sugerencia = sugerir(
-            repo_compra.grupos_para_compra(sesion, precios),
+            repo_compra.grupos_para_compra(sesion, precio_minimo(proveedores)),
             repo_compra.productos_proximos(sesion, hoy),
             solo_grupo=entero(grupo),
             solo_producto=entero(producto),
         )
+        sugerencia = con_reparto(sugerencia, proveedores, caidos)
     contexto = {
         "activa": "compra",
         "sugerencia": sugerencia,

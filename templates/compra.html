@@ -9,15 +9,28 @@
   <p class="vacio" data-estado="nada-que-reponer">No hay nada que reponer: ningún grupo tiene stock bajo y ningún envase está próximo a caducar.</p>
 </section>
 {% else %}
+{% for nombre in sugerencia.proveedores_caidos %}
+<p class="nota-ambar" data-aviso="proveedor-caido">No se puede leer la página de {{ nombre }}; se continúa sin sus precios.</p>
+{% endfor %}
 {% if sugerencia.lineas %}
-<section class="tarjeta" aria-label="Productos a reponer">
-  <h2 class="tarjeta__titulo">Qué reponer</h2>
+{% for pedido in sugerencia.pedidos %}
+<section class="tarjeta pedido" aria-label="Pedido a {{ pedido.proveedor }}" data-proveedor="{{ pedido.proveedor_id }}">
+  <div class="pedido__cabecera">
+    <h2 class="tarjeta__titulo">{{ pedido.proveedor }}</h2>
+    <span class="pedido__importe">{{ pedido.importe | euros }}</span>
+  </div>
+  <div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pedido.progreso }}">
+    <div class="progreso__relleno progreso__relleno--{{ 'verde' if pedido.alcanza_minimo else 'ambar' }}" style="width: {{ pedido.progreso }}%"></div>
+  </div>
+  <p class="nota" data-estado="{{ 'minimo-alcanzado' if pedido.alcanza_minimo else 'minimo-no-alcanzado' }}">
+    {% if pedido.alcanza_minimo %}Alcanza el pedido mínimo de {{ pedido.pedido_minimo | euros }}.{% else %}Faltan {{ pedido.falta | euros }} para el pedido mínimo de {{ pedido.pedido_minimo | euros }}; se suman {{ pedido.gastos_envio_proveedor | euros }} de gastos de envío.{% endif %}
+  </p>
   <table class="tabla">
     <thead>
-      <tr><th>Producto</th><th>Motivo</th><th>Envases</th><th>Precio por envase</th></tr>
+      <tr><th>Producto</th><th>Motivo</th><th>Envases</th><th>Precio por envase</th><th>Subtotal</th></tr>
     </thead>
     <tbody>
-      {% for l in sugerencia.lineas %}
+      {% for l in pedido.lineas %}
       <tr class="fila-linea" data-producto="{{ l.producto_id }}">
         <td class="tabla__principal">{{ l.producto }}<br><span class="tabla__secundario">{{ l.grupo }}</span>
           {% if l.sustituye_a %}<br><span class="tabla__secundario" data-aviso="preferido">{{ l.sustituye_a }}, el producto preferido, no está disponible.</span>{% endif %}
@@ -25,14 +38,25 @@
         <td>{% for m in l.motivos %}{{ etiqueta_estado(m.value, "ambar") }}{% endfor %}</td>
         <td data-campo="envases">{{ l.envases }}</td>
         <td>{{ l.precio | euros }}</td>
+        <td>{{ l.subtotal | euros }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  <dl class="pedido__totales">
+    <div><dt>Importe</dt><dd>{{ pedido.importe | euros }}</dd></div>
+    <div><dt>Gastos de envío</dt><dd>{{ pedido.gastos | euros }}</dd></div>
+    <div class="pedido__total"><dt>Total</dt><dd>{{ pedido.total | euros }}</dd></div>
+  </dl>
 </section>
+{% endfor %}
+<footer class="pie-compra tarjeta">
+  <span data-campo="num-pedidos">{{ sugerencia.num_pedidos }} pedido{{ '' if sugerencia.num_pedidos == 1 else 's' }}</span>
+  <span class="pie-compra__total">Total de la compra <strong data-campo="total-compra">{{ sugerencia.total | euros }}</strong></span>
+</footer>
 {% else %}
 <section class="tarjeta" aria-label="Nada disponible">
-  <p class="vacio" data-estado="nada-disponible">No se puede proponer ninguna compra: ninguno de los productos a reponer está disponible en los proveedores.</p>
+  <p class="vacio" data-estado="nada-disponible">No se puede proponer ninguna compra: ninguno de los productos a reponer está disponible en los proveedores. No se ha registrado nada.</p>
 </section>
 {% endif %}
 

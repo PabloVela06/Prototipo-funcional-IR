@@ -5,6 +5,9 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 13 · compra-01 cerrada
+[modo autónomo] Hecho: compra sugerida (CU-009 pasos 1, 2, 4, 6-8; REGN-006, REGN-012, REGN-018, REGN-008): pantalla `/compra-sugerida` con líneas de reposición y bloque «No disponibles», filtros `?grupo=` y `?producto=`, y catálogo de proveedores de prueba (ADR-006, `CatalogoPrueba`). 34 tests nuevos (unitarios, integración y 1 E2E); `check` con 507 passed y `e2e` con 22 passed. Descubierto: el dominio se escribió antes que sus tests unitarios; los de integración y E2E necesitaban router y plantilla. Plan y decisiones: `docs/plans/auto/2026-11-27-compra-01.md`.
+
 ### 2026-11-27 · sesión 12 · inicio-01 cerrada
 [modo autónomo] Hecho: panel de Inicio (pantalla 01) con cuatro indicadores, lista de alertas con «Retirar envase» y «Sugerir compra», pedidos pendientes (vacío hasta que exista `Pedido`) y bloque «Avisos por correo» (CU-005, CU-006, CU-007, RQF-012, REGN-001/014). 18 tests nuevos (7 unitarios y 11 de integración) y 1 E2E; `check` en verde con 474 tests; `e2e` 21 passed. Descubierto: el indicador de pedidos vale 0 hasta el modelo `Pedido` (deuda anotada), y la hora del último envío es la programada (`ALERTAS_HORA`). Plan y decisiones: `docs/plans/auto/2026-11-27-inicio-01.md`.
 
