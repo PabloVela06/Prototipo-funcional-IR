@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 {% from "components/campo.html" import campo_texto, campo_selector %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{# Celda de la tabla de lotes: un campo repetido por fila (lista de valores con el mismo nombre). #}
+{% macro campo_celda(nombre, etiqueta, valor, error, placeholder) %}
+<div class="campo">
+  <input name="{{ nombre }}" type="text" autocomplete="off" aria-label="{{ etiqueta }}" value="{{ valor }}" placeholder="{{ placeholder }}"
+         {%- if error %} aria-invalid="true"{% endif %}>
+  {% if error %}<p class="campo__error" role="alert">{{ error }}</p>{% endif %}
+</div>
+{% endmacro %}
 {% block titulo %}Registrar entrada{% endblock %}
 {% block contenido %}
 {% call cabecera("Registrar entrada", "Recibe un pedido y da de alta sus lotes y envases") %}
@@ -11,9 +20,84 @@
 <div class="aviso" role="status">{{ aviso }}</div>
 {% endif %}
 
+{% if pendientes %}
+<section class="tarjeta" aria-label="Pedido a recibir">
+  <div class="campo-fila campo-fila--arriba">
+    <form method="get" action="/entradas/nueva" data-filtro class="campo-fila__ancho">
+      {{ campo_selector("entrada-pedido", "pedido", "Pedido pendiente", pendientes, recepcion.pedido if recepcion else "", None, "Selecciona un pedido") }}
+      <noscript><button type="submit" class="boton boton--secundario">Ver pedido</button></noscript>
+    </form>
+    {% if recepcion %}
+    <div class="campo">
+      <label for="entrada-fecha-recepcion">Fecha de recepción del envío</label>
+      <input id="entrada-fecha-recepcion" name="recepcion" type="text" autocomplete="off" form="form-recepcion" value="{{ recepcion.fecha }}" placeholder="dd/mm/aaaa"
+             {%- if recepcion.error_fecha %} aria-invalid="true" aria-describedby="entrada-fecha-recepcion-error"{% endif %}>
+      {% if recepcion.error_fecha %}<p id="entrada-fecha-recepcion-error" class="campo__error" role="alert">{{ recepcion.error_fecha }}</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% if recepcion %}
+<form id="form-recepcion" method="post" action="/entradas/pedido" class="recepcion" novalidate>
+  <input type="hidden" name="pedido" value="{{ recepcion.pedido }}">
+  <button type="submit" name="accion" value="actualizar" class="boton-implicito" tabindex="-1" aria-hidden="true">Actualizar</button>
+  {% for l in recepcion.lineas %}
+  <section class="tarjeta" aria-label="Línea · {{ l.producto }}" data-linea="{{ l.id }}">
+    <div class="linea-cabecera">
+      <div>
+        <p class="linea-cabecera__producto">{{ l.producto }}</p>
+        <p class="nota">Pedidos {{ l.pedidos }} envase{{ "" if l.pedidos == 1 else "s" }} · ya recibidos {{ l.recibidos }} · pendientes {{ l.pendientes }} · {{ l.precio }} por envase</p>
+      </div>
+      {{ etiqueta_estado(l.texto, "verde" if l.completa else ("ambar" if l.recibidos else "gris")) }}
+    </div>
+    {% if l.completa %}
+    <p class="nota">Esta línea ya está completa.</p>
+    {% else %}
+    <table class="tabla">
+      <thead><tr><th>Nº de lote</th><th>Fecha de caducidad</th><th>Envases</th><th></th></tr></thead>
+      <tbody>
+        {% for f in l.filas %}
+        <tr class="fila-lote">
+          <td>{{ campo_celda("lote_" ~ l.id, "Nº de lote", f.valor.numero, f.errores.lote, "Ej.: L301") }}</td>
+          <td>{{ campo_celda("caducidad_" ~ l.id, "Fecha de caducidad", f.valor.caducidad, f.errores.caducidad, "dd/mm/aaaa") }}</td>
+          <td>{{ campo_celda("envases_" ~ l.id, "Envases", f.valor.envases, f.errores.envases, "0") }}</td>
+          <td><button type="submit" class="enlace enlace--peligro enlace-boton" name="accion" value="quitar:{{ l.id }}:{{ f.pos }}">Quitar</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="enlace enlace-boton" name="accion" value="anadir:{{ l.id }}">+ Añadir otro lote a esta línea</button>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if recepcion.error_general %}<p class="nota-ambar" role="alert">{{ recepcion.error_general }}</p>{% endif %}
+  <section class="tarjeta pie-compra" aria-label="Confirmación">
+    <div>
+      {% if recepcion.resumen %}
+      <input type="hidden" name="confirmado" value="1">
+      <p data-aviso="resumen-recepcion"><strong>Se darán de alta {{ recepcion.resumen.envases }} envase{{ "" if recepcion.resumen.envases == 1 else "s" }} en {{ recepcion.resumen.lotes }} lote{{ "" if recepcion.resumen.lotes == 1 else "s" }}.</strong></p>
+      {% for p in recepcion.resumen.pendientes %}
+      <p class="nota-ambar" data-aviso="linea-pendiente">{{ p.producto }}: recibes {{ p.recibes }} y faltan {{ p.falta }} envase{{ "" if p.falta == 1 else "s" }}. La línea quedará pendiente por {{ p.falta }}. Confirma para registrar el envío.</p>
+      {% endfor %}
+      {% else %}
+      <p class="nota">Indica los lotes que llegan en este envío. Las líneas sin lotes quedan pendientes.</p>
+      {% endif %}
+    </div>
+    <div class="pie-compra__acciones">
+      <a class="boton boton--secundario" href="/entradas/nueva">Cancelar</a>
+      {% if recepcion.hay_pendientes %}
+      <button type="submit" class="boton boton--secundario" name="accion" value="cerrar">Cerrar como incompleto</button>
+      {% endif %}
+      <button type="submit" class="boton boton--primario" name="accion" value="confirmar">Confirmar recepción</button>
+    </div>
+  </section>
+</form>
+{% endif %}
+{% else %}
 <section class="tarjeta" aria-label="Pedido pendiente">
   <p class="vacio">No hay pedidos pendientes de recibir. Usa «Entrada sin pedido» para registrar productos que no llegan por un pedido.</p>
 </section>
+{% endif %}
 
 <dialog id="dialogo-entrada-sin-pedido" class="dialogo" aria-labelledby="titulo-entrada-sin-pedido"
         data-paso="{{ paso }}"{% if abrir %} data-abierto="true"{% endif %}>

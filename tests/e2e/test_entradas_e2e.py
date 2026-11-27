@@ -47,7 +47,9 @@ def test_ent_01_e2e_entrada_sin_pedido_con_resumen_y_confirmacion(page: Page) ->
 
     page.goto("/entradas/nueva")
     expect(page.get_by_role("button", name="Escanear QR")).to_be_disabled()
-    expect(page.get_by_text("No hay pedidos pendientes de recibir")).to_be_visible()
+    # La BD de los E2E se comparte: otros tests pueden haber dejado pedidos pendientes (ent-02).
+    sin_pedidos = page.get_by_text("No hay pedidos pendientes de recibir")
+    expect(sin_pedidos.or_(page.get_by_label("Pedido pendiente"))).to_be_visible()
     page.screenshot(path=CAPTURAS / "ent-01-pantalla.png")
 
     page.get_by_role("button", name="Entrada sin pedido").click()

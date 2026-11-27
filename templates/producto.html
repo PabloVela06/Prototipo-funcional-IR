@@ -35,7 +35,7 @@
   {% endif %}
   {% for l in lotes %}
   <div class="lote">
-    <p class="lote__titulo"><strong>Lote {{ l.numero }}</strong> <span>Caduca el {{ l.caducidad | fecha }} · recibido el {{ l.recepcion | fecha }}</span></p>
+    <p class="lote__titulo"><strong>Lote {{ l.numero }}</strong> <span>Caduca el {{ l.caducidad | fecha }} · recibido el {{ l.recepcion | fecha }}{% if l.pedido %} · pedido {{ l.pedido }}{% endif %}</span></p>
     <table class="tabla">
       <thead>
         <tr><th>Envase</th><th>Estado</th><th>Apertura</th><th>Fecha límite de uso</th><th>Retirada</th><th>Acciones</th></tr>
@@ -55,6 +55,28 @@
     </table>
   </div>
   {% endfor %}
+</section>
+
+<section class="tarjeta" aria-labelledby="titulo-pedidos">
+  <h2 id="titulo-pedidos" class="tarjeta__titulo">Pedidos en los que aparece</h2>
+  {% if not pedidos %}
+  <p class="vacio">Este producto no aparece en ningún pedido.</p>
+  {% else %}
+  <table class="tabla">
+    <thead><tr><th>Pedido</th><th>Proveedor</th><th>Cantidad</th><th>Precio por envase</th><th>Fecha de entrega</th></tr></thead>
+    <tbody>
+      {% for x in pedidos %}
+      <tr class="fila-pedido">
+        <td>{{ x.codigo }}</td>
+        <td>{{ x.proveedor }}</td>
+        <td>{{ x.envases }} envase{{ "" if x.envases == 1 else "s" }}</td>
+        <td>{{ x.precio }}</td>
+        <td>{{ x.entrega | fecha if x.entrega else "Pendiente de recibir" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
 </section>
 
 {% if dialogo %}

@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from app.db import pedidos as repo_pedidos
 from app.db import productos as repo_productos
 from app.db import stock as repo_stock
 from app.domain.errores import DatosIncorrectos
@@ -29,7 +30,7 @@ from app.domain.stock import (
     validar_retirada,
 )
 from app.web.deps import reloj_de, sesiones_de
-from app.web.formatos import fecha
+from app.web.formatos import euros_centimos, fecha
 from app.web.plantillas import plantillas_de
 
 router = APIRouter()
@@ -66,6 +67,7 @@ class BloqueLote:
     caducidad: date
     recepcion: date
     envases: list[FilaEnvase]
+    pedido: str | None = None  # «P-0001» si llegó por un pedido (CU-001)
 
 
 def _pagina(
@@ -136,7 +138,10 @@ def _pagina(
                         "caducado": envase_caducado,
                         "limite": fecha(limite),
                     }
-            lotes.append(BloqueLote(lote.numero, lote.caducidad, lote.fecha_recepcion, filas))
+            codigo = f"P-{lote.linea.pedido_id:04d}" if lote.linea is not None else None
+            lotes.append(
+                BloqueLote(lote.numero, lote.caducidad, lote.fecha_recepcion, filas, codigo)
+            )
         contexto = {
             "activa": "inventario",
             "producto": p,
@@ -146,6 +151,16 @@ def _pagina(
             "unidades": existencias(en_stock, p.unidades_por_envase),
             "envases": en_stock,
             "lotes": lotes,
+            "pedidos": [
+                {
+                    "codigo": ped.codigo,
+                    "proveedor": ped.proveedor,
+                    "envases": linea.envases,
+                    "precio": euros_centimos(linea.precio_centimos),
+                    "entrega": ped.fecha_entrega,
+                }
+                for ped, linea in repo_pedidos.pedidos_de_producto(sesion, p.id)
+            ],
             "tonos": TONOS,
             "aviso": aviso,
             "dialogo": dialogo,

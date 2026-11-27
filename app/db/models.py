@@ -89,9 +89,12 @@ class Lote(Base):
     producto_id: Mapped[int] = mapped_column(ForeignKey("productos.id"))
     # Opcional: en una entrada sin pedido el podólogo puede indicar el proveedor (CU-001).
     proveedor_id: Mapped[int | None] = mapped_column(ForeignKey("proveedores.id"), default=None)
+    # Línea del pedido por la que llegó (CU-001, REGN-016); vacía en una entrada sin pedido.
+    linea_id: Mapped[int | None] = mapped_column(ForeignKey("lineas_pedido.id"), default=None)
 
     producto: Mapped[Producto] = relationship()
     proveedor: Mapped[Proveedor | None] = relationship()
+    linea: Mapped["LineaPedido | None"] = relationship()
     envases: Mapped[list["Envase"]] = relationship(back_populates="lote", order_by="Envase.id")
 
 

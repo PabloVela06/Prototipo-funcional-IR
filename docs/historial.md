@@ -5,6 +5,9 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 16 · ped-01 cerrada
+[modo autónomo] Hecho: historial de pedidos (CU-013; REGN-015, REGN-017): agrupación por compra, estado derivado, líneas desplegables, filtros, ficha de proveedor con pedidos y último precio por envase, y acción «Registrar entrada» en los pendientes. 15 tests nuevos (5 unitarios, 10 de integración) y 1 E2E; `check` con 559 tests y `e2e` con 24 passed según el implementador. Descubierto: código y tests se escribieron casi a la vez (no se vio el rojo previo); no existía dato de recepción por pedido, así que se añadió `LineaPedido.envases_recibidos` (ent-02 lo usará); la captura no se comparó con Figma (solo `get_metadata`). Plan y decisiones: `docs/plans/auto/2026-11-27-ped-01.md`.
+
 ### 2026-11-27 · sesión 15 · compra-03 cerrada
 [modo autónomo] Hecho: modificar y aceptar la compra sugerida (CU-014; REGN-008, REGN-015, REGN-017, REST-003): cambio de envases con recálculo de subtotales, importes y total; rechazo de cantidades no válidas manteniendo la anterior; mover línea a otro proveedor con precio o aviso; aceptar registra un pedido por proveedor con la misma fecha y precio congelado en una transacción; descartar o quitar todo no registra nada. 15 tests nuevos (5 unitarios, 10 de integración) y 1 E2E nuevo; `check` con 544 passed y `e2e` con 23 passed. Descubierto: los tests se escribieron después del código (no se vio el rojo previo); el nodo Figma 3:688 no se comparó, queda para revisión humana. Plan y decisiones: `docs/plans/auto/2026-11-27-compra-03.md`.
 

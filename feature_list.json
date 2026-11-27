@@ -306,6 +306,6 @@
       "Cancelar → no se registra nada y el pedido sigue pendiente",
       "Tras recibir el pedido, la ficha de cada producto lo muestra en 'Pedidos en los que aparece': pedido, proveedor, cantidad, precio por envase y fecha de entrega"
     ],
-    "passes": false
+    "passes": true
   }
 ]

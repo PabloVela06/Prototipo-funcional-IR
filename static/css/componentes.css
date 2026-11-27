@@ -374,3 +374,12 @@ a.dialogo__cerrar { text-decoration: none; }
 .pedido__abrir[aria-expanded="true"]::before { content: "▾ "; }
 .tabla--pedidos .fila-linea-pedido td { font-size: 13px; }
 .tabla--pedidos .enlace { margin-left: 8px; }
+
+/* --- Entrada con pedido (Figma 3:309): líneas, filas de lote y barra de confirmación --- */
+.recepcion { display: flex; flex-direction: column; gap: 16px; }
+.campo-fila__ancho { flex: 1; min-width: 0; }
+.linea-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.linea-cabecera__producto { margin: 0; font: 500 15px/20px var(--fuente); color: var(--texto-primario); }
+.enlace-boton { background: none; border: 0; padding: 0; font: 500 14px/20px var(--fuente); cursor: pointer; text-align: left; }
+.fila-lote .campo { gap: 4px; }
+.pie-compra__acciones { display: flex; gap: 12px; align-items: center; }
