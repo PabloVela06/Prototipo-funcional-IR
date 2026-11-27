@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/campo.html" import campo_texto %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
 {% block titulo %}Proveedores{% endblock %}
 
 {# Los cuatro campos de contacto, iguales en el alta y en la edición. `p` = prefijo de los ids. #}
@@ -45,6 +46,37 @@
     </dl>
     {% if not ficha.url %}
     <p class="nota-ambar">Este proveedor no tiene URL: no podrá incluirse en las compras sugeridas, porque sus precios, su pedido mínimo y sus gastos de envío se leen de su página web.</p>
+    {% endif %}
+    <h3 class="tarjeta__subtitulo">Pedidos</h3>
+    {% if pedidos %}
+    <table class="tabla tabla--proveedor-pedidos" data-seccion="pedidos">
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Importe total</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td class="tabla__principal">{{ p.codigo }}</td>
+          <td>{{ p.fecha_realizacion | fecha }}</td>
+          <td>{{ p.total_centimos | euros_centimos }}</td>
+          <td>{% set e = p.estado.value %}
+            {% if e == "pendiente" %}{{ etiqueta_estado("Pendiente de recibir", "ambar") }}
+            {% elif e == "parcial" %}{{ etiqueta_estado("Recibido parcialmente", "ambar") }}
+            {% elif e == "entregado" %}{{ etiqueta_estado("Entregado " ~ (p.fecha_entrega | fecha), "verde") }}
+            {% else %}{{ etiqueta_estado("Cerrado incompleto " ~ (p.fecha_entrega | fecha), "gris") }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h3 class="tarjeta__subtitulo">Productos comprados</h3>
+    <table class="tabla tabla--proveedor-precios" data-seccion="precios">
+      <thead><tr><th>Producto</th><th>Último precio por envase</th><th>Pedido</th></tr></thead>
+      <tbody>
+        {% for u in precios %}
+        <tr><td class="tabla__principal">{{ u.producto }}</td><td>{{ u.precio_centimos | euros_centimos }}</td><td>{{ "P-%04d" | format(u.pedido_id) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="vacio" data-seccion="sin-pedidos">Todavía no hay pedidos a este proveedor.</p>
     {% endif %}
     <p class="nota">Los precios actuales, el pedido mínimo y los gastos de envío no se registran: se leen de la página web del proveedor al generar una compra sugerida (REST-003, RINT-004).</p>
   </section>

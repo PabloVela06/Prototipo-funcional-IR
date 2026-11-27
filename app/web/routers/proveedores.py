@@ -5,9 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from app.db import pedidos as repo_pedidos
 from app.db import proveedores as repo
 from app.db.models import Proveedor
 from app.domain.errores import DatosIncorrectos
+from app.domain.pedidos import ultimos_precios
 from app.domain.proveedores import (
     ProveedorDuplicado,
     comprobar_nombre_libre,
@@ -54,8 +56,11 @@ def _pagina(
     with sesiones_de(request)() as sesion:
         todos = repo.listar(sesion)
         actual = next((p for p in todos if p.id == proveedor_id), todos[0] if todos else None)
+        suyos = repo_pedidos.historial(sesion, actual.id) if actual else []
         contexto = {
             "activa": "proveedores",
+            "pedidos": sorted(suyos, key=lambda p: (p.fecha_realizacion, p.id), reverse=True),
+            "precios": ultimos_precios(suyos),
             "lista": [(p.id, p.nombre) for p in todos],
             "actual": actual,
             "ficha": _valores(actual) if actual else {},

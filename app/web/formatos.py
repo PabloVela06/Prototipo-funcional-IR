@@ -32,3 +32,8 @@ def fecha(valor: date) -> str:
 def existencias_compacto(unidades: int, envases: int) -> str:
     """300, 3 → "300 uds (3 env.)": las existencias de una fila del Inventario (CU-002)."""
     return f"{unidades} uds ({envases} env.)"
+
+
+def euros_centimos(centimos: int) -> str:
+    """1230 → "12,30 €": importes en céntimos enteros (pedidos)."""
+    return euros(Decimal(centimos) / 100)

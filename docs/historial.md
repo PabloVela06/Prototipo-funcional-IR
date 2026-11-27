@@ -5,6 +5,9 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 15 · compra-03 cerrada
+[modo autónomo] Hecho: modificar y aceptar la compra sugerida (CU-014; REGN-008, REGN-015, REGN-017, REST-003): cambio de envases con recálculo de subtotales, importes y total; rechazo de cantidades no válidas manteniendo la anterior; mover línea a otro proveedor con precio o aviso; aceptar registra un pedido por proveedor con la misma fecha y precio congelado en una transacción; descartar o quitar todo no registra nada. 15 tests nuevos (5 unitarios, 10 de integración) y 1 E2E nuevo; `check` con 544 passed y `e2e` con 23 passed. Descubierto: los tests se escribieron después del código (no se vio el rojo previo); el nodo Figma 3:688 no se comparó, queda para revisión humana. Plan y decisiones: `docs/plans/auto/2026-11-27-compra-03.md`.
+
 ### 2026-11-27 · sesión 14 · compra-02 cerrada
 [modo autónomo] Hecho: compra sugerida con datos del catálogo de proveedores (CU-009 pasos 3-6; RINT-004, REST-003, REGN-007, REGN-018, REGN-008): consulta por proveedor con URL, proveedor caído omitido con aviso, reparto exacto por subconjuntos (menor coste con portes, luego menos proveedores), bloques por proveedor con barra de pedido mínimo (ámbar/verde) y pie con total. 22 tests nuevos (13 unitarios, 9 de integración) y E2E ampliado; `check` con 529 passed y `e2e` con 22 passed. Descubierto: el nodo Figma 3:688 no se comparó; queda para revisión humana. Plan y decisiones: `docs/plans/auto/2026-11-27-compra-02.md`.
 

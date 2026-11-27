@@ -176,6 +176,8 @@ class LineaPedido(Base):
     producto_id: Mapped[int] = mapped_column(ForeignKey("productos.id"))
     envases: Mapped[int]
     precio_centimos: Mapped[int]
+    # Envases recibidos hasta ahora (REGN-015); los incrementa el registro de entrada del pedido.
+    envases_recibidos: Mapped[int] = mapped_column(default=0)
 
     pedido: Mapped[Pedido] = relationship(back_populates="lineas")
     producto: Mapped[Producto] = relationship()

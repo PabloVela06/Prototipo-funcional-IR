@@ -364,3 +364,13 @@ a.dialogo__cerrar { text-decoration: none; }
 .campo-celda--envases { width: 72px; }
 .acciones-compra { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
 .acciones-compra__botones { display: flex; gap: 12px; }
+
+/* --- Pantalla 07 · Pedidos (Figma 4:584) --- */
+.pedido__abrir {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 14px/20px var(--fuente); color: var(--acento-base);
+}
+.pedido__abrir::before { content: "▸ "; }
+.pedido__abrir[aria-expanded="true"]::before { content: "▾ "; }
+.tabla--pedidos .fila-linea-pedido td { font-size: 13px; }
+.tabla--pedidos .enlace { margin-left: 8px; }

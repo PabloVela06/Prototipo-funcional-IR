@@ -290,7 +290,7 @@
       "La ficha de un proveedor (pantalla Proveedores) lista sus pedidos con fecha, importe total y estado, y el último precio por envase pagado por cada producto con el pedido en que se pagó",
       "Un pedido pendiente ofrece registrar su entrada"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "ent-02",

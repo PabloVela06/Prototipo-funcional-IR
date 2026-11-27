@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% from "components/campo.html" import campo_selector %}
+{% block titulo %}Pedidos{% endblock %}
+
+{# Estado de un pedido → texto y tono de la etiqueta (Figma 1:71). #}
+{% macro estado_pedido(p) %}
+  {% set e = p.estado.value %}
+  {% if e == "pendiente" %}{{ etiqueta_estado("Pendiente de recibir", "ambar") }}
+  {% elif e == "parcial" %}{{ etiqueta_estado("Recibido parcialmente", "ambar") }}
+  {% elif e == "entregado" %}{{ etiqueta_estado("Entregado " ~ (p.fecha_entrega | fecha), "verde") }}
+  {% else %}{{ etiqueta_estado("Cerrado incompleto " ~ (p.fecha_entrega | fecha), "gris") }}{% endif %}
+{% endmacro %}
+
+{% block contenido %}
+{{ cabecera("Pedidos", "Historial de pedidos agrupado por compra") }}
+
+{% if total %}
+<form class="filtros" method="get" action="/pedidos" role="search" data-filtro>
+  <div class="campo campo--buscar">
+    <label for="filtro-buscar">Buscar pedido, producto o proveedor</label>
+    <input id="filtro-buscar" name="q" type="text" autocomplete="off" placeholder="Buscar pedido, producto o proveedor" value="{{ q }}">
+  </div>
+  {{ campo_selector("filtro-estado", "estado", "Estado", estados, estado_actual, None, "Todos los estados") }}
+  <noscript><button type="submit" class="boton boton--secundario">Filtrar</button></noscript>
+</form>
+
+<section class="tarjeta" aria-label="Historial de pedidos">
+  {% if compras %}
+  <table class="tabla tabla--pedidos">
+    <colgroup><col style="width: 112px"><col><col style="width: 110px"><col style="width: 130px"><col style="width: 120px"><col style="width: 260px"></colgroup>
+    <thead>
+      <tr><th>Pedido</th><th>Proveedor</th><th>Importe</th><th>Gastos de envío</th><th>Importe total</th><th>Entrega</th></tr>
+    </thead>
+    <tbody>
+      {% for c in compras %}
+      <tr class="fila-grupo fila-compra"><td colspan="6">Compra del {{ c.fecha | fecha }}</td></tr>
+      {% for p in c.pedidos %}
+      <tr class="fila-pedido" data-pedido="{{ p.codigo }}">
+        <td class="tabla__principal">
+          <button type="button" class="pedido__abrir" aria-expanded="false" data-desplegar="lineas-{{ p.id }}">{{ p.codigo }}</button>
+        </td>
+        <td>{{ p.proveedor }}</td>
+        <td>{{ p.importe_centimos | euros_centimos }}</td>
+        <td>{{ p.gastos_centimos | euros_centimos }}</td>
+        <td>{{ p.total_centimos | euros_centimos }}</td>
+        <td data-campo="estado">
+          {{ estado_pedido(p) }}
+          {% if p.estado.value in ("pendiente", "parcial") %}
+          <a class="enlace" href="/entradas/nueva?pedido={{ p.id }}">Registrar entrada</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% for x in p.lineas %}
+      <tr class="fila-linea-pedido tabla__secundario" data-lineas="lineas-{{ p.id }}" hidden>
+        <td></td>
+        <td>{{ x.producto }} · {{ x.envases }} envase{{ "" if x.envases == 1 else "s" }} × {{ x.precio_centimos | euros_centimos }}</td>
+        <td>{{ x.subtotal_centimos | euros_centimos }}</td>
+        <td></td><td></td>
+        <td>{% if x.recibidos %}{{ x.recibidos }} de {{ x.envases }} recibidos{% else %}Sin recibir{% endif %}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Ningún pedido cumple el filtro.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="tarjeta" aria-label="Historial de pedidos">
+  <p class="vacio">No hay ningún pedido registrado. Se crean al aceptar una compra sugerida.</p>
+</section>
+{% endif %}
+
+<p class="nota">Los pedidos aceptados a la vez comparten fecha de realización y forman una compra. Un pedido queda pendiente mientras no tenga fecha de entrega. Un pedido puede llegar en varios envíos: se muestra «Recibido parcialmente» hasta completarse, o «Cerrado incompleto» si se cierra sin recibirlo todo.</p>
+<script src="/static/js/pedidos.js" defer></script>
+{% endblock %}
