@@ -180,7 +180,7 @@ def test_compra_02_paso6_bloque_por_proveedor_con_lineas_y_pie(cliente: TestClie
     assert "Gastos de envío 0,00 €" in a and "Total 20,00 €" in a
     b = next(p for p in pedidos if p.startswith("B"))
     assert "Importe 20,00 €" in b and "Gastos de envío 6,00 €" in b and "Total 26,00 €" in b
-    assert re.search(r'data-campo="envases">\s*2\s*<', html)
+    assert re.search(r'data-campo="envases"[^>]*value="2"', html)
     m = re.search(r'<footer class="pie-compra[^"]*".*?</footer>', html, re.S)
     assert m is not None
     pie = _texto(m.group(0))

@@ -1,20 +1,24 @@
 """Lectura de lo que necesita la compra sugerida (CU-009 paso 2)."""
 
+from collections.abc import Sequence
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import alertas as repo_alertas
 from app.db import stock as repo_stock
-from app.db.models import GrupoFuncional, Producto, Proveedor
+from app.db.models import GrupoFuncional, LineaPedido, Pedido, Producto, Proveedor
 from app.domain.alertas import umbral_alcanzado
 from app.domain.compra import (
     CondicionesProveedor,
     GrupoParaCompra,
     ProductoDeGrupo,
     precio_minimo,
+)
+from app.domain.compra import (
+    Pedido as PedidoPropuesto,
 )
 from app.domain.inventario import fecha_limite_uso
 from app.integrations.catalogo import CatalogoProveedores, PaginaNoDisponible
@@ -82,3 +86,35 @@ def grupos_para_compra(sesion: Session, precios: dict[int, Decimal]) -> list[Gru
         )
         for g in sesion.scalars(select(GrupoFuncional))
     ]
+
+
+def _centimos(importe: Decimal) -> int:
+    return int((importe * 100).to_integral_value(ROUND_HALF_UP))
+
+
+def registrar_compra(sesion: Session, propuestos: Sequence[PedidoPropuesto], fecha: date) -> int:
+    """CU-014 paso 5: un pedido por proveedor, todos con la misma fecha de realización (REGN-017)
+    y el precio de cada línea congelado, pendientes de recibir (REGN-015). Todo o nada: en una sola
+    transacción; si algo falla no queda ninguno. Devuelve cuántos registra."""
+    try:
+        for p in propuestos:
+            sesion.add(
+                Pedido(
+                    proveedor_id=p.proveedor_id,
+                    fecha_realizacion=fecha,
+                    gastos_centimos=_centimos(p.gastos),
+                    lineas=[
+                        LineaPedido(
+                            producto_id=x.producto_id,
+                            envases=x.envases,
+                            precio_centimos=_centimos(x.precio),
+                        )
+                        for x in p.lineas
+                    ],
+                )
+            )
+        sesion.commit()
+    except Exception:
+        sesion.rollback()
+        raise
+    return len(propuestos)

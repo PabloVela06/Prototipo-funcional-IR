@@ -360,3 +360,7 @@ a.dialogo__cerrar { text-decoration: none; }
 .pedido__total dt { color: var(--texto-primario); }
 .pie-compra.tarjeta { flex-direction: row; justify-content: space-between; align-items: center; font: 400 14px/20px var(--fuente); }
 .pie-compra__total strong { font: 500 17px/24px var(--fuente); margin-left: 8px; }
+.boton-implicito { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.campo-celda--envases { width: 72px; }
+.acciones-compra { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+.acciones-compra__botones { display: flex; gap: 12px; }

@@ -14,6 +14,7 @@ from enum import Enum
 from itertools import combinations
 
 from app.domain.grupos import stock_bajo
+from app.domain.valores import entero
 
 
 class Motivo(Enum):
@@ -298,3 +299,101 @@ def con_reparto(
         pedidos=repartir(sugerencia.lineas, proveedores),
         proveedores_caidos=list(caidos),
     )
+
+
+@dataclass(frozen=True)
+class CambioLinea:
+    """Lo que el formulario trae de una línea (CU-014 paso 2): `envases` es el texto escrito,
+    `proveedor_id` el elegido y los dos «anteriores» los últimos valores válidos mostrados."""
+
+    producto_id: int
+    envases: str
+    envases_anterior: int
+    proveedor_id: int | None
+    proveedor_anterior: int
+
+
+@dataclass(frozen=True)
+class Aviso:
+    codigo: str  # "cantidad" | "proveedor"
+    texto: str
+
+
+def editar(
+    base: Sequence[LineaSugerida],
+    proveedores: Sequence[CondicionesProveedor],
+    cambios: Sequence[CambioLinea],
+) -> tuple[list[Pedido], list[Aviso]]:
+    """CU-014 pasos 2-3: aplica las cantidades y los proveedores indicados a las líneas de la
+    sugerencia (`base`). Solo cambian los envases y el proveedor: el precio es siempre el que
+    publica el proveedor (REGN-018, REST-003). Una cantidad que no es un entero mayor que cero o
+    un proveedor sin precio del producto se rechazan con un aviso y se mantiene lo anterior. Las
+    líneas de `base` ausentes de `cambios` se consideran quitadas. Los importes, el pedido mínimo
+    y los gastos de envío se recalculan en `Pedido`."""
+    por_producto = {x.producto_id: x for x in base}
+    por_proveedor = {p.proveedor_id: p for p in proveedores}
+    avisos: list[Aviso] = []
+    asignadas: dict[int, list[LineaSugerida]] = {}
+    for cambio in cambios:
+        linea = por_producto.get(cambio.producto_id)
+        if linea is None:
+            continue
+        anterior = cambio.envases_anterior if cambio.envases_anterior > 0 else linea.envases
+        nuevo = entero(cambio.envases)
+        if nuevo is None or nuevo <= 0:
+            avisos.append(
+                Aviso(
+                    "cantidad",
+                    f"La cantidad de {linea.producto} no es válida: indica un número entero de "
+                    f"envases mayor que cero. Se mantiene {anterior}.",
+                )
+            )
+            nuevo = anterior
+        destino = por_proveedor.get(cambio.proveedor_id) if cambio.proveedor_id else None
+        previo = por_proveedor.get(cambio.proveedor_anterior)
+        if previo is not None and cambio.producto_id not in previo.precios:
+            previo = None
+        if destino is None or cambio.producto_id not in destino.precios:
+            if destino is not None and previo is not None:
+                avisos.append(
+                    Aviso(
+                        "proveedor",
+                        f"{destino.nombre} no tiene precio de {linea.producto}: se mantiene "
+                        f"{previo.nombre}. El precio siempre es el que publica el proveedor.",
+                    )
+                )
+            destino = previo
+        if destino is None:  # sin proveedor válido: el más barato que lo tenga
+            ofertas = [p for p in proveedores if cambio.producto_id in p.precios]
+            if not ofertas:
+                continue
+            destino = min(
+                ofertas,
+                key=lambda p: (p.precios[cambio.producto_id], p.nombre.casefold(), p.proveedor_id),
+            )
+        asignadas.setdefault(destino.proveedor_id, []).append(
+            replace(linea, envases=nuevo, precio=destino.precios[cambio.producto_id])
+        )
+    pedidos = [
+        Pedido(
+            p.proveedor_id,
+            p.nombre,
+            tuple(asignadas[p.proveedor_id]),
+            p.pedido_minimo,
+            p.gastos_envio,
+        )
+        for p in sorted(proveedores, key=lambda p: (p.nombre.casefold(), p.proveedor_id))
+        if p.proveedor_id in asignadas
+    ]
+    return pedidos, avisos
+
+
+def con_edicion(
+    sugerencia: Sugerencia,
+    proveedores: Sequence[CondicionesProveedor],
+    cambios: Sequence[CambioLinea],
+) -> tuple[Sugerencia, list[Aviso]]:
+    """La sugerencia con las modificaciones del podólogo (CU-014); no registra nada (REGN-008)."""
+    pedidos, avisos = editar(sugerencia.lineas, proveedores, cambios)
+    lineas = [x for p in pedidos for x in p.lineas]
+    return replace(sugerencia, lineas=lineas, pedidos=pedidos), avisos

@@ -145,3 +145,37 @@ class AlertaStock(Base):
     fecha_creacion: Mapped[date]
     fecha_envio: Mapped[date | None] = mapped_column(default=None)
     fecha_resolucion: Mapped[date | None] = mapped_column(default=None)
+
+
+class Pedido(Base):
+    """Pedido registrado al aceptar la compra sugerida, uno por proveedor (CU-014, REGN-015). Los
+    pedidos aceptados a la vez comparten `fecha_realizacion` y forman una compra (REGN-017).
+    `fecha_entrega` vacía = pendiente de recibir. Importes en céntimos enteros."""
+
+    __tablename__ = "pedidos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proveedor_id: Mapped[int] = mapped_column(ForeignKey("proveedores.id"))
+    fecha_realizacion: Mapped[date]
+    fecha_entrega: Mapped[date | None] = mapped_column(default=None)
+    gastos_centimos: Mapped[int]  # gastos de envío aplicados al aceptar (REGN-007)
+
+    proveedor: Mapped[Proveedor] = relationship()
+    lineas: Mapped[list["LineaPedido"]] = relationship(
+        back_populates="pedido", order_by="LineaPedido.id"
+    )
+
+
+class LineaPedido(Base):
+    """Línea de un pedido: `precio_centimos` por envase queda congelado al registrar (REGN-015)."""
+
+    __tablename__ = "lineas_pedido"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pedido_id: Mapped[int] = mapped_column(ForeignKey("pedidos.id"))
+    producto_id: Mapped[int] = mapped_column(ForeignKey("productos.id"))
+    envases: Mapped[int]
+    precio_centimos: Mapped[int]
+
+    pedido: Mapped[Pedido] = relationship(back_populates="lineas")
+    producto: Mapped[Producto] = relationship()

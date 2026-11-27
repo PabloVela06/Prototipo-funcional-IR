@@ -276,7 +276,7 @@
       "Quitar todas las líneas o descartar la sugerencia → no se registra ningún pedido",
       "Junto a 'Aceptar compra' se recuerda que nada se compra sin confirmación y que los pedidos compartirán fecha"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "ped-01",

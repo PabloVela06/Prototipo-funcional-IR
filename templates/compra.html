@@ -4,7 +4,23 @@
 {% block contenido %}
 {{ cabecera("Compra sugerida", "Grupos con stock bajo y productos con envases próximos a caducar" if not desde_alerta else "A partir de la alerta seleccionada") }}
 
-{% if sugerencia.nada_que_reponer %}
+{% if estado %}
+<section class="tarjeta" aria-label="Resultado de la compra" data-estado="{{ estado }}">
+  {% if estado == "registrada" %}
+  <p class="vacio" data-aviso="compra-registrada">La compra se ha registrado: {{ sugerencia.num_pedidos }} pedido{{ '' if sugerencia.num_pedidos == 1 else 's' }} pendiente{{ '' if sugerencia.num_pedidos == 1 else 's' }} de recibir, con fecha de realización {{ fecha_realizacion | fecha }}. Realiza los pedidos por tus canales habituales: el sistema no ha realizado ninguno ante los proveedores.</p>
+  <ul>
+    {% for p in sugerencia.pedidos %}<li>{{ p.proveedor }}: {{ p.total | euros }}</li>{% endfor %}
+  </ul>
+  {% elif estado == "descartada" %}
+  <p class="vacio">Sugerencia descartada. No se ha registrado ningún pedido.</p>
+  {% elif estado == "sin-lineas" %}
+  <p class="vacio">La compra no tiene líneas. No se ha registrado ningún pedido.</p>
+  {% else %}
+  <p class="vacio">No se ha podido registrar la compra: no se ha registrado ningún pedido. Inténtalo de nuevo.</p>
+  {% endif %}
+  <p><a class="boton boton--secundario" href="/compra-sugerida">Generar la sugerencia de nuevo</a></p>
+</section>
+{% elif sugerencia.nada_que_reponer %}
 <section class="tarjeta" aria-label="Nada que reponer">
   <p class="vacio" data-estado="nada-que-reponer">No hay nada que reponer: ningún grupo tiene stock bajo y ningún envase está próximo a caducar.</p>
 </section>
@@ -13,6 +29,16 @@
 <p class="nota-ambar" data-aviso="proveedor-caido">No se puede leer la página de {{ nombre }}; se continúa sin sus precios.</p>
 {% endfor %}
 {% if sugerencia.lineas %}
+{% for aviso in avisos %}
+<p class="nota-ambar" data-aviso="{{ aviso.codigo }}">{{ aviso.texto }}</p>
+{% endfor %}
+{% if avisos and intento_aceptar %}
+<p class="nota-ambar" data-aviso="sin-registrar">No se ha registrado nada: revisa los cambios rechazados y vuelve a aceptar.</p>
+{% endif %}
+<form method="post" action="/compra-sugerida" class="compra-form">
+<button type="submit" name="accion" value="actualizar" class="boton-implicito" tabindex="-1" aria-hidden="true">Recalcular</button>
+<input type="hidden" name="origen_grupo" value="{{ origen_grupo }}">
+<input type="hidden" name="origen_producto" value="{{ origen_producto }}">
 {% for pedido in sugerencia.pedidos %}
 <section class="tarjeta pedido" aria-label="Pedido a {{ pedido.proveedor }}" data-proveedor="{{ pedido.proveedor_id }}">
   <div class="pedido__cabecera">
@@ -27,7 +53,7 @@
   </p>
   <table class="tabla">
     <thead>
-      <tr><th>Producto</th><th>Motivo</th><th>Envases</th><th>Precio por envase</th><th>Subtotal</th></tr>
+      <tr><th>Producto</th><th>Motivo</th><th>Envases</th><th>Precio por envase</th><th>Subtotal</th><th>Proveedor</th><th></th></tr>
     </thead>
     <tbody>
       {% for l in pedido.lineas %}
@@ -36,9 +62,20 @@
           {% if l.sustituye_a %}<br><span class="tabla__secundario" data-aviso="preferido">{{ l.sustituye_a }}, el producto preferido, no está disponible.</span>{% endif %}
         </td>
         <td>{% for m in l.motivos %}{{ etiqueta_estado(m.value, "ambar") }}{% endfor %}</td>
-        <td data-campo="envases">{{ l.envases }}</td>
+        <td>
+          <input type="hidden" name="linea" value="{{ l.producto_id }}">
+          <input type="hidden" name="envases_anterior_{{ l.producto_id }}" value="{{ l.envases }}">
+          <input type="hidden" name="proveedor_anterior_{{ l.producto_id }}" value="{{ pedido.proveedor_id }}">
+          <input class="campo-celda campo-celda--envases" type="text" inputmode="numeric" autocomplete="off" aria-label="Envases de {{ l.producto }}" data-campo="envases" name="envases_{{ l.producto_id }}" value="{{ l.envases }}">
+        </td>
         <td>{{ l.precio | euros }}</td>
         <td>{{ l.subtotal | euros }}</td>
+        <td>
+          <select class="campo-celda" aria-label="Proveedor de {{ l.producto }}" data-campo="proveedor" name="proveedor_{{ l.producto_id }}">
+            {% for pid, nombre in opciones %}<option value="{{ pid }}"{{ ' selected' if pid == pedido.proveedor_id else '' }}>{{ nombre }}</option>{% endfor %}
+          </select>
+        </td>
+        <td><button type="submit" class="boton boton--secundario" name="accion" value="quitar:{{ l.producto_id }}">Quitar</button></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -54,6 +91,15 @@
   <span data-campo="num-pedidos">{{ sugerencia.num_pedidos }} pedido{{ '' if sugerencia.num_pedidos == 1 else 's' }}</span>
   <span class="pie-compra__total">Total de la compra <strong data-campo="total-compra">{{ sugerencia.total | euros }}</strong></span>
 </footer>
+<div class="acciones-compra">
+  <p class="nota" data-aviso="sin-confirmacion">Nada se compra sin tu confirmación: al aceptar solo se registran los pedidos y todos compartirán la misma fecha de realización. Los pedidos los realizas tú por tus canales habituales.</p>
+  <div class="acciones-compra__botones">
+    <button type="submit" class="boton boton--secundario" name="accion" value="descartar">Descartar</button>
+    <button type="submit" class="boton boton--secundario" name="accion" value="actualizar">Recalcular</button>
+    <button type="submit" class="boton boton--primario" name="accion" value="aceptar">Aceptar compra</button>
+  </div>
+</div>
+</form>
 {% else %}
 <section class="tarjeta" aria-label="Nada disponible">
   <p class="vacio" data-estado="nada-disponible">No se puede proponer ninguna compra: ninguno de los productos a reponer está disponible en los proveedores. No se ha registrado nada.</p>
@@ -76,5 +122,5 @@
 {% endif %}
 {% endif %}
 
-<p class="nota">Esta pantalla solo propone: no se registra ningún pedido (REGN-008).</p>
+{% if not estado %}<p class="nota">Esta pantalla solo propone: no se registra ningún pedido hasta que aceptes la compra (REGN-008).</p>{% endif %}
 {% endblock %}

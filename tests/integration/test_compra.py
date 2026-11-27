@@ -193,7 +193,7 @@ def test_compra_01_paso6_cantidad_para_superar_el_minimo(cliente: TestClient) ->
     _producto(cliente, g, "Gasa", unidades=10, envases=1)
     _catalogo(cliente, {"gasa": "7"})
     html = cliente.get("/compra-sugerida").text
-    assert re.search(r'data-campo="envases">\s*3\s*<', html)
+    assert re.search(r'data-campo="envases"[^>]*value="3"', html)
 
 
 def test_compra_01_paso7_desde_una_alerta_parte_de_sus_productos(cliente: TestClient) -> None:
