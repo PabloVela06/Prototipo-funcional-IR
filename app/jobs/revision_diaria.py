@@ -4,6 +4,7 @@ A mano: `uv run python -m app.jobs.revision_diaria --fecha AAAA-MM-DD`.
 """
 
 import argparse
+import sys
 from dataclasses import dataclass
 from datetime import date
 
@@ -70,7 +71,7 @@ def main() -> None:
     args = ap.parse_args()
     cfg = config.cargar()
     hoy = date.fromisoformat(args.fecha) if args.fecha else clock.desde_config(cfg.fecha_fija).hoy()
-    print(ejecutar(cfg, hoy))
+    sys.stdout.write(f"{ejecutar(cfg, hoy)}\n")
 
 
 if __name__ == "__main__":
