@@ -198,7 +198,7 @@
       "Sin envases caducados nuevos → no se envía correo",
       "Si el correo falla → el aviso sigue en el panel y se reintenta en la siguiente revisión"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "alert-03",

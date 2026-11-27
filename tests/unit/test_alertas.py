@@ -1,4 +1,5 @@
-"""alert-01 (CU-005, REST-008, RQNF-001): reglas de los avisos escalonados."""
+"""alert-01 (CU-005, REST-008, RQNF-001) y alert-02 (CU-006, RQF-006, REGN-005): reglas de los
+avisos escalonados y del aviso de caducado."""
 
 from datetime import date, timedelta
 
@@ -61,3 +62,25 @@ def test_alert_01_correo_unico_con_todas_las_alertas() -> None:
     assert "2 alertas" in asunto
     assert cuerpo.count("- ") == 2
     assert cuerpo.index("[PRIORIDAD ALTA]") < cuerpo.index("quedan 30 días")
+
+
+def test_alert_02_caducado_genera_alerta_de_umbral_0() -> None:
+    """CU-006: límite 24/11, hoy 25/11 → alerta de umbral 0 y prioridad alta."""
+    (a,) = alertas_nuevas([_env(-1)], HOY, {})
+    assert (a.umbral, a.dias_restantes, a.prioridad_alta) == (0, -1, True)
+
+
+def test_alert_02_el_dia_del_limite_aun_no_es_caducado() -> None:
+    assert alertas_nuevas([_env(0)], HOY, {}) == []
+
+
+def test_alert_02_no_repite_el_aviso_de_caducado() -> None:
+    assert alertas_nuevas([_env(-5)], HOY, {1: 0}) == []
+    assert len(alertas_nuevas([_env(-5)], HOY, {1: 3})) == 1
+
+
+def test_alert_02_correo_marca_los_caducados_para_retirar() -> None:
+    asunto, cuerpo = redactar_correo(alertas_nuevas([_env(-1, 1), _env(2, 2)], HOY, {}))
+    assert "2 alertas" in asunto
+    assert "[CADUCADO]" in cuerpo and "retirar" in cuerpo.lower()
+    assert cuerpo.index("[CADUCADO]") < cuerpo.index("quedan 2 días")

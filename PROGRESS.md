@@ -12,26 +12,28 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `alert-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01` y `alert-01` cerradas)_
+_Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02` cerradas)_
 
-- **En curso:** nada a medias. 15/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`).
-- **Estado del repo:** `check` en verde (426 tests). `e2e` no se ejecutó en `alert-01` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 16/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`).
+- **Estado del repo:** `check` en verde (434 tests, según el informe de `alert-02`). `e2e` no se ejecutó en `alert-02` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-02` (detección de envases caducados,
-  CU-006). Pistas del informe de `alert-01`: reutilizar `app/domain/alertas.py` (`EnvaseRevisable`,
-  `umbral_alcanzado`) y `app/jobs/revision_diaria.py::revisar`; el umbral 0 queda reservado a CU-006. Las
-  alertas pendientes se leen con `app/db/alertas.py::pendientes_de_envio`; `inicio-01` necesitará además una
-  consulta de todas las alertas vigentes. Pistas del informe de `perfil-01`: el destinatario de los avisos es
+  La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados.
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-03` (primera funcionalidad con `passes: false`; su
+  contenido se lee en `feature_list.json`). Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
+  vigentes con `app/db/alertas.py::pendientes_de_envio` ampliado a una consulta de todas las alertas de envases en
+  stock; las de `umbral == 0` son los caducados y llevan «Retirar» (CU-004, ruta de `inv-02`). alert-04: el
+  planificador debe llamar a `ejecutar(cfg, reloj.hoy())`. Pistas de `alert-01`: reutilizar `app/domain/alertas.py`
+  (`EnvaseRevisable`, `umbral_alcanzado`) y `app/jobs/revision_diaria.py::revisar`. Las alertas pendientes se leen con
+  `app/db/alertas.py::pendientes_de_envio`. Pistas del informe de `perfil-01`: el destinatario de los avisos es
   `Perfil.correo` vía `app/db/perfil.py::obtener`; la comparación de plazos 30/15/3/0 con `fecha_limite_uso` está en
   `app/domain/inventario.py`. Pistas del informe de `cad-01`: `envases_en_stock` (`app/db/stock.py`) y
   `fecha_limite_uso`/`estado_caducidad` (`app/domain/inventario.py`) ya calculan los envases caducados y
-  próximos (≤ 30 días): reutilizables por CU-005/CU-006 (alertas, fuera de `cad-01`) y por Inicio
-  (`inicio-01`). El marcador de `/caducidades` ya no existe (`app/web/routers/marcadores.py`).
+  próximos (≤ 30 días): reutilizables por Inicio (`inicio-01`). El marcador de `/caducidades` ya no existe (`app/web/routers/marcadores.py`).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
   0. Usuario, para que `/autonomo N push` pueda subir sin preguntar: en `.claude/settings.json`, quitar
@@ -105,6 +107,9 @@ _Actualizado: 2026-11-27, cierre de `alert-01` en modo autónomo (`base-01`, `ca
      alertas pendientes? Hoy se generan y quedan pendientes.
   18. Afecta a `alert-01` y CU-005: ¿el reintento sin umbrales nuevos contradice «no se envía ningún correo» de
      la excepción de CU-005? Hoy, si hay pendientes de un fallo, se reenvían.
+  19. Afecta a `alert-02` (CU-006) y al paso 1 del plan: el paso habla de «umbral de 0 días alcanzado» con
+     límite 24/11 y hoy 25/11; ¿el día exacto del límite debe considerarse caducado? Hoy no lo es (el día
+     siguiente sí).
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -271,6 +276,14 @@ _Actualizado: 2026-11-27, cierre de `alert-01` en modo autónomo (`base-01`, `ca
   Correo: `app/integrations/email.py` con `EnviadorArchivo` (`.eml` en `OUTBOX_DIR`) y `EnviadorSmtp` (sin probar
   contra servidor real), elegidos con `EMAIL_BACKEND`. La revisión (`app/jobs/revision_diaria.py`) se lanza a mano
   con CLI `--fecha`; su ejecución automática es de alert-04. Umbral 0 (caducado) queda fuera: lo trata CU-006.
+- Caducado (alert-02, CU-006) = límite < hoy (`dias_restantes < 0`); el día del límite aún es válido, igual que
+  `estado_caducidad`. Pendiente de confirmar con el equipo (pregunta 19).
+- Caducado se persiste como `Alerta` con `umbral = 0` (sin columnas ni tabla nuevas); la regla «solo se avisa de un
+  umbral menor que el menor ya avisado» evita repetirlo. «Caducado» no es atributo del envase (CU-006 paso 3).
+- Un único correo por revisión mezcla próximas y caducadas; las caducadas llevan `[CADUCADO]` y la petición de
+  retirada. El asunto pasa de «Caducidades próximas» a «Caducidades».
+- Umbral 0 cuenta como prioridad alta (`umbral <= 3`). Reintento y panel idénticos a alert-01; un caducado retirado
+  deja de enviarse.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -331,15 +344,16 @@ _Actualizado: 2026-11-27, cierre de `alert-01` en modo autónomo (`base-01`, `ca
 - Rechazar con 422 el motivo distinto de caducado cuando el envase ha caducado (el CU-004 dice que el caso de
   uso continúa tras advertir). E2E de la advertencia de caducado: imposible porque la entrada no admite lotes
   caducados; se cubre en integración (`test_env_02_paso3_*`).
+- Caducado con `dias_restantes <= 0` (incluye el día del límite): contradice CU-006 («ya ha pasado») y CU-001.
+- Tabla propia para los caducados: más grande; `Alerta` con `umbral = 0` basta (alert-02).
+- Dos correos (próximas y caducadas por separado): más complejidad sin ganancia (alert-02).
 
 ## Historial
-### 2026-11-27 · sesión 7 · alert-01 cerrada
-- [modo autónomo] Hecho: revisión diaria de avisos escalonados de caducidad (CU-005, RQF-012, RQNF-001; también
-  REST-008, RINT-001, RQNF-004): alertas a 30, 15 y 3 días (3 con prioridad alta) sin repetir umbrales, un único
-  correo al correo del perfil con las alertas nuevas y pendientes, reintento en la siguiente revisión si el correo
-  falla, sin alertas para envases fuera de stock. Código en `app/domain/alertas.py`, `app/db/alertas.py`,
-  `app/db/models.py` (`Alerta`), `app/integrations/email.py`, `app/jobs/revision_diaria.py`. 26 tests nuevos
-  (`tests/unit/test_alertas.py`, `tests/integration/test_revision_diaria.py`); 426 en total, `check` en verde.
-  Sin UI: no hay E2E ni captura. Descubierto: el panel de Inicio (`inicio-01`) aún no existe, así que las alertas
-  pendientes solo son consultables con `db/alertas.py`; dos preguntas abiertas (ver «Preguntas para el equipo»).
-  Detalle en `docs/plans/auto/2026-11-27-alert-01.md`.
+### 2026-11-27 · sesión 8 · alert-02 cerrada
+- [modo autónomo] Hecho: detección de envases caducados en la revisión diaria (CU-006, RQF-006, REGN-005; también
+  REGN-004): envase en stock con límite anterior a hoy → alerta con umbral 0 persistida en `Alerta`, sin repetir;
+  un único correo con `[CADUCADO]` y petición de retirada; el envase sigue en stock hasta su retirada; si el correo
+  falla, reintento en la siguiente revisión. Código en `app/domain/alertas.py`. 8 tests nuevos (4 unit en
+  `tests/unit/test_alertas.py`, 4 de integración en `tests/integration/test_revision_diaria.py`); 434 en total,
+  `check` en verde. Sin UI: sin E2E ni captura. Descubierto: el día exacto del límite no se considera caducado
+  (pregunta abierta 19). Detalle en `docs/plans/auto/2026-11-27-alert-02.md`.

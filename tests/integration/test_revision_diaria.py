@@ -1,5 +1,5 @@
-"""alert-01 (CU-005, RQF-012, RQNF-001, RINT-001): revisión diaria con base de datos y correo.
-Hoy = 25/11/2026 (fixture `reloj`)."""
+"""alert-01 (CU-005, RQF-012, RQNF-001, RINT-001) y alert-02 (CU-006, RQF-006, REGN-005):
+revisión diaria con base de datos y correo. Hoy = 25/11/2026 (fixture `reloj`)."""
 
 from datetime import date, timedelta
 
@@ -184,3 +184,47 @@ def test_alert_01_s5_s7_reintento_solo_si_hay_pendiente(cliente: TestClient) -> 
     assert (r2.nuevas, r2.enviadas, len(buzon.enviados)) == (0, 1, 1)
     r3 = _revisar(cliente, buzon, HOY + timedelta(days=2))
     assert (r3.nuevas, r3.enviadas, len(buzon.enviados)) == (0, 0, 1)
+
+
+def test_alert_02_s1_caducado_genera_alerta_umbral_0_y_correo(cliente: TestClient) -> None:
+    """CU-006 paso 1: límite 24/11/2026, hoy 25/11 → caducado, incluido en el correo."""
+    _con_perfil(cliente)
+    _envase_a(cliente, -1)
+    buzon = _Buzon()
+    r = _revisar(cliente, buzon)
+    assert (r.nuevas, r.enviadas) == (1, 1)
+    (a,) = _alertas(cliente)
+    assert (a.umbral, a.fecha_limite, a.dias_restantes) == (0, date(2026, 11, 24), -1)
+    ((destino, _asunto, cuerpo),) = buzon.enviados
+    assert destino == DESTINO and "[CADUCADO]" in cuerpo and "lote L1" in cuerpo
+
+
+def test_alert_02_s2_el_caducado_sigue_en_stock(cliente: TestClient) -> None:
+    """CU-006 paso 2 (REGN-004): la revisión no retira el envase."""
+    from app.db import stock as repo_stock
+
+    _con_perfil(cliente)
+    e = _envase_a(cliente, -1)
+    _revisar(cliente, _Buzon())
+    with _sesion(cliente) as s:
+        assert e in [x.id for x in repo_stock.envases_en_stock(s)]
+
+
+def test_alert_02_s3_sin_caducados_nuevos_no_hay_correo(cliente: TestClient) -> None:
+    _con_perfil(cliente)
+    _envase_a(cliente, -1)
+    _revisar(cliente, _Buzon())
+    buzon = _Buzon()
+    r = _revisar(cliente, buzon, HOY + timedelta(days=1))
+    assert (r.nuevas, r.enviadas) == (0, 0) and buzon.enviados == [] and len(_alertas(cliente)) == 1
+
+
+def test_alert_02_s4_si_el_correo_falla_se_mantiene_y_se_reintenta(cliente: TestClient) -> None:
+    _con_perfil(cliente)
+    _envase_a(cliente, -1)
+    r = _revisar(cliente, _Buzon(falla=True))
+    assert r.nuevas == 1 and r.enviadas == 0 and r.error
+    assert _alertas(cliente)[0].fecha_envio is None
+    buzon = _Buzon()
+    r = _revisar(cliente, buzon, HOY + timedelta(days=1))
+    assert (r.nuevas, r.enviadas) == (0, 1) and "[CADUCADO]" in buzon.enviados[0][2]

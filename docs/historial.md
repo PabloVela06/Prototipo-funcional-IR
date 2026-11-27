@@ -5,6 +5,17 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 7 · alert-01 cerrada
+- [modo autónomo] Hecho: revisión diaria de avisos escalonados de caducidad (CU-005, RQF-012, RQNF-001; también
+  REST-008, RINT-001, RQNF-004): alertas a 30, 15 y 3 días (3 con prioridad alta) sin repetir umbrales, un único
+  correo al correo del perfil con las alertas nuevas y pendientes, reintento en la siguiente revisión si el correo
+  falla, sin alertas para envases fuera de stock. Código en `app/domain/alertas.py`, `app/db/alertas.py`,
+  `app/db/models.py` (`Alerta`), `app/integrations/email.py`, `app/jobs/revision_diaria.py`. 26 tests nuevos
+  (`tests/unit/test_alertas.py`, `tests/integration/test_revision_diaria.py`); 426 en total, `check` en verde.
+  Sin UI: no hay E2E ni captura. Descubierto: el panel de Inicio (`inicio-01`) aún no existe, así que las alertas
+  pendientes solo son consultables con `db/alertas.py`; dos preguntas abiertas (ver «Preguntas para el equipo»).
+  Detalle en `docs/plans/auto/2026-11-27-alert-01.md`.
+
 ### 2026-11-27 · sesión 6 · perfil-01 cerrada
 - [modo autónomo] Hecho: pantalla 10 `/perfil` (RQF-012, REST-008, RINT-001, ACT-001): formulario con nombre,
   correo, teléfono, código postal y dirección, persistidos en la tabla `perfil` (fila única); el correo se valida
