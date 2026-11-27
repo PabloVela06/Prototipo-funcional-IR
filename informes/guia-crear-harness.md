@@ -324,6 +324,12 @@ Marca cada punto solo después de verlo funcionar. Los marcados con ⚠ se prueb
   medias; los heredocs con barras invertidas y comillas se corrompen. Escribe el script en un archivo y
   haz que falle en voz alta (`assert`) si no encuentra lo que busca.
 
+- **Los validadores tienen convenciones que el agente no adivina**: en una tanda autónoma el cierre
+  falló dos veces por detalles que el implementador no podía saber (el validador de trazabilidad busca
+  el id con guion en los tests; el comprobador de cierre prohíbe `print(` en `app/`). Escribe esas
+  convenciones en las instrucciones del implementador y deja que el orquestador las compruebe por su
+  cuenta antes del commit: así se detectan en el momento y no en la revisión.
+
 ---
 
 ## 7. Medidas de optimización de tokens

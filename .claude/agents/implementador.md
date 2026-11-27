@@ -68,6 +68,10 @@ acceso a datos en `app/db/`, routers solo orquestan, la fecha desde el `Reloj`, 
 `tokens.css`. Al final, `check` completo y, si tocas la interfaz, `e2e` y compara las capturas con el
 nodo de Figma.
 
+Dos detalles que ya han roto el cierre de otras funcionalidades: cita el id de la funcionalidad **con
+guion** (p. ej. `alert-02`) en el docstring de cada módulo de tests nuevo, porque el validador de
+trazabilidad no reconoce `alert_02`; y no uses `print(` en `app/` (`sys.stdout.write` o `logging`).
+
 ### A6. Informe en el plan (lo lee el cerrador: sé concreto y completo)
 Añade al final del plan la sección `## Informe de la fase A` con estos apartados, en este orden:
 1. **Resultado**: nº de tests nuevos y total, resultado de `check` y `e2e`.

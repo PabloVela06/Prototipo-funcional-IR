@@ -5,6 +5,15 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 8 · alert-02 cerrada
+- [modo autónomo] Hecho: detección de envases caducados en la revisión diaria (CU-006, RQF-006, REGN-005; también
+  REGN-004): envase en stock con límite anterior a hoy → alerta con umbral 0 persistida en `Alerta`, sin repetir;
+  un único correo con `[CADUCADO]` y petición de retirada; el envase sigue en stock hasta su retirada; si el correo
+  falla, reintento en la siguiente revisión. Código en `app/domain/alertas.py`. 8 tests nuevos (4 unit en
+  `tests/unit/test_alertas.py`, 4 de integración en `tests/integration/test_revision_diaria.py`); 434 en total,
+  `check` en verde. Sin UI: sin E2E ni captura. Descubierto: el día exacto del límite no se considera caducado
+  (pregunta abierta 19). Detalle en `docs/plans/auto/2026-11-27-alert-02.md`.
+
 ### 2026-11-27 · sesión 7 · alert-01 cerrada
 - [modo autónomo] Hecho: revisión diaria de avisos escalonados de caducidad (CU-005, RQF-012, RQNF-001; también
   REST-008, RINT-001, RQNF-004): alertas a 30, 15 y 3 días (3 con prioridad alta) sin repetir umbrales, un único

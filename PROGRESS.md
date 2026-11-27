@@ -36,20 +36,24 @@ _Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `ca
   próximos (≤ 30 días): reutilizables por Inicio (`inicio-01`). El marcador de `/caducidades` ya no existe (`app/web/routers/marcadores.py`).
 - **Bloqueos:** ninguno.
 - **Pendiente de aplicar:**
-  0. Usuario, para que `/autonomo N push` pueda subir sin preguntar: en `.claude/settings.json`, quitar
-     `Bash(git push*)` de `deny` y añadir `Bash(git push -u origin autonomo/*)` a `allow` (el resto de
-     pushes seguirán pidiendo permiso). La regla `deny` gana siempre y no la toca el agente.
+  0. Permisos de `/autonomo N push` (`git push*` fuera de `deny` y `git push -u origin autonomo/*` en
+     `allow`): ya aplicados por el usuario en `.claude/settings.json` (commit `0362bfa`). Falta el remoto (3).
   0. Usuario: `Envase.fecha_retirada` (nueva en `inv-02`) obliga a borrar `var/madeja.db` si es anterior
      (ADR-002, sin migraciones); luego `make seed`.
   1. Equipo: rehacer en PROTEUS las imágenes del diagrama de estados de pedido y del diagrama de
      clases (ADR-007). Detalle en `informes/2026-11-26-cambios-proteus-y-figma.md`.
   2. Usuario: guardar en PROTEUS y hacer commit y push del repo del equipo (OBJN-003, trazas de
      REGN-018, RQF-022 y RQNF-003, imágenes de las maquetas); `make doctor` avisa de cambios sin commit.
-  3. Usuario: `git push` de los commits de `base-01`, `cat-01`, `cat-02`, `prov-01`, `ent-01`, el modo
-     autónomo y `cat-03`.
+  3. Usuario: **no hay remoto configurado** (`git remote -v` vacío), así que `/autonomo N push` informaría
+     y no subiría nada: `git remote add origin <url>`. Después, integrar el trabajo: `main` sigue en
+     `cat-03` (`561a635`) y todo lo posterior está en la rama `autonomo/2026-11-27-0023` (13 commits por
+     delante; contiene a `autonomo/2026-11-26-2302`): `git switch main && git merge --ff-only
+     autonomo/2026-11-27-0023`, y `git push -u origin main`.
   4. `ent-02` añadirá `Lote.linea_pedido_id` a una tabla existente: obligará a borrar `var/madeja.db`
      (ADR-002, sin migraciones). Si tienes una `var/madeja.db` anterior a `cat-04`, bórrala ya.
-  5. Modo autónomo: no se ha probado `/autonomo` con un agente real; empezar por `/autonomo 1`.
+  5. Modo autónomo probado en dos tandas reales (6 y 5 funcionalidades, sin intervención). Antes de otra
+     tanda, integrar la rama anterior en `main` (3) o encadenar la nueva sobre ella. Un `/autonomo 8 push`
+     quedó interrumpido por el usuario durante la preparación: no se lanzó nada.
   6. `perfil-01`: tabla `perfil` nueva (la crea `create_all`); no hay nada que aplicar.
   7. `alert-01`: tabla `alertas` nueva (la crea `create_all`); no hay nada que aplicar. Para alert-04, el
      planificador debe llamar a `app.jobs.revision_diaria.ejecutar(cfg, reloj.hoy())`.
@@ -349,11 +353,14 @@ _Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `ca
 - Dos correos (próximas y caducadas por separado): más complejidad sin ganancia (alert-02).
 
 ## Historial
-### 2026-11-27 · sesión 8 · alert-02 cerrada
-- [modo autónomo] Hecho: detección de envases caducados en la revisión diaria (CU-006, RQF-006, REGN-005; también
-  REGN-004): envase en stock con límite anterior a hoy → alerta con umbral 0 persistida en `Alerta`, sin repetir;
-  un único correo con `[CADUCADO]` y petición de retirada; el envase sigue en stock hasta su retirada; si el correo
-  falla, reintento en la siguiente revisión. Código en `app/domain/alertas.py`. 8 tests nuevos (4 unit en
-  `tests/unit/test_alertas.py`, 4 de integración en `tests/integration/test_revision_diaria.py`); 434 en total,
-  `check` en verde. Sin UI: sin E2E ni captura. Descubierto: el día exacto del límite no se considera caducado
-  (pregunta abierta 19). Detalle en `docs/plans/auto/2026-11-27-alert-02.md`.
+### 2026-11-27 · sesión 9 · cierre de sesión tras las tandas autónomas
+- Hecho: dos tandas `/autonomo` sin intervención (`cat-04`, `cat-05`, `inv-01`, `inv-02` y `env-01`; y
+  `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02`); medidas de ahorro de contexto y guía del harness
+  al día (`98805b7`). 16/24 cerradas; `check` en verde con 434 tests.
+- Descubierto: `alert-01` fue rechazada una vez por alcance indebido (planificador de `alert-04` y cambio de
+  `make run`) y corregida. Al cerrar fallaron dos comprobaciones por detalles del implementador: un `print(`
+  en `app/` y el id `alert-02` sin su literal con guion en los tests; ahora figuran en `implementador.md`.
+  No hay remoto Git: `/autonomo N push` no podría subir (ver «Pendiente de aplicar» 3). `main` sigue en
+  `cat-03`; el resto vive en `autonomo/2026-11-27-0023`.
+- No verificado: el ahorro de tokens de las medidas (sin `/usage` antes y después); el push real; `e2e` no
+  se ejecutó en el cierre de `alert-02` (sin interfaz).
