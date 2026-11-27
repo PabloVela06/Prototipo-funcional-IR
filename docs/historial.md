@@ -5,6 +5,13 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 10 · alert-03 cerrada
+[modo autónomo] Hecho: revisión diaria con avisos de stock bajo por grupo funcional (CU-007, RQF-013, REGN-014):
+tabla `alertas_stock`, correo propio con asunto distinto y cierre de alertas al reponerse; 16 tests nuevos. `check`
+en verde con 450 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo; el alcance
+de `inicio-01` y `compra-01` sobre estas alertas queda en las pistas. Plan y decisiones:
+`docs/plans/auto/2026-11-27-alert-03.md`.
+
 ### 2026-11-27 · sesión 9 · cierre de sesión tras las tandas autónomas
 - Hecho: dos tandas `/autonomo` sin intervención (`cat-04`, `cat-05`, `inv-01`, `inv-02` y `env-01`; y
   `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02`); medidas de ahorro de contexto y guía del harness

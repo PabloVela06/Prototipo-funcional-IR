@@ -24,6 +24,7 @@ def cliente(tmp_path, reloj: RelojFijo) -> Iterator[TestClient]:  # type: ignore
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         outbox_dir=tmp_path / "outbox",
         email_backend="file",
+        planificador=False,
     )
     with TestClient(crear_app(cfg, reloj)) as c:
         yield c

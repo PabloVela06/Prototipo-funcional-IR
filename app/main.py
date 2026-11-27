@@ -1,5 +1,7 @@
 """Punto de entrada de la aplicación web (capa de presentación)."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -9,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
+from app.jobs.planificador import crear_planificador
 from app.web.plantillas import crear_plantillas, plantillas_de
 from app.web.routers import (
     caducidades,
@@ -27,11 +30,23 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None) -> FastAPI:
     cfg = cfg or config.cargar()
-    app = FastAPI(title="Clínica Velázquez · Control de caducidades")
+    reloj = reloj or clock.desde_config(cfg.fecha_fija)
+    plan = crear_planificador(cfg, reloj) if cfg.planificador else None
+
+    @asynccontextmanager
+    async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
+        if plan is not None:  # actor Tiempo: revisión diaria automática (RQNF-004)
+            plan.start()
+        yield
+        if plan is not None:
+            plan.shutdown(wait=False)
+
+    app = FastAPI(title="Clínica Velázquez · Control de caducidades", lifespan=ciclo_de_vida)
+    app.state.planificador = plan
     engine = crear_engine(cfg.database_url)
     Base.metadata.create_all(engine)
     app.state.config = cfg
-    app.state.reloj = reloj or clock.desde_config(cfg.fecha_fija)
+    app.state.reloj = reloj
     app.state.sesiones = crear_sesiones(engine)
 
     app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")

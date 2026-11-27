@@ -43,6 +43,7 @@ class Config:
     smtp_password: str
     alertas_hora: int  # hora del día de la revisión diaria (actor Tiempo, ACT-002)
     fecha_fija: str | None  # AAAA-MM-DD: fija el "hoy" del reloj (pruebas y demos)
+    planificador: bool = True  # arranca la revisión diaria automática con la app
 
 
 def _url_bd(url: str) -> str:
@@ -73,4 +74,5 @@ def cargar() -> Config:
         smtp_password=os.getenv("SMTP_PASSWORD", ""),
         alertas_hora=int(os.getenv("ALERTAS_HORA", "8")),
         fecha_fija=os.getenv("FECHA_FIJA") or None,
+        planificador=os.getenv("PLANIFICADOR", "1") != "0",
     )

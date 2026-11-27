@@ -220,7 +220,7 @@
       "Si el equipo estuvo apagado, la siguiente revisión avisa de los envases que han alcanzado un umbral en ese tiempo y de los que no había avisado, solo del umbral más próximo de cada uno (CU-005)",
       "La revisión de una fecha concreta puede lanzarse a mano para pruebas y demostraciones"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "inicio-01",

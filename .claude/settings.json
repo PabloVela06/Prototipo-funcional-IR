@@ -1,6 +1,8 @@
 {
   "permissions": {
     "allow": [
+      "Bash(git commit*)",
+      "Bash(git add*)",
       "Bash(make *)",
       "Bash(uv run *)",
       "Bash(uv sync --frozen*)",
@@ -22,8 +24,6 @@
       "Bash(git push -u origin autonomo/*)"
     ],
     "ask": [
-      "Bash(git commit*)",
-      "Bash(git add*)",
       "Bash(uv add *)",
       "Bash(uv remove *)",
       "Bash(uv lock*)",

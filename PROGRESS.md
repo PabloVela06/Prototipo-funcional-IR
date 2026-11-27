@@ -12,19 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `alert-03` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02` y `alert-03` cerradas)_
+_Actualizado: 2026-11-27, cierre de `alert-04` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`..`alert-04` cerradas)_
 
-- **En curso:** nada a medias. 17/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`).
-- **Estado del repo:** `check` en verde (450 tests, según el informe de `alert-03`; mypy y ruff limpios). `e2e` no se ejecutó en `alert-03` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 18/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`, `alert-04`).
+- **Estado del repo:** `check` en verde (456 tests, según el informe de `alert-04`; mypy y ruff limpios). `e2e` no se ejecutó en `alert-04` (sin cambios de interfaz; el planificador arranca también en el E2E, pero solo dispara a `ALERTAS_HORA`). La revisión diaria corre sola en la app: `app/jobs/planificador.py` (APScheduler, `PLANIFICADOR`). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
   La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados, y de stock bajo por grupo (CU-007, tabla `alertas_stock`).
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-04` (primera funcionalidad con `passes: false`; su
-  contenido se lee en `feature_list.json`). Pistas del informe de `alert-03`: `inicio-01` puede listar las alertas de stock con `app/db/alertas.py::pendientes_de_envio_stock` ampliado a las abiertas (`fecha_resolucion` nula); `compra-01` parte de `AlertaStock.grupo_id`. alert-04: el planificador llama a `ejecutar(cfg, reloj.hoy())` y ya cubre ambos tipos. Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
+- **Siguiente paso:** `/autonomo N` (o `/siguiente`) para abrir `inicio-01` (primera funcionalidad con `passes: false`; su
+  contenido se lee en `feature_list.json`). Pistas del informe de `alert-04`: `inicio-01` y `compra-01` no dependen del planificador; si se quiere un botón de «Revisar ahora» en la UI, llamar a `app.jobs.planificador.revision_programada(cfg, reloj)`. Pistas del informe de `alert-03`: `inicio-01` puede listar las alertas de stock con `app/db/alertas.py::pendientes_de_envio_stock` ampliado a las abiertas (`fecha_resolucion` nula); `compra-01` parte de `AlertaStock.grupo_id`. Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
   vigentes con `app/db/alertas.py::pendientes_de_envio` ampliado a una consulta de todas las alertas de envases en
   stock; las de `umbral == 0` son los caducados y llevan «Retirar» (CU-004, ruta de `inv-02`). alert-04: el
   planificador debe llamar a `ejecutar(cfg, reloj.hoy())`. Pistas de `alert-01`: reutilizar `app/domain/alertas.py`
@@ -58,6 +58,7 @@ _Actualizado: 2026-11-27, cierre de `alert-03` en modo autónomo (`base-01`, `ca
   7. `alert-01`: tabla `alertas` nueva (la crea `create_all`); no hay nada que aplicar. Para alert-04, el
      planificador debe llamar a `app.jobs.revision_diaria.ejecutar(cfg, reloj.hoy())`.
   8. `alert-03`: tabla `alertas_stock` nueva (la crea `create_all`); no hay nada que aplicar.
+  9. `alert-04`: nada que aplicar. Opcional: añadir `PLANIFICADOR=1` al `.env` local (por defecto ya está activo).
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -299,6 +300,14 @@ _Actualizado: 2026-11-27, cierre de `alert-03` en modo autónomo (`base-01`, `ca
 - Existencias de grupo: reutilizan `existencias` y `existencias_de_grupo` de `app/domain/stock.py` (REGN-010/014).
   Mínimo 0 o ausente nunca genera aviso.
 - `ResultadoRevision` gana `nuevas_stock` y `enviadas_stock` (por defecto 0); `error` recoge el primero de los dos correos.
+- Ejecución automática (alert-04, RQNF-004, REST-004): `BackgroundScheduler` de APScheduler con cron a `ALERTAS_HORA`:00
+  en `app/jobs/planificador.py`, arrancado y parado en el `lifespan` de `app/main.py` (`app.state.planificador`).
+  `coalesce=True` y `misfire_grace_time` de 1 día para que un disparo retrasado (equipo suspendido) no se pierda.
+  Usa el `Reloj` de la app. Los fallos del trabajo se registran con `logging` y no matan el planificador.
+- `Config.planificador` (env `PLANIFICADOR`, por defecto activo; `0` lo apaga). Los tests de la suite lo desactivan
+  en `tests/conftest.py`.
+- Equipo apagado (alert-04, CU-005): sin recuperación al arrancar ni persistencia del último disparo. La siguiente
+  revisión avisa solo del umbral más próximo por la lógica de `alertas_nuevas` (ya compara con el umbral avisado).
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -363,11 +372,13 @@ _Actualizado: 2026-11-27, cierre de `alert-03` en modo autónomo (`base-01`, `ca
 - Tabla propia para los caducados: más grande; `Alerta` con `umbral = 0` basta (alert-02).
 - Dos correos (próximas y caducadas por separado): más complejidad sin ganancia (alert-02).
 - Unir caducidades y stock bajo en un solo correo: rompería el contrato de alert-01/02 (alert-03).
+- Revisión al arrancar si pasó la hora de la revisión (alert-04): no pedido; provocaría correos inesperados en las demos.
+- Persistir el último disparo del planificador (alert-04): añade tablas sin necesidad; `alertas_nuevas` ya resuelve el caso.
 
 ## Historial
-### 2026-11-27 · sesión 10 · alert-03 cerrada
-[modo autónomo] Hecho: revisión diaria con avisos de stock bajo por grupo funcional (CU-007, RQF-013, REGN-014):
-tabla `alertas_stock`, correo propio con asunto distinto y cierre de alertas al reponerse; 16 tests nuevos. `check`
-en verde con 450 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo; el alcance
-de `inicio-01` y `compra-01` sobre estas alertas queda en las pistas. Plan y decisiones:
-`docs/plans/auto/2026-11-27-alert-03.md`.
+### 2026-11-27 · sesión 11 · alert-04 cerrada
+[modo autónomo] Hecho: la revisión diaria se ejecuta sola a `ALERTAS_HORA` con APScheduler (RQNF-004, REST-004),
+arrancada y parada con la app; `PLANIFICADOR` la desactiva; un fallo no mata el planificador; la revisión manual
+con `--fecha` queda cubierta por test (paso 3). 6 tests nuevos en `tests/integration/test_planificador.py`. `check`
+en verde con 456 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo. Plan y
+decisiones: `docs/plans/auto/2026-11-27-alert-04.md`.
