@@ -20,6 +20,7 @@ PANTALLAS_REALES = {
     "proveedores",
     "entradas",
     "caducidades",
+    "compra",
     "perfil",
 }
 MARCADORES = tuple(o for o in MENU if o.clave not in PANTALLAS_REALES)

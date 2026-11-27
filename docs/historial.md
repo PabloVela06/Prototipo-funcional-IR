@@ -5,6 +5,9 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 12 · inicio-01 cerrada
+[modo autónomo] Hecho: panel de Inicio (pantalla 01) con cuatro indicadores, lista de alertas con «Retirar envase» y «Sugerir compra», pedidos pendientes (vacío hasta que exista `Pedido`) y bloque «Avisos por correo» (CU-005, CU-006, CU-007, RQF-012, REGN-001/014). 18 tests nuevos (7 unitarios y 11 de integración) y 1 E2E; `check` en verde con 474 tests; `e2e` 21 passed. Descubierto: el indicador de pedidos vale 0 hasta el modelo `Pedido` (deuda anotada), y la hora del último envío es la programada (`ALERTAS_HORA`). Plan y decisiones: `docs/plans/auto/2026-11-27-inicio-01.md`.
+
 ### 2026-11-27 · sesión 11 · alert-04 cerrada
 [modo autónomo] Hecho: la revisión diaria se ejecuta sola a `ALERTAS_HORA` con APScheduler (RQNF-004, REST-004),
 arrancada y parada con la app; `PLANIFICADOR` la desactiva; un fallo no mata el planificador; la revisión manual

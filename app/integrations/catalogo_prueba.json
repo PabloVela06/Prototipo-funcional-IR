@@ -1,0 +1,27 @@
+{
+  "fresco podología": {
+    "disponible": true,
+    "pedido_minimo": "60.00",
+    "gastos_envio": "5.90",
+    "precios": {
+      "povidona yodada 125 ml": "4.50",
+      "gasa estéril 10x10": "6.20",
+      "hoja de bisturí nº 15": "12.80"
+    }
+  },
+  "podomed": {
+    "disponible": true,
+    "pedido_minimo": "100.00",
+    "gastos_envio": "7.50",
+    "precios": {
+      "povidona yodada 125 ml": "4.10",
+      "hoja de bisturí nº 15": "13.40"
+    }
+  },
+  "sanitrade": {
+    "disponible": false,
+    "pedido_minimo": "50.00",
+    "gastos_envio": "4.00",
+    "precios": {}
+  }
+}

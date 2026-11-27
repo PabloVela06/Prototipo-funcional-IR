@@ -247,7 +247,7 @@
       "Iniciada desde una alerta → la sugerencia parte de los productos de esa alerta",
       "Generar la sugerencia no registra ningún pedido (REGN-008)"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "compra-02",

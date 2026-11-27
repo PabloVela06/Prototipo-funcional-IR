@@ -12,19 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`..`alert-04`, `inicio-01` cerradas)_
+_Actualizado: 2026-11-27, cierre de `compra-01` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`..`alert-04`, `inicio-01`, `compra-01` cerradas)_
 
-- **En curso:** nada a medias. 19/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+- **En curso:** nada a medias. 20/24 con `passes: true` (`compra-01` cerrada en esta sesión; plan en `docs/plans/auto/2026-11-27-compra-01.md`). Antes: 19/24 (`base-01`, `cat-01`, `cat-02`, `prov-01`,
   `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`, `alert-04`, `inicio-01`).
-- **Estado del repo:** `check` en verde (474 tests, según el informe de `inicio-01`; ruff, formato y mypy limpios). `e2e` en verde (21 passed, incluido `test_inicio_01_e2e_panel_de_inicio`). Inicio (`inicio-01`) ya tiene panel: indicadores, lista de alertas, pedidos pendientes y bloque de avisos (`app/domain/inicio.py`, `app/web/routers/inicio.py`, `templates/inicio.html`); captura en `var/capturas/inicio-01.png`. La revisión diaria corre sola en la app: `app/jobs/planificador.py` (APScheduler, `PLANIFICADOR`). Pantallas reales: `/` (Inicio),
+- **Estado del repo:** `check` en verde (507 passed; ruff, formato, mypy y validadores). `e2e` en verde (22 passed, incluido `test_compra_sugerida_e2e`). Compra sugerida (`compra-01`): `app/domain/compra.py` (`sugerir`, `LineaSugerida`, `no_disponibles`), `app/db/compra.py` (`precios_minimos`), `app/integrations/catalogo.py` (`CatalogoProveedores`/`CatalogoPrueba`, datos en `app/integrations/catalogo_prueba.json`), `app/web/routers/compra.py` y `templates/compra.html`; `compra` ya es pantalla real. Captura en `var/capturas/compra-01.png`, sin comparar píxel a píxel con el Figma. No registra pedidos (REGN-008). Inicio (`inicio-01`) ya tiene panel: indicadores, lista de alertas, pedidos pendientes y bloque de avisos (`app/domain/inicio.py`, `app/web/routers/inicio.py`, `templates/inicio.html`); captura en `var/capturas/inicio-01.png`. La revisión diaria corre sola en la app: `app/jobs/planificador.py` (APScheduler, `PLANIFICADOR`). Pantallas reales: `/` (Inicio),
   `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
   La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados, y de stock bajo por grupo (CU-007, tabla `alertas_stock`).
-- **Siguiente paso:** `/autonomo N` (o `/siguiente`) para abrir `compra-01` (primera funcionalidad con `passes: false`; su
-  contenido se lee en `feature_list.json`). Pistas del informe de `inicio-01`: `compra-01` debe leer `?grupo=<id>` de `/compra-sugerida` y retirar `compra` de `PANTALLAS_REALES`/marcadores (el botón «Sugerir compra» del panel ya enlaza ahí); la funcionalidad de pedidos implementa `app/db/pedidos.py::pendientes_de_recibir` y `PedidoPendiente` (`app/domain/inicio.py`), y consume `/entradas/nueva?pedido=<id>`. Patrón de filas de alerta: clases `.alerta*` en `static/css/componentes.css`. Pistas del informe de `alert-03`: `compra-01` parte de `AlertaStock.grupo_id`. Pistas del informe de `alert-04`: si se quiere un botón de «Revisar ahora», llamar a `app.jobs.planificador.revision_programada(cfg, reloj)`. Pistas del informe de `alert-02`: las alertas
+- **Siguiente paso:** `/autonomo N` (o `/siguiente`) para abrir `compra-02` (primera funcionalidad con `passes: false`; su
+  contenido se lee en `feature_list.json`). Pistas del informe de `compra-01`: `app/integrations/catalogo.py` ya devuelve `pedido_minimo` y `gastos_envio` por proveedor; `app/db/compra.py::precios_minimos` descarta ahora los datos por proveedor y silencia `PaginaNoDisponible` (compra-02 debe conservar el precio por proveedor, avisar del proveedor caído y repartir); `app/domain/compra.py::sugerir` produce `LineaSugerida` y `no_disponibles`; `templates/compra.html` es una tabla simple que compra-02 sustituye por bloques por proveedor. `catalogo_prueba.json` usa nombres de la demo de tests: alinear con el seed cuando exista. Proveedores del JSON: «fresco podología», «podomed», «sanitrade» (caído). Pistas del informe de `inicio-01`: la funcionalidad de pedidos implementa `app/db/pedidos.py::pendientes_de_recibir` y `PedidoPendiente` (`app/domain/inicio.py`), y consume `/entradas/nueva?pedido=<id>`. Patrón de filas de alerta: clases `.alerta*` en `static/css/componentes.css`. Pistas del informe de `alert-03`: `compra-01` parte de `AlertaStock.grupo_id`. Pistas del informe de `alert-04`: si se quiere un botón de «Revisar ahora», llamar a `app.jobs.planificador.revision_programada(cfg, reloj)`. Pistas del informe de `alert-02`: las alertas
   vigentes con `app/db/alertas.py::pendientes_de_envio` ampliado a una consulta de todas las alertas de envases en
   stock; las de `umbral == 0` son los caducados y llevan «Retirar» (CU-004, ruta de `inv-02`). alert-04: el
   planificador debe llamar a `ejecutar(cfg, reloj.hoy())`. Pistas de `alert-01`: reutilizar `app/domain/alertas.py`
@@ -60,6 +60,7 @@ _Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `c
   8. `alert-03`: tabla `alertas_stock` nueva (la crea `create_all`); no hay nada que aplicar.
   9. `alert-04`: nada que aplicar. Opcional: añadir `PLANIFICADOR=1` al `.env` local (por defecto ya está activo).
   10. `inicio-01`: nada que aplicar (sin columnas nuevas). **Deuda:** el indicador y la lista de «pedidos pendientes de recibir» de Inicio valen 0 hasta que exista el modelo `Pedido` (lo crea `compra-04`/`ped-01`): `app/db/pedidos.py::pendientes_de_recibir` devuelve `[]` (nota del verificador).
+  11. `compra-01`: nada que aplicar (sin columnas nuevas).
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -119,6 +120,9 @@ _Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `c
      siguiente sí).
   20. Afecta a `inicio-01` (paso 4) y a la pantalla de Inicio: sin modelo `Pedido` el indicador y la lista de pedidos pendientes están siempre a 0. ¿Se acepta hasta `compra-04`?
   21. Afecta a `inicio-01` (paso 5): ¿se guarda la hora real del envío (columna datetime) en vez de mostrar la hora programada `ALERTAS_HORA`? Hoy solo se guarda la fecha de envío.
+  22. Afecta a `compra-01` (CU-009, REGN-012): ¿«supere» el stock mínimo es estricto (>) o «alcance» (≥)? Se asumió estricto.
+  23. Afecta a `compra-01`: ¿qué cantidad debe sugerirse para un producto que entra solo por caducidad? Hoy 1 envase.
+  24. Afecta a `compra-01` (CU-006): ¿los envases ya caducados deben contar como «próximos»? Hoy no.
 
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
@@ -317,6 +321,14 @@ _Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `c
   - Hora del último envío = `ALERTAS_HORA` (`app/db/alertas.py::ultimo_envio`), porque solo se guarda la fecha.
   - Cabecera con fecha `dd/mm/aaaa` (contrato de base-01); indicador «30 días» = envases no caducados con fecha límite ≤ 30 días; rojo ≤ 3 días, ámbar el resto.
   - «Sugerir compra» enlaza a `/compra-sugerida?grupo=<id>` (página marcador hasta `compra-01`); «Retirar envase» enlaza a `/productos/<id>?retirar=<envase>` (diálogo de env-02).
+- Compra sugerida (compra-01, CU-009 pasos 1, 2, 4, REGN-006/012/018/008):
+  (a) catálogo `CatalogoProveedores` (`consultar(clave_proveedor, claves_producto) -> DatosProveedor(precios, pedido_minimo, gastos_envio)`, ADR-006) creado ya en esta funcionalidad con `CatalogoPrueba` (JSON versionado) e inyectado en `app.state.catalogo` (los tests lo sustituyen). En compra-01 solo se usa el precio; pedido mínimo y gastos son de compra-02. Un proveedor sin URL o con catálogo caído se omite sin avisar.
+  (b) «próximo a caducar» = `umbral_alcanzado(días)` no nulo (1-30 días, REGN-001); los caducados (CU-006) no entran.
+  (c) un producto por grupo con stock bajo; los productos próximos entran además como línea propia con su motivo, fusionados si coinciden (REGN-012).
+  (d) cantidad estricta «supere el mínimo»: `(mínimo − existencias) // unidades_por_envase + 1`, mínimo 1; producto que entra solo por caducidad = 1 envase.
+  (e) precio de comparación = precio por envase; empate por nombre, luego id. Grupo sin productos disponibles, o producto próximo sin precio, → bloque «No disponibles para la compra» con motivo (REGN-018).
+  (f) `?grupo=<id>` y `?producto=<id>` son solo filtros: aplican las mismas reglas.
+  (g) pantalla: tabla simple de líneas y bloque de no disponibles; sin botones que registren nada.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -385,7 +397,10 @@ _Actualizado: 2026-11-27, cierre de `inicio-01` en modo autónomo (`base-01`, `c
 - Persistir el último disparo del planificador (alert-04): añade tablas sin necesidad; `alertas_nuevas` ya resuelve el caso.
 - Alertas de Inicio leídas de las tablas `alertas`/`alertas_stock` (inicio-01): dependen de que la revisión haya corrido y solo guardan lo ya avisado; se calculan en vivo desde el inventario.
 - Columna datetime para la hora real del último envío (inicio-01): obliga a borrar la BD y tocar alert-01..03; se muestra la hora programada.
+- Pasar los precios como parámetro sin catálogo (compra-01): la pantalla no tendría fuente de datos; se crea el catálogo.
+- Sustituir la línea del grupo por el producto próximo (compra-01): REGN-012 trata las dos como entradas distintas.
+- Usar el proveedor «Fresco Podología» en el E2E de compra-01: ensució la BD compartida y rompió `test_proveedores_e2e`; se usa «Podomed».
 
 ## Historial
-### 2026-11-27 · sesión 12 · inicio-01 cerrada
-[modo autónomo] Hecho: panel de Inicio (pantalla 01) con cuatro indicadores, lista de alertas con «Retirar envase» y «Sugerir compra», pedidos pendientes (vacío hasta que exista `Pedido`) y bloque «Avisos por correo» (CU-005, CU-006, CU-007, RQF-012, REGN-001/014). 18 tests nuevos (7 unitarios y 11 de integración) y 1 E2E; `check` en verde con 474 tests; `e2e` 21 passed. Descubierto: el indicador de pedidos vale 0 hasta el modelo `Pedido` (deuda anotada), y la hora del último envío es la programada (`ALERTAS_HORA`). Plan y decisiones: `docs/plans/auto/2026-11-27-inicio-01.md`.
+### 2026-11-27 · sesión 13 · compra-01 cerrada
+[modo autónomo] Hecho: compra sugerida (CU-009 pasos 1, 2, 4, 6-8; REGN-006, REGN-012, REGN-018, REGN-008): pantalla `/compra-sugerida` con líneas de reposición y bloque «No disponibles», filtros `?grupo=` y `?producto=`, y catálogo de proveedores de prueba (ADR-006, `CatalogoPrueba`). 34 tests nuevos (unitarios, integración y 1 E2E); `check` con 507 passed y `e2e` con 22 passed. Descubierto: el dominio se escribió antes que sus tests unitarios; los de integración y E2E necesitaban router y plantilla. Plan y decisiones: `docs/plans/auto/2026-11-27-compra-01.md`.

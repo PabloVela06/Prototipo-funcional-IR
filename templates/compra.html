@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "components/etiqueta_estado.html" import etiqueta_estado %}
+{% block titulo %}Compra sugerida{% endblock %}
+{% block contenido %}
+{{ cabecera("Compra sugerida", "Grupos con stock bajo y productos con envases próximos a caducar" if not desde_alerta else "A partir de la alerta seleccionada") }}
+
+{% if sugerencia.nada_que_reponer %}
+<section class="tarjeta" aria-label="Nada que reponer">
+  <p class="vacio" data-estado="nada-que-reponer">No hay nada que reponer: ningún grupo tiene stock bajo y ningún envase está próximo a caducar.</p>
+</section>
+{% else %}
+{% if sugerencia.lineas %}
+<section class="tarjeta" aria-label="Productos a reponer">
+  <h2 class="tarjeta__titulo">Qué reponer</h2>
+  <table class="tabla">
+    <thead>
+      <tr><th>Producto</th><th>Motivo</th><th>Envases</th><th>Precio por envase</th></tr>
+    </thead>
+    <tbody>
+      {% for l in sugerencia.lineas %}
+      <tr class="fila-linea" data-producto="{{ l.producto_id }}">
+        <td class="tabla__principal">{{ l.producto }}<br><span class="tabla__secundario">{{ l.grupo }}</span>
+          {% if l.sustituye_a %}<br><span class="tabla__secundario" data-aviso="preferido">{{ l.sustituye_a }}, el producto preferido, no está disponible.</span>{% endif %}
+        </td>
+        <td>{% for m in l.motivos %}{{ etiqueta_estado(m.value, "ambar") }}{% endfor %}</td>
+        <td data-campo="envases">{{ l.envases }}</td>
+        <td>{{ l.precio | euros }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="tarjeta" aria-label="Nada disponible">
+  <p class="vacio" data-estado="nada-disponible">No se puede proponer ninguna compra: ninguno de los productos a reponer está disponible en los proveedores.</p>
+</section>
+{% endif %}
+
+{% if sugerencia.no_disponibles %}
+<section class="tarjeta" aria-label="No disponibles para la compra">
+  <h2 class="tarjeta__titulo">No disponibles para la compra</h2>
+  <table class="tabla">
+    <thead><tr><th>Grupo o producto</th><th>Motivo</th></tr></thead>
+    <tbody>
+      {% for n in sugerencia.no_disponibles %}
+      <tr class="fila-no-disponible"><td class="tabla__principal">{{ n.nombre }}</td><td>{{ n.motivo }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="nota">No entran en ningún pedido y sus alertas siguen activas (REGN-018).</p>
+</section>
+{% endif %}
+{% endif %}
+
+<p class="nota">Esta pantalla solo propone: no se registra ningún pedido (REGN-008).</p>
+{% endblock %}

@@ -10,11 +10,13 @@ from fastapi.staticfiles import StaticFiles
 from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
+from app.integrations.catalogo import CatalogoPrueba
 from app.jobs.planificador import crear_planificador
 from app.web.plantillas import crear_plantillas
 from app.web.routers import (
     caducidades,
     catalogo,
+    compra,
     entradas,
     grupos,
     inicio,
@@ -48,11 +50,13 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app.state.config = cfg
     app.state.reloj = reloj
     app.state.sesiones = crear_sesiones(engine)
+    app.state.catalogo = CatalogoPrueba()  # ADR-006: datos de prueba en el MVP
 
     app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
     app.state.plantillas = crear_plantillas(RAIZ)
     app.include_router(caducidades.router)
     app.include_router(catalogo.router)
+    app.include_router(compra.router)
     app.include_router(entradas.router)
     app.include_router(grupos.router)
     app.include_router(inicio.router)
