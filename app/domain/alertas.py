@@ -3,10 +3,11 @@
 Funciones puras: reciben `hoy` del Reloj (ADR-003) y lo ya avisado; no tocan la base de datos.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 
+from app.domain.grupos import stock_bajo
 from app.domain.inventario import fecha_limite_uso
 
 UMBRALES = (30, 15, 3)  # días hasta la fecha límite de uso (CU-005)
@@ -85,5 +86,62 @@ def redactar_correo(alertas: Iterable[AlertaNueva]) -> tuple[str, str]:
     cuerpo = (
         "Envases que se acercan a su fecha límite de uso o ya la han superado "
         "(los caducados deben retirarse):\n\n" + "\n".join(lineas) + "\n"
+    )
+    return asunto, cuerpo
+
+
+@dataclass(frozen=True)
+class GrupoRevisable:
+    grupo_id: int
+    grupo: str
+    existencias: int  # suma de las de sus productos (REGN-014)
+    stock_minimo: int | None
+
+
+@dataclass(frozen=True)
+class AlertaStockNueva:
+    grupo_id: int
+    grupo: str
+    existencias: int
+    stock_minimo: int
+
+
+def grupos_con_stock_bajo_nuevo(
+    grupos: Iterable[GrupoRevisable], avisados: Collection[int]
+) -> list[AlertaStockNueva]:
+    """CU-007 pasos 3-4: una alerta por grupo bajo su stock mínimo (REGN-014) del que aún no se
+    ha avisado desde que bajó (`avisados`: grupos con una alerta abierta)."""
+    return [
+        AlertaStockNueva(g.grupo_id, g.grupo, g.existencias, g.stock_minimo)
+        for g in grupos
+        if g.stock_minimo is not None
+        and stock_bajo(g.existencias, g.stock_minimo)
+        and g.grupo_id not in avisados
+    ]
+
+
+def grupos_repuestos(grupos: Iterable[GrupoRevisable], abiertos: Collection[int]) -> set[int]:
+    """Grupos con alerta abierta que ya no están bajo su mínimo: su alerta se cierra, y si
+    vuelven a bajar se avisará de nuevo (CU-007 paso 3)."""
+    return {
+        g.grupo_id
+        for g in grupos
+        if g.grupo_id in abiertos and not stock_bajo(g.existencias, g.stock_minimo)
+    }
+
+
+def redactar_correo_stock(alertas: Iterable[AlertaStockNueva]) -> tuple[str, str]:
+    """CU-007 paso 5: asunto y cuerpo de un único correo con las alertas de stock bajo."""
+    ordenadas = sorted(alertas, key=lambda a: a.grupo.lower())
+    lineas = [
+        f"- {a.grupo} · existencias {a.existencias} ud · stock mínimo {a.stock_minimo} ud"
+        for a in ordenadas
+    ]
+    n = len(ordenadas)
+    asunto = f"Stock bajo: {n} alerta{'' if n == 1 else 's'}"
+    cuerpo = (
+        "Grupos funcionales cuyas existencias han bajado de su stock mínimo:\n\n"
+        + "\n".join(lineas)
+        + "\n"
     )
     return asunto, cuerpo

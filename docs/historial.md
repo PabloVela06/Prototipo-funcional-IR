@@ -5,6 +5,18 @@ Las mueve `scripts/archivar_historial.py` al cerrar cada funcionalidad: `PROGRES
 conserva solo la última. No se carga al iniciar la sesión: consúltalo con Grep cuando
 necesites saber por qué se hizo algo.
 
+### 2026-11-27 · sesión 9 · cierre de sesión tras las tandas autónomas
+- Hecho: dos tandas `/autonomo` sin intervención (`cat-04`, `cat-05`, `inv-01`, `inv-02` y `env-01`; y
+  `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02`); medidas de ahorro de contexto y guía del harness
+  al día (`98805b7`). 16/24 cerradas; `check` en verde con 434 tests.
+- Descubierto: `alert-01` fue rechazada una vez por alcance indebido (planificador de `alert-04` y cambio de
+  `make run`) y corregida. Al cerrar fallaron dos comprobaciones por detalles del implementador: un `print(`
+  en `app/` y el id `alert-02` sin su literal con guion en los tests; ahora figuran en `implementador.md`.
+  No hay remoto Git: `/autonomo N push` no podría subir (ver «Pendiente de aplicar» 3). `main` sigue en
+  `cat-03`; el resto vive en `autonomo/2026-11-27-0023`.
+- No verificado: el ahorro de tokens de las medidas (sin `/usage` antes y después); el push real; `e2e` no
+  se ejecutó en el cierre de `alert-02` (sin interfaz).
+
 ### 2026-11-27 · sesión 8 · alert-02 cerrada
 - [modo autónomo] Hecho: detección de envases caducados en la revisión diaria (CU-006, RQF-006, REGN-005; también
   REGN-004): envase en stock con límite anterior a hoy → alerta con umbral 0 persistida en `Alerta`, sin repetir;

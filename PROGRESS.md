@@ -12,19 +12,19 @@ no los cambies (scripts/check_progress.py lo comprueba en make check).
 # Progreso
 
 ## Estado actual
-_Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02` cerradas)_
+_Actualizado: 2026-11-27, cierre de `alert-03` en modo autónomo (`base-01`, `cat-01`..`cat-05`, `prov-01`, `ent-01`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02` y `alert-03` cerradas)_
 
-- **En curso:** nada a medias. 16/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
-  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`).
-- **Estado del repo:** `check` en verde (434 tests, según el informe de `alert-02`). `e2e` no se ejecutó en `alert-02` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
+- **En curso:** nada a medias. 17/24 con `passes: true` (`base-01`, `cat-01`, `cat-02`, `prov-01`,
+  `ent-01`, `cat-03`, `cat-04`, `cat-05`, `inv-01`, `inv-02`, `env-01`, `env-02`, `cad-01`, `perfil-01`, `alert-01`, `alert-02`, `alert-03`).
+- **Estado del repo:** `check` en verde (450 tests, según el informe de `alert-03`; mypy y ruff limpios). `e2e` no se ejecutó en `alert-03` (sin UI; última ejecución en verde con 20 tests). Pantallas reales: `/`
   (solo la cabecera), `/inventario`, `/productos/{id}` (ficha con «Abrir» y «Retirar» por envase; sin editar
   ni pedidos), `/catalogo`, `/grupos/{id}`, `/proveedores`, `/entradas/nueva` (solo «Entrada sin pedido»),
   `/caducidades` (registro de caducidades: pestañas, búsqueda, «Retirar»/«Ver ficha» e impresión) y `/perfil`
   (datos del usuario y correo de alertas); las otras 2 rutas del menú son páginas marcador. Modelos: `GrupoFuncional` (con `producto_preferido_id`),
   `Marca`, `Producto`, `Proveedor`, `Lote` y `Envase` (con `fecha_apertura`, `motivo_retirada` y `fecha_retirada`).
-  La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados.
-- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-03` (primera funcionalidad con `passes: false`; su
-  contenido se lee en `feature_list.json`). Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
+  La revisión diaria (`app/jobs/revision_diaria.py`) ya avisa de caducados (umbral 0, CU-006) además de los escalonados, y de stock bajo por grupo (CU-007, tabla `alertas_stock`).
+- **Siguiente paso:** `/autonomo 1` (o `/siguiente`) para abrir `alert-04` (primera funcionalidad con `passes: false`; su
+  contenido se lee en `feature_list.json`). Pistas del informe de `alert-03`: `inicio-01` puede listar las alertas de stock con `app/db/alertas.py::pendientes_de_envio_stock` ampliado a las abiertas (`fecha_resolucion` nula); `compra-01` parte de `AlertaStock.grupo_id`. alert-04: el planificador llama a `ejecutar(cfg, reloj.hoy())` y ya cubre ambos tipos. Pistas del informe de `alert-02`: `inicio-01` debe listar las alertas
   vigentes con `app/db/alertas.py::pendientes_de_envio` ampliado a una consulta de todas las alertas de envases en
   stock; las de `umbral == 0` son los caducados y llevan «Retirar» (CU-004, ruta de `inv-02`). alert-04: el
   planificador debe llamar a `ejecutar(cfg, reloj.hoy())`. Pistas de `alert-01`: reutilizar `app/domain/alertas.py`
@@ -57,6 +57,7 @@ _Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `ca
   6. `perfil-01`: tabla `perfil` nueva (la crea `create_all`); no hay nada que aplicar.
   7. `alert-01`: tabla `alertas` nueva (la crea `create_all`); no hay nada que aplicar. Para alert-04, el
      planificador debe llamar a `app.jobs.revision_diaria.ejecutar(cfg, reloj.hoy())`.
+  8. `alert-03`: tabla `alertas_stock` nueva (la crea `create_all`); no hay nada que aplicar.
 
 - **Preguntas para el equipo:**
   1. Afecta a `inicio-01`: la maqueta de Inicio (`2:4`) muestra la fecha larga («Miércoles, 11 de
@@ -288,6 +289,16 @@ _Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `ca
   retirada. El asunto pasa de «Caducidades próximas» a «Caducidades».
 - Umbral 0 cuenta como prioridad alta (`umbral <= 3`). Reintento y panel idénticos a alert-01; un caducado retirado
   deja de enviarse.
+- Stock bajo por grupo (alert-03, CU-007, REGN-014): tabla `alertas_stock` (grupo_id, grupo, existencias, stock_minimo,
+  fecha_creacion, fecha_envio, fecha_resolucion). Alerta abierta = grupo avisado y aún bajo. Una revisión que ve el grupo
+  repuesto cierra sus alertas abiertas (`fecha_resolucion`); si vuelve a bajar, se crea otra y se avisa de nuevo.
+  Motivo: lo más pequeño que cumple «se mantienen en el panel» (CU-007 paso 5); `alertas` es por envase.
+- Correo de stock bajo separado del de caducidades (asunto propio), con todas las alertas de stock pendientes de envío
+  (incluye reintentos tras fallo; CU-007 «Fallo del correo»). Alertas pendientes de un grupo repuesto antes de enviarse:
+  se cierran y no se envían. Sin perfil o sin correo: se generan y no se envía, como en alert-01.
+- Existencias de grupo: reutilizan `existencias` y `existencias_de_grupo` de `app/domain/stock.py` (REGN-010/014).
+  Mínimo 0 o ausente nunca genera aviso.
+- `ResultadoRevision` gana `nuevas_stock` y `enviadas_stock` (por defecto 0); `error` recoge el primero de los dos correos.
 
 ## Descartado
 - Integrar graphify en el harness (2026-11-27): su `SKILL.md` pesa ~10.000 tokens y se carga cada vez
@@ -351,16 +362,12 @@ _Actualizado: 2026-11-27, cierre de `alert-02` en modo autónomo (`base-01`, `ca
 - Caducado con `dias_restantes <= 0` (incluye el día del límite): contradice CU-006 («ya ha pasado») y CU-001.
 - Tabla propia para los caducados: más grande; `Alerta` con `umbral = 0` basta (alert-02).
 - Dos correos (próximas y caducadas por separado): más complejidad sin ganancia (alert-02).
+- Unir caducidades y stock bajo en un solo correo: rompería el contrato de alert-01/02 (alert-03).
 
 ## Historial
-### 2026-11-27 · sesión 9 · cierre de sesión tras las tandas autónomas
-- Hecho: dos tandas `/autonomo` sin intervención (`cat-04`, `cat-05`, `inv-01`, `inv-02` y `env-01`; y
-  `env-02`, `cad-01`, `perfil-01`, `alert-01` y `alert-02`); medidas de ahorro de contexto y guía del harness
-  al día (`98805b7`). 16/24 cerradas; `check` en verde con 434 tests.
-- Descubierto: `alert-01` fue rechazada una vez por alcance indebido (planificador de `alert-04` y cambio de
-  `make run`) y corregida. Al cerrar fallaron dos comprobaciones por detalles del implementador: un `print(`
-  en `app/` y el id `alert-02` sin su literal con guion en los tests; ahora figuran en `implementador.md`.
-  No hay remoto Git: `/autonomo N push` no podría subir (ver «Pendiente de aplicar» 3). `main` sigue en
-  `cat-03`; el resto vive en `autonomo/2026-11-27-0023`.
-- No verificado: el ahorro de tokens de las medidas (sin `/usage` antes y después); el push real; `e2e` no
-  se ejecutó en el cierre de `alert-02` (sin interfaz).
+### 2026-11-27 · sesión 10 · alert-03 cerrada
+[modo autónomo] Hecho: revisión diaria con avisos de stock bajo por grupo funcional (CU-007, RQF-013, REGN-014):
+tabla `alertas_stock`, correo propio con asunto distinto y cierre de alertas al reponerse; 16 tests nuevos. `check`
+en verde con 450 tests (informe del implementador). Descubierto: ninguna pregunta nueva para el equipo; el alcance
+de `inicio-01` y `compra-01` sobre estas alertas queda en las pistas. Plan y decisiones:
+`docs/plans/auto/2026-11-27-alert-03.md`.

@@ -128,3 +128,20 @@ class Alerta(Base):
     dias_restantes: Mapped[int]
     fecha_creacion: Mapped[date]
     fecha_envio: Mapped[date | None] = mapped_column(default=None)
+
+
+class AlertaStock(Base):
+    """Aviso de stock bajo de un grupo funcional (CU-007). Abierta mientras `fecha_resolucion` está
+    vacía (el grupo sigue bajo su mínimo: no se avisa otra vez). `fecha_envio` vacía = el correo aún
+    no ha salido y se reintenta en la siguiente revisión."""
+
+    __tablename__ = "alertas_stock"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    grupo_id: Mapped[int] = mapped_column(ForeignKey("grupos_funcionales.id"))
+    grupo: Mapped[str]
+    existencias: Mapped[int]
+    stock_minimo: Mapped[int]
+    fecha_creacion: Mapped[date]
+    fecha_envio: Mapped[date | None] = mapped_column(default=None)
+    fecha_resolucion: Mapped[date | None] = mapped_column(default=None)

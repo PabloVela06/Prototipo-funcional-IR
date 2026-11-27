@@ -210,7 +210,7 @@
       "Un grupo con stock mínimo 0 o sin stock mínimo nunca genera aviso",
       "Las existencias del grupo son la suma de las de todos sus productos"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "alert-04",
