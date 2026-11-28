@@ -140,6 +140,10 @@ _Actualizado: 2026-11-27, cierre de `ent-02` en modo autónomo (`base-01`, `cat-
 ## Decisiones vigentes
 - Stack Python monolítico, renderizado en servidor (ADR-001).
 - SQLite sin migraciones mientras no haya datos reales (ADR-002).
+- La app recarga los datos de demostración en cada arranque (`DATOS_DEMO_AL_ARRANCAR=1` por defecto;
+  `0` los conserva), para simular siempre la compra sugerida; tests y E2E lo desactivan. Motivo:
+  petición del usuario (2026-11-28). `reiniciar()` en `app/db/seed.py` desactiva las claves foráneas
+  durante el borrado, porque grupo y producto se referencian entre sí (ADR-002).
 - Reloj inyectable; prohibido `date.today()` fuera de `app/clock.py` (ADR-003).
 - Alcance del MVP y lo que queda fuera (ADR-004).
 - Inconsistencias de la documentación resueltas por el usuario (ADR-005, aceptada).

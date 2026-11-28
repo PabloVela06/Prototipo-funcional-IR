@@ -19,7 +19,7 @@ Sin `make` en Windows: `uv run python scripts/tasks.py <tarea>` (mismas tareas).
 | `make test` | Tests unitarios y de integración, mientras desarrollas |
 | `make check` | **Lo que exige la CI**: ruff, formato, mypy, pytest (con los tests de arquitectura) y los validadores de contrato, `PROGRESS.md` y trazabilidad |
 | `make e2e` | Tests de navegador (Playwright) |
-| `make run` | App en http://127.0.0.1:8000 |
+| `make run` | App en http://127.0.0.1:8000 (al arrancar recarga los datos de demostración: `DATOS_DEMO_AL_ARRANCAR`, ADR-002) |
 | `make seed` | Reinicia la base de datos con los datos de demostración |
 | `uv run python scripts/exportar_proteus.py` | Regenera `docs/requisitos.md` y `docs/analisis.md` desde PROTEUS |
 | `/autonomo N` (comando de Claude) | **Modo autónomo**: implementa las N siguientes funcionalidades sin intervención (ver su sección) |

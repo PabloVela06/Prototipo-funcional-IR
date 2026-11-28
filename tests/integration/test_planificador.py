@@ -52,6 +52,7 @@ def test_alert_04_s1_arranca_y_para_con_la_app(tmp_path) -> None:  # type: ignor
         database_url=f"sqlite:///{tmp_path / 'p.db'}",
         outbox_dir=tmp_path / "o",
         planificador=True,
+        datos_demo=False,
     )
     app = crear_app(cfg, RelojFijo(HOY))
     with TestClient(app):

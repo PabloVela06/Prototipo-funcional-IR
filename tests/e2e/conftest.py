@@ -31,6 +31,7 @@ def app_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         "OUTBOX_DIR": str(datos / "outbox"),
         "EMAIL_BACKEND": "file",
         "FECHA_FIJA": FECHA_E2E,
+        "DATOS_DEMO_AL_ARRANCAR": "0",  # los E2E crean sus propios datos sobre una BD vacía
     }
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:crear_app", "--factory", "--port", str(puerto)],

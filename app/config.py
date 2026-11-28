@@ -44,6 +44,8 @@ class Config:
     alertas_hora: int  # hora del día de la revisión diaria (actor Tiempo, ACT-002)
     fecha_fija: str | None  # AAAA-MM-DD: fija el "hoy" del reloj (pruebas y demos)
     planificador: bool = True  # arranca la revisión diaria automática con la app
+    # Al arrancar, borra la base y la vuelve a llenar con los datos de demostración (app/db/seed.py)
+    datos_demo: bool = False
 
 
 def _url_bd(url: str) -> str:
@@ -75,4 +77,5 @@ def cargar() -> Config:
         alertas_hora=int(os.getenv("ALERTAS_HORA", "8")),
         fecha_fija=os.getenv("FECHA_FIJA") or None,
         planificador=os.getenv("PLANIFICADOR", "1") != "0",
+        datos_demo=os.getenv("DATOS_DEMO_AL_ARRANCAR", "1") != "0",
     )

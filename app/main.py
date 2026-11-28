@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app import clock, config
 from app.db import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.db.base import Base, crear_engine, crear_sesiones
+from app.db.seed import reiniciar
 from app.integrations.catalogo import CatalogoPrueba
 from app.jobs.planificador import crear_planificador
 from app.web.plantillas import crear_plantillas
@@ -47,7 +48,10 @@ def crear_app(cfg: config.Config | None = None, reloj: clock.Reloj | None = None
     app = FastAPI(title="Clínica Velázquez · Control de caducidades", lifespan=ciclo_de_vida)
     app.state.planificador = plan
     engine = crear_engine(cfg.database_url)
-    Base.metadata.create_all(engine)
+    if cfg.datos_demo:  # demo: cada arranque parte de los datos de demostración (sobrescribe la BD)
+        reiniciar(engine, reloj)
+    else:
+        Base.metadata.create_all(engine)
     app.state.config = cfg
     app.state.reloj = reloj
     app.state.sesiones = crear_sesiones(engine)

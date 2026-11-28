@@ -25,6 +25,7 @@ def cliente(tmp_path, reloj: RelojFijo) -> Iterator[TestClient]:  # type: ignore
         outbox_dir=tmp_path / "outbox",
         email_backend="file",
         planificador=False,
+        datos_demo=False,
     )
     with TestClient(crear_app(cfg, reloj)) as c:
         yield c

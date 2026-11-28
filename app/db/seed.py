@@ -3,8 +3,10 @@
 Reinicia la base de datos (borra todas las tablas y las crea de nuevo) y carga lo justo para
 simular una compra sugerida: los productos que venden los proveedores ficticios del catálogo de
 prueba (ADR-006, `app/integrations/catalogo_prueba.json`) con las mismas claves, y existencias que
-hacen que haya algo que reponer. Los precios, pedidos mínimos y gastos de envío NO se guardan: salen
-del catálogo (REST-003). No crea pedidos (REGN-008).
+hacen que haya algo que reponer. Con `DATOS_DEMO_AL_ARRANCAR` activo (por defecto), la app hace este
+mismo reinicio cada vez que arranca, para poder simular siempre la compra sugerida. Los precios,
+pedidos mínimos y gastos de envío NO se guardan: salen del catálogo (REST-003). No crea pedidos
+(REGN-008).
 
     uv run python scripts/tasks.py seed
 """
@@ -13,6 +15,7 @@ import sys
 from dataclasses import dataclass
 from datetime import timedelta
 
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app import clock, config
@@ -106,13 +109,29 @@ def sembrar(sesion: Session, reloj: Reloj) -> None:
     sesion.commit()
 
 
+def reiniciar(engine: Engine, reloj: Reloj) -> None:
+    """Borra todas las tablas, las crea de nuevo y carga los datos de demostración.
+
+    La usan `make seed` y el arranque de la app con `DATOS_DEMO_AL_ARRANCAR` activo.
+    """
+    with engine.connect() as conexion:
+        # Grupo y producto se referencian entre sí (producto preferido): con datos, SQLite no puede
+        # borrar las tablas con las claves foráneas activas. Se desactivan solo durante el borrado.
+        if engine.dialect.name == "sqlite":
+            conexion.exec_driver_sql("PRAGMA foreign_keys=OFF")
+        Base.metadata.drop_all(conexion)
+        conexion.commit()
+        if engine.dialect.name == "sqlite":
+            conexion.exec_driver_sql("PRAGMA foreign_keys=ON")
+    Base.metadata.create_all(engine)
+    with crear_sesiones(engine)() as sesion:
+        sembrar(sesion, reloj)
+
+
 def main() -> int:
     cfg = config.cargar()
     engine = crear_engine(cfg.database_url)
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
-    with crear_sesiones(engine)() as sesion:
-        sembrar(sesion, clock.desde_config(cfg.fecha_fija))
+    reiniciar(engine, clock.desde_config(cfg.fecha_fija))
     engine.dispose()
     sys.stdout.buffer.write(
         "Base de datos reiniciada con datos de demostración: 3 proveedores, 3 grupos y 3 productos "
