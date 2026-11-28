@@ -105,12 +105,26 @@ MVP; no escribir en fuentes externas sin permiso; no `git push` ni `--no-verify`
   `run`, `seed`. Salida concisa, códigos de salida correctos y errores accionables («falta `.env`: copia
   `.env.example`»). `check` es exactamente lo que ejecuta la CI.
 - **Equivalente sin `make`** (`scripts/tasks.py` o similar) si alguien del equipo usa Windows. Mantén
-  las dos listas de tareas idénticas; un test o el `check` puede comparar ambas.
+  las dos listas de tareas idénticas; un test o el `check` puede comparar ambas (en este proyecto no se
+  automatizó: la paridad se revisa a mano y es la CI, en Linux, la única que ejecuta el `Makefile`).
+  En Windows, `tasks.py` debe preferir el `bash.exe` de Git for Windows al de WSL.
 - **Permisos** (`.claude/settings.json`):
-  - `allow`: comandos oficiales del proyecto, lecturas de git, lecturas de herramientas externas.
-  - `ask`: `git commit`, añadir dependencias, escrituras en herramientas externas.
-  - `deny`: `git push`, `git commit --no-verify` y `-n`, `git reset --hard`, `rm -rf`, leer `.env`,
-    borrados en herramientas externas y el modo de saltarse el validador del contrato.
+  - `allow`: comandos oficiales del proyecto (`make *`, `uv run *`, `uv sync --frozen*`,
+    `bash scripts/*`), lecturas de git (`status`, `diff`, `log`, `show`), lecturas de herramientas
+    externas (las de solo lectura del MCP de requisitos) y `git add*` / `git commit*`.
+  - `ask`: añadir, quitar o rebloquear dependencias (`uv add`, `uv remove`, `uv lock`) y escrituras en
+    herramientas externas (crear, modificar, mover o trazar artefactos).
+  - `deny`: `git commit --no-verify` y `-n`, `git reset --hard`, `rm -rf`, leer `.env`, borrados en
+    herramientas externas y el modo de saltarse el validador del contrato
+    (`check_feature_list.py --permitir-cambios`).
+  - **`git commit` en `allow`, no en `ask`.** Empezó en `ask`, pero con el modo autónomo cada commit
+    paraba la tanda a esperar un clic. La barrera real del commit no es el permiso sino el hook
+    `pre-commit` (3.5), y saltárselo (`--no-verify`, `-n`) sigue en `deny`. Si no usas el modo
+    autónomo, puedes dejarlo en `ask`.
+  - **`git push`.** Empieza en `deny` (`Bash(git push*)`). Si activas la subida del modo autónomo
+    (§3.6), la persona lo saca de `deny` y añade a `allow` solo `Bash(git push -u origin autonomo/*)`.
+    Así queda en este proyecto: cualquier otro `git push` cae en el comportamiento por defecto (se
+    pregunta) y la restricción dura de `CLAUDE.md` prohíbe al agente pedirlo.
 - **MCP**: solo los que el proyecto necesite. El servidor de un proyecto va en `.mcp.json`; los
   conectores personales, no.
 - **Subagente verificador** (`.claude/agents/verificador.md`): sin Edit ni Write; recibe el id de una
@@ -126,9 +140,11 @@ MVP; no escribir en fuentes externas sin permiso; no `git push` ni `--no-verify`
   de git. Ejecutarlo dos veces no debe romper nada.
 - **`scripts/check-env.sh`** (`make doctor`), rápido, con `OK` / `AVISO` / `ERROR` y el arreglo de cada
   fallo. Comprueba: runtime y versión, lockfile sincronizado, `.env`, base de datos, navegador de los E2E,
-  hook de git activo y **deriva de las fuentes externas** (rama de la herramienta de requisitos por detrás
-  de la principal, cambios sin subir, copia en `docs/` más antigua que la fuente). Solo los fallos que
-  impiden trabajar son ERROR.
+  hook de git activo, si hay `make` (si no, recuerda el equivalente), **deriva de las fuentes externas**
+  (rama de la herramienta de requisitos por detrás de la principal, cambios sin subir, copia en `docs/`
+  más antigua que la fuente) y si el servidor MCP de la fuente responde. Solo los fallos que impiden
+  trabajar son ERROR; todo lo externo es AVISO, porque el producto no depende de ello. La ruta del repo
+  de requisitos sale de `.env` o, si está vacía, de la configuración local de la herramienta.
 - **`.env.example`** versionado y `.env` ignorado.
 - **`.gitignore` y `.gitattributes`**: ignora entorno, datos y estado del harness (`.claude/state/`,
   `settings.local.json`); fuerza finales de línea LF, porque los scripts bash fallan con CRLF.
@@ -165,15 +181,22 @@ MVP; no escribir en fuentes externas sin permiso; no `git push` ni `--no-verify`
   comentario cerrado. Los hooks recortan el archivo por sus títulos: si uno desaparece, las sesiones
   nuevas dejan de recibir el estado sin que nada falle. Exige también que el Historial tenga una sola entrada: así archivar no depende de que alguien se acuerde.
 - **Hooks de sesión** (`.claude/hooks/`, registrados en `settings.json`):
-  - SessionStart (`startup|clear|compact`): estado del entorno (`doctor`), estado actual y última
-    sesión de `PROGRESS.md`, planes en ejecución, estado del contrato y últimos commits. Siempre
-    `exit 0`, porque si no la salida no llega al agente. **Inyecta solo «Estado actual» y la última sesión**, nunca «Decisiones vigentes» ni «Descartado» (en este proyecto eran, con «Estado actual», ~5.700 tokens por sesión, la mayoría sin hacer falta).
+  - SessionStart (`startup|clear|compact`), dos scripts: `env-context.sh` (la salida de `doctor`) y
+    `progress-context.sh`, que (1) guarda el commit de inicio en `.claude/state/session-start-sha`
+    salvo al compactar (es la misma sesión), (2) muestra y borra el aviso que dejó SessionEnd,
+    (3) inyecta «Estado actual» y la última sesión de `PROGRESS.md`, (4) lista los planes con
+    `- **Estado:** en ejecución`, (5) la primera línea del validador del contrato y los 10 últimos
+    commits. Siempre `exit 0`, porque si no la salida no llega al agente. El JSON de entrada se lee
+    con Python, no con `jq` (no existe en Windows). **Inyecta solo «Estado actual» y la última sesión**, nunca «Decisiones vigentes» ni «Descartado» (en este proyecto eran, con «Estado actual», ~5.700 tokens por sesión, la mayoría sin hacer falta).
   - SessionEnd: ejecuta el comprobador de cierre en modo rápido y, si falla, deja un aviso que el hook
     de inicio mostrará en la siguiente sesión.
 - **`/handoff`** (`.claude/commands/handoff.md`) y **`scripts/check-handoff.sh`**: cierre de sesión con
   `make check`, actualización de `passes` solo para lo verificado, reescritura de `PROGRESS.md`, commit
-  conjunto y comprobación final (nada sin commit, `PROGRESS.md` actualizado si hubo commits, sin código
-  de depuración en el diff) hasta «Cierre completo». Incluye archivar el Historial con el script. `check-handoff.sh --quick` (sin repetir `make check`) para quien ya lo ejecutó.
+  conjunto y comprobación final hasta «Cierre completo»: nada sin commit; si hubo commits desde
+  `session-start-sha`, que `PROGRESS.md` haya cambiado; sin código de depuración en el diff
+  (`breakpoint()`, `pdb.set_trace`, `console.log`, `debugger`) y sin `print(` en `app/`; y `make check`
+  (o `tasks.py check` si no hay `make`). Incluye archivar el Historial con el script.
+  `check-handoff.sh --quick` (sin repetir `make check`) para quien ya lo ejecutó y para SessionEnd.
 - **`/siguiente`** (`.claude/commands/siguiente.md`): apertura de una funcionalidad. Comprueba
   precondiciones, retoma la que esté en curso, lee solo el contexto que la funcionalidad cita, pregunta
   dudas, propone una tabla paso → test → archivo y espera el OK antes de programar. Un hook de inicio no
@@ -198,14 +221,19 @@ MVP; no escribir en fuentes externas sin permiso; no `git push` ni `--no-verify`
   `make check`.
 - **Hook PostToolUse** (`Edit|Write|MultiEdit`): formatea el archivo editado, corrige lo trivial y
   devuelve al agente los errores que queden (código de salida 2). **Limítalo a archivos dentro del
-  proyecto.**
+  proyecto** (compara rutas normalizadas con `realpath`/`normcase`) y a los lenguajes que sepa tratar
+  (aquí, solo `.py`: `ruff format` + `ruff check --fix`, con `uv run --no-sync` para que sea rápido).
 - **Tests de las reglas que viven en texto**: lo que define un comando o un subagente (qué herramientas
   puede usar, que no hace `git push`, que no se salta el hook) se comprueba con un test que lee esos
   archivos. Una regla solo escrita depende de que el agente la lea (principio 4).
 - **Test de derivados al día**: todo archivo generado a partir de otro (`docs/req/` desde
   `docs/requisitos.md`) tiene un test que falla si se desfasa. Sin él, los agentes leerían copias
   viejas sin que nada avise.
-- **CI** con remoto: dependencias congeladas y `make check` en cada push y pull request.
+- **CI** con remoto (`.github/workflows/check.yml`): en cada push a `main` y en cada pull request,
+  `checkout` con `fetch-depth: 0` (el guardián del contrato compara con commits anteriores), instalar
+  el gestor (`astral-sh/setup-uv`), dependencias congeladas y `make check`. Es la única comprobación
+  que parte de un **clon limpio**: sin `.env`, sin `var/`, sin cachés. Por eso puede fallar lo que en
+  local pasa (§6, «Las cachés locales esconden errores»).
 
 ### 3.6 Modo autónomo (opcional)
 
@@ -234,8 +262,21 @@ Decisiones de diseño que conviene repetir:
   `git push -u origin <rama autonomo/…>` al final, nunca `--force`, `main` ni otra rama. La regla `deny`
   de `git push*` gana siempre, así que el usuario debe cambiar sus permisos él mismo: quitar `git push*`
   de `deny` y permitir solo `git push -u origin autonomo/*`. El agente no toca sus propios permisos.
-- **Verificación**: un test lee el comando y los agentes y comprueba que no permiten `git push*`, `uv add`
-  ni `--no-verify`, y que el único push permitido es el de la rama `autonomo/*`.
+  Sin remoto (`git remote -v` vacío), el orquestador informa y no sube nada.
+- **Lo que declara el orquestador** (`allowed-tools` de `autonomo.md`): lectura y edición, `Agent` y
+  `SendMessage` (lanzar y reanudar subagentes), los comandos del proyecto, `git switch -c autonomo/*`,
+  `git add`/`git commit`, el push de la rama `autonomo/*`, el MCP de diseño y una descarga acotada
+  (`curl … -o static/*`) para los recursos de la interfaz. Nada de `git reset`, `uv add`, `rm` ni
+  `--no-verify`.
+- **El mensaje de commit viaja por archivo**: el cerrador escribe `var/autonomo/commit-msg.txt` (sin
+  atribución); el orquestador añade la línea `Co-Authored-By`, lo guarda como `commit-final.txt` y hace
+  `git commit -F`. `var/` está ignorado, así que no ensucia el árbol.
+- **Verificación** (`tests/unit/test_harness.py`): un test lee el comando y los agentes y comprueba que
+  no permiten `git push*`, `git reset`, `uv add`, `rm` ni `--no-verify`; que el único push permitido es
+  el de la rama `autonomo/*` y exige el argumento `push`; que el orquestador declara `Agent`,
+  `SendMessage`, `git add` y `git commit`; que el implementador no confirma ni lanza al verificador;
+  que el cerrador usa `model: haiku` y no ejecuta `check`; que el verificador usa `model: sonnet`; que
+  el cierre usa un cerrador **nuevo** y `--quick`; y que `CLAUDE.md` define el marcador del modo.
 - **Trampa**: `git add -A` también mete lo que la persona haya editado a la vez (por ejemplo
   `settings.json`). Si trabaja en paralelo, añade rutas explícitas.
 
@@ -264,7 +305,10 @@ Marca cada punto solo después de verlo funcionar. Los marcados con ⚠ se prueb
 - [ ] ⚠ `check_progress.py` falla con dos entradas de Historial, y `archivar_historial.py` las deja en una
       sin perder ninguna (idempotente).
 - [ ] ⚠ El test de derivados falla si se cambia `docs/requisitos.md` sin regenerar `docs/req/`.
-- [ ] Lo que inyecta el hook de inicio, medido en bytes, cabe en ~2.500 tokens.
+- [ ] Lo que inyecta el hook de inicio, medido en bytes, cabe en ~2.500 tokens. **Vuelve a medirlo
+      tras varias funcionalidades**, no solo al montar el harness (§7.2: aquí se pasó de ~2.200 a ~5.800).
+- [ ] `make check` pasa en un **clon limpio** (o con `ruff … --no-cache` y sin `.env` ni `var/`), igual
+      que en la CI, antes del primer push.
 - [ ] Si hay modo autónomo: `/autonomo 1` en una rama de prueba termina en «Cierre completo»; los tests de
       las reglas en texto pasan; el push no funciona sin el argumento ni sin el cambio de permisos.
 - [ ] **Medir antes y después** de la primera funcionalidad real (`/usage`): sin esa cifra, la
@@ -324,6 +368,21 @@ Marca cada punto solo después de verlo funcionar. Los marcados con ⚠ se prueb
   medias; los heredocs con barras invertidas y comillas se corrompen. Escribe el script en un archivo y
   haz que falle en voz alta (`assert`) si no encuentra lo que busca.
 
+- **Las cachés locales esconden errores**: aquí la CI falló en el primer push por un `I001` de ruff
+  (imports sin ordenar) que en local no salía porque `.ruff_cache` daba el archivo por bueno. La CI
+  parte de un clon limpio. Antes de subir, o cuando la CI falle en algo que en local pasa, repite el
+  paso con `--no-cache` o en un clon limpio. Para leer el error, abre el job y el paso que falla: el
+  resumen solo dice «exit code 2» (el de `make` cuando falla una línea de la receta).
+- **«Estado actual» engorda aunque el Historial se archive**: con «conserva lo que ya hubiera; no borres
+  nada anterior», el cerrador (modelo pequeño) fue encadenando «Antes: …» y «Pistas» de todas las
+  funcionalidades. Tras 24 funcionalidades, «Estado actual» ocupaba 21 KB (~5.200 tokens) y
+  `PROGRESS.md` 56 KB. Ningún validador lo detectó, porque `check_progress.py` comprueba estructura, no
+  tamaño. **Recomendado para un harness nuevo (aquí no aplicado):** que `check_progress.py` falle si
+  «Estado actual» supera un límite (p. ej. 4 KB), y que el cerrador **reescriba** el apartado (solo la
+  funcionalidad recién cerrada y la siguiente) en lugar de acumular.
+- **Avisos de versión en la CI**: GitHub avisa de que `actions/checkout@v4` y `astral-sh/setup-uv@v6`
+  apuntan a Node.js 20 (obsoleto). No hace fallar el job, pero conviene subir de versión mayor cuando
+  existan.
 - **Los validadores tienen convenciones que el agente no adivina**: en una tanda autónoma el cierre
   falló dos veces por detalles que el implementador no podía saber (el validador de trazabilidad busca
   el id con guion en los tests; el comprobador de cierre prohíbe `print(` en `app/`). Escribe esas
@@ -351,7 +410,7 @@ estado, contrato, especificación). (2) Apunta `/usage` antes y después de una 
 | # | Medida | Cómo | Ahorro | Riesgo |
 |---|---|---|---|---|
 | 7.1 | **Especificación por código** | Script que divide los requisitos en `docs/req/<código>.md` + `INDICE.md`; test de que está al día; los agentes leen solo el caso de uso y las reglas que cita su funcionalidad | ~17.000 → ~600 tokens por funcionalidad | Bajo: regenerar tras exportar |
-| 7.2 | **Estado pequeño** | El hook inyecta solo «Estado actual» + última sesión; «Decisiones vigentes» y «Descartado» se consultan con Grep; el Historial conserva 1 entrada y el resto va a `docs/historial.md` (script + exigencia en `check_progress.py`) | Estado inyectado ~5.700 tokens → salida completa del hook ~2.200; PROGRESS.md 43 → 27 KB | Muy bajo |
+| 7.2 | **Estado pequeño** | El hook inyecta solo «Estado actual» + última sesión; «Decisiones vigentes» y «Descartado» se consultan con Grep; el Historial conserva 1 entrada y el resto va a `docs/historial.md` (script + exigencia en `check_progress.py`) | Al aplicarlo: estado inyectado ~5.700 tokens → salida completa del hook ~2.200; PROGRESS.md 43 → 27 KB. **Tras 24 funcionalidades volvió a ~5.800 tokens** (hook 23 KB; PROGRESS.md 56 KB) porque «Estado actual» acumula (§6). Añade un límite de tamaño en `check_progress.py` | Muy bajo, si se limita el tamaño |
 | 7.3 | **Contrato bajo demanda** | Los agentes leen del `feature_list.json` solo su funcionalidad (una línea de `python`/`jq`), no el archivo entero | ~5.000 tokens por sesión que lo lea | Bajo (no aplicado aún; hazlo si el contrato supera ~25 funcionalidades) |
 | 7.4 | **Diseño sin repeticiones** | `get_metadata` (árbol corto) y después `get_design_context` solo del frame de contenido; el menú y otros elementos comunes se construyen una vez | ~40-50 % de cada pantalla | Bajo |
 | 7.5 | **Tests sin repetir** | Dirigidos mientras se desarrolla; `check` completo y E2E **una vez** al final (y solo E2E si hay interfaz); el verificador los ejecuta una vez; el orquestador, `check` una vez antes del commit y el cierre en modo rápido (`--quick`) | De ~6 ejecuciones completas por funcionalidad a ~3 | Bajo |
