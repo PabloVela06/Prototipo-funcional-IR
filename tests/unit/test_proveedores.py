@@ -1,6 +1,7 @@
 """prov-01 (CU-012, CU-018, RQF-014, REST-003): reglas de los datos de un proveedor."""
 
 import pytest
+
 from app.domain.errores import DatosIncorrectos
 from app.domain.proveedores import (
     ProveedorDuplicado,
